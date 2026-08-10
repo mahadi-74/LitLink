@@ -1,0 +1,67 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
+  output        = "../src/generated/client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Condition {
+  NEW
+  GOOD
+  FAIR
+  POOR
+}
+
+enum Status {
+  AVAILABLE
+  REQUESTED
+  BORROWED
+}
+
+enum RequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  RETURNED
+}
+
+model User {
+  user_id         String          @id @default(uuid())
+  firebase_uid    String          @unique
+  username        String
+  email           String          @unique
+  neighborhood    String
+  created_at      DateTime        @default(now())
+  books           Book[]
+  borrow_requests BorrowRequest[]
+}
+
+model Book {
+  book_id         String          @id @default(uuid())
+  owner_id        String
+  owner           User            @relation(fields: [owner_id], references: [user_id])
+  title           String
+  author          String
+  isbn            String?
+  genre           String
+  condition       Condition
+  status          Status          @default(AVAILABLE)
+  added_at        DateTime        @default(now())
+  borrow_requests BorrowRequest[]
+}
+
+model BorrowRequest {
+  request_id   String        @id @default(uuid())
+  book_id      String
+  book         Book          @relation(fields: [book_id], references: [book_id])
+  borrower_id  String
+  borrower     User          @relation(fields: [borrower_id], references: [user_id])
+  status       RequestStatus @default(PENDING)
+  request_date DateTime      @default(now())
+  due_date     DateTime?
+  return_date  DateTime?
+}

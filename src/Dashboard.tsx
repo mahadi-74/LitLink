@@ -6,6 +6,7 @@ import AddBookModal from './AddBookModal';
 export default function Dashboard() {
   const [books, setBooks] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [requestingId, setRequestingId] = useState<string | null>(null);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const user = auth.currentUser;
 
@@ -15,6 +16,23 @@ export default function Dashboard() {
       setBooks(fetchedBooks);
     } catch (error) {
       console.error("Error fetching books", error);
+    }
+  };
+
+  const handleBorrowRequest = async (bookId: string) => {
+    try {
+      setRequestingId(bookId);
+      await apiFetch('/api/requests', {
+        method: 'POST',
+        body: JSON.stringify({ book_id: bookId })
+      });
+      // Refresh the books list after requesting (should remove it from AVAILABLE)
+      await fetchBooks();
+    } catch (error) {
+      console.error("Error requesting book", error);
+      alert("Failed to request book. Please try again.");
+    } finally {
+      setRequestingId(null);
     }
   };
 
@@ -96,8 +114,17 @@ export default function Dashboard() {
                     <span className="font-medium text-gray-900">Owner:</span> {book.owner?.username || 'Anonymous'} <br/>
                     <span className="font-medium text-gray-900">Location:</span> {book.owner?.neighborhood || 'Unknown'}
                   </p>
-                  <button className="w-full bg-gray-50 text-indigo-600 border border-indigo-200 font-semibold py-2 px-4 rounded-lg hover:bg-indigo-50 transition-colors">
-                    Request Borrow
+                  <button 
+                    onClick={() => handleBorrowRequest(book.book_id)}
+                    disabled={requestingId === book.book_id}
+                    className="w-full bg-gray-50 text-indigo-600 border border-indigo-200 font-semibold py-2 px-4 rounded-lg hover:bg-indigo-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex justify-center items-center"
+                  >
+                    {requestingId === book.book_id ? (
+                      <>
+                        <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-indigo-600" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
+                        Requesting...
+                      </>
+                    ) : 'Request Borrow'}
                   </button>
                 </div>
               </div>

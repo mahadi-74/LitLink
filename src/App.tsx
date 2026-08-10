@@ -23,7 +23,7 @@ function App() {
       alert("Please configure Firebase in your .env file first!");
       return;
     }
-    
+
     try {
       const provider = new GoogleAuthProvider()
       await signInWithPopup(auth, provider)
@@ -69,11 +69,11 @@ function App() {
         <h1 className="text-3xl font-bold text-indigo-600 mb-4">LitLink</h1>
         <p className="text-gray-600 mb-6">A Localized Community Book Sharing Platform</p>
         <div className="space-y-4">
-          <button 
+          <button
             onClick={handleSignIn}
             className="w-full bg-indigo-600 text-white font-semibold py-2 px-4 rounded hover:bg-indigo-700 transition"
           >
-            Sign In with Firebase
+            Sign In with Google
           </button>
         </div>
       </div>

@@ -1,7 +1,7 @@
 import serverless from 'serverless-http';
 import express from 'express';
 import cors from 'cors';
-import { PrismaClient } from '../../src/generated/client';
+import { PrismaClient } from '@prisma/client';
 import admin from 'firebase-admin';
 
 // Initialize Firebase Admin (lazy load config based on environment)

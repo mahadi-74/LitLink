@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
-import { signInWithPopup, GoogleAuthProvider, onAuthStateChanged, User } from 'firebase/auth'
+import { onAuthStateChanged, User } from 'firebase/auth'
 import { auth, isFirebaseConfigured } from './firebase'
 import Dashboard from './Dashboard'
+import Auth from './Auth'
 
 function App() {
   const [user, setUser] = useState<User | null>(null);
@@ -18,20 +19,7 @@ function App() {
     });
     return () => unsubscribe();
   }, []);
-  const handleSignIn = async () => {
-    if (!isFirebaseConfigured) {
-      alert("Please configure Firebase in your .env file first!");
-      return;
-    }
 
-    try {
-      const provider = new GoogleAuthProvider()
-      await signInWithPopup(auth, provider)
-    } catch (error) {
-      console.error("Error signing in", error)
-      alert("Failed to sign in. Check console or your Firebase Config.")
-    }
-  }
 
   if (authLoading) {
     return (
@@ -63,22 +51,7 @@ function App() {
     return <Dashboard />;
   }
 
-  return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 p-6">
-      <div className="max-w-md w-full bg-white rounded-xl shadow-md overflow-hidden p-8 text-center">
-        <h1 className="text-3xl font-bold text-indigo-600 mb-4">LitLink</h1>
-        <p className="text-gray-600 mb-6">A Localized Community Book Sharing Platform</p>
-        <div className="space-y-4">
-          <button
-            onClick={handleSignIn}
-            className="w-full bg-indigo-600 text-white font-semibold py-2 px-4 rounded hover:bg-indigo-700 transition"
-          >
-            Sign In with Google
-          </button>
-        </div>
-      </div>
-    </div>
-  )
+  return <Auth />;
 }
 
 export default App

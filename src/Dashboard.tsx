@@ -90,7 +90,16 @@ export default function Dashboard({ onLoginClick }: DashboardProps) {
           <a href="#" className="text-sm font-semibold text-gray-600 hover:text-indigo-600 transition">Home</a>
           <a href="#" className="text-sm font-semibold text-indigo-600 border-b-2 border-indigo-600 pb-1">Discover Books</a>
           <a href="#" className="text-sm font-semibold text-gray-600 hover:text-indigo-600 transition">Notifications</a>
-          <a href="#" className="text-sm font-semibold text-gray-600 hover:text-indigo-600 transition">About Us</a>
+          <a 
+            href="#about-us" 
+            onClick={(e) => {
+              e.preventDefault();
+              document.getElementById('about-us')?.scrollIntoView({ behavior: 'smooth' });
+            }}
+            className="text-sm font-semibold text-gray-600 hover:text-indigo-600 transition"
+          >
+            About Us
+          </a>
         </nav>
 
         <div className="flex items-center gap-4">
@@ -116,7 +125,61 @@ export default function Dashboard({ onLoginClick }: DashboardProps) {
       </header>
 
       <main className="max-w-6xl mx-auto">
-        <div className="flex justify-between items-center mb-8">
+        {/* Hero Section */}
+        <div className="py-12 md:py-20 text-center px-4">
+          <h2 className="text-4xl md:text-5xl font-extrabold text-gray-900 mb-6 tracking-tight">
+            Turn Your Network Into a <span className="text-indigo-600">Shared Library</span>
+          </h2>
+          <p className="text-lg md:text-xl text-gray-600 max-w-2xl mx-auto mb-10">
+            Borrow books from your community, share what you've finished, and grow together—saving money, reducing waste, and spreading knowledge.
+          </p>
+          <div className="flex flex-col sm:flex-row justify-center gap-4">
+            <button 
+              onClick={() => {
+                const el = document.getElementById('discover-books');
+                el?.scrollIntoView({ behavior: 'smooth' });
+              }}
+              className="bg-indigo-600 text-white font-semibold py-3 px-8 rounded-full shadow-lg hover:bg-indigo-700 transition"
+            >
+              Discover Books
+            </button>
+            <button 
+              onClick={handleAddBookClick}
+              className="bg-white text-indigo-600 font-semibold py-3 px-8 rounded-full shadow border border-gray-200 hover:bg-gray-50 transition"
+            >
+              List a Book
+            </button>
+          </div>
+        </div>
+
+        {/* Featured Slider */}
+        {!loading && books.length > 0 && (
+          <div className="mb-20">
+            <h3 className="text-2xl font-bold text-gray-900 mb-8 px-2">Featured Books</h3>
+            <div className="flex overflow-x-auto gap-6 pb-8 snap-x snap-mandatory px-2 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+              {books.slice(0, Math.min(6, books.length)).map((book) => (
+                <div key={`featured-${book.book_id}`} className="min-w-[280px] w-[280px] sm:min-w-[320px] sm:w-[320px] shrink-0 snap-center bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+                  <div className="h-40 bg-gradient-to-br from-indigo-50 to-purple-50 flex flex-col items-center justify-center p-4 text-center">
+                     <h4 className="font-bold text-lg text-gray-800 line-clamp-2">{book.title}</h4>
+                     <p className="text-sm text-gray-500 mt-1">by {book.author}</p>
+                  </div>
+                  <div className="p-4 flex justify-between items-center bg-white border-t border-gray-50">
+                    <span className="text-xs font-semibold text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">{book.genre}</span>
+                    <button 
+                      onClick={() => handleBorrowRequest(book.book_id)}
+                      disabled={requestingId === book.book_id}
+                      className="text-sm font-semibold text-indigo-600 border border-indigo-200 px-4 py-1.5 rounded-full hover:bg-indigo-50 transition disabled:opacity-50 flex items-center gap-2"
+                    >
+                      {requestingId === book.book_id ? '...' : 'Borrow'}
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <div id="discover-books" className="flex justify-between items-center mb-8 pt-8">
           <h2 className="text-2xl font-bold text-gray-900">Available in your community</h2>
           <button 
             onClick={handleAddBookClick}
@@ -180,6 +243,38 @@ export default function Dashboard({ onLoginClick }: DashboardProps) {
             </button>
           </div>
         )}
+
+        {/* About Us Section */}
+        <section id="about-us" className="mt-24 mb-12 bg-white rounded-[2.5rem] p-10 md:p-16 border border-gray-100 shadow-sm">
+          <div className="max-w-3xl mx-auto text-center">
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-indigo-50 px-4 py-1.5 text-sm font-bold text-indigo-700 ring-1 ring-indigo-200">
+              <span>About LitLink</span>
+            </div>
+            <h2 className="text-3xl md:text-5xl font-black text-gray-900 mb-8 tracking-tight">Our Story & Core Beliefs</h2>
+            <div className="space-y-6 text-lg text-gray-600 leading-relaxed">
+              <p className="font-extrabold text-gray-900 text-xl md:text-2xl leading-tight">
+                "LitLink was created with a simple but powerful belief: <br/> Books are meant to be shared, not stored. Knowledge grows when it moves."
+              </p>
+              <p>
+                We are a community-driven platform that transforms personal bookshelves into a shared library within your own network. Instead of letting finished books gather dust—or buying duplicate copies that friends and classmates already own—LitLink helps you borrow, lend, and discover books effortlessly.
+              </p>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 py-8 text-center">
+                <div className="bg-gray-50 rounded-2xl p-6 border border-gray-100 hover:shadow-md transition duration-300">
+                  <h4 className="font-bold text-gray-900 mb-2">Save Money</h4>
+                  <p className="text-sm text-gray-500">Read more without spending more.</p>
+                </div>
+                <div className="bg-gray-50 rounded-2xl p-6 border border-gray-100 hover:shadow-md transition duration-300">
+                  <h4 className="font-bold text-gray-900 mb-2">Reduce Waste</h4>
+                  <p className="text-sm text-gray-500">Every finished book gets a second life.</p>
+                </div>
+                <div className="bg-gray-50 rounded-2xl p-6 border border-gray-100 hover:shadow-md transition duration-300">
+                  <h4 className="font-bold text-gray-900 mb-2">Grow Together</h4>
+                  <p className="text-sm text-gray-500">Sharing knowledge helps everyone.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
       </main>
 
       <AddBookModal 

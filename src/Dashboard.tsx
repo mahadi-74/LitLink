@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { auth } from './firebase';
 import { apiFetch } from './api';
 import AddBookModal from './AddBookModal';
+import Messages from './Messages';
+import ReadingJourney from './ReadingJourney';
 
 interface DashboardProps {
   onLoginClick?: () => void;
@@ -12,6 +14,7 @@ export default function Dashboard({ onLoginClick }: DashboardProps) {
   const [loading, setLoading] = useState(true);
   const [requestingId, setRequestingId] = useState<string | null>(null);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [currentTab, setCurrentTab] = useState<'home' | 'messages' | 'journey'>('home');
   const user = auth.currentUser;
 
   const fetchBooks = async () => {
@@ -87,14 +90,20 @@ export default function Dashboard({ onLoginClick }: DashboardProps) {
         <h1 className="text-3xl font-extrabold text-indigo-600 tracking-tight">LitLink</h1>
         
         <nav className="hidden md:flex gap-8 items-center">
-          <a href="#" className="text-sm font-semibold text-gray-600 hover:text-indigo-600 transition">Home</a>
-          <a href="#" className="text-sm font-semibold text-indigo-600 border-b-2 border-indigo-600 pb-1">Discover Books</a>
-          <a href="#" className="text-sm font-semibold text-gray-600 hover:text-indigo-600 transition">Notifications</a>
+          <a href="#" onClick={(e) => { e.preventDefault(); setCurrentTab('home'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className={`text-sm font-semibold transition ${currentTab === 'home' ? 'text-indigo-600 border-b-2 border-indigo-600 pb-1' : 'text-gray-600 hover:text-indigo-600'}`}>Home</a>
+          <a href="#discover-books" onClick={(e) => { e.preventDefault(); setCurrentTab('home'); setTimeout(() => document.getElementById('discover-books')?.scrollIntoView({ behavior: 'smooth' }), 50); }} className={`text-sm font-semibold text-gray-600 hover:text-indigo-600 transition`}>Discover Books</a>
+          {user && (
+            <>
+              <a href="#" onClick={(e) => { e.preventDefault(); setCurrentTab('messages'); }} className={`text-sm font-semibold transition ${currentTab === 'messages' ? 'text-indigo-600 border-b-2 border-indigo-600 pb-1' : 'text-gray-600 hover:text-indigo-600'}`}>Messages</a>
+              <a href="#" onClick={(e) => { e.preventDefault(); setCurrentTab('journey'); }} className={`text-sm font-semibold transition ${currentTab === 'journey' ? 'text-indigo-600 border-b-2 border-indigo-600 pb-1' : 'text-gray-600 hover:text-indigo-600'}`}>Reading Journey</a>
+            </>
+          )}
           <a 
             href="#about-us" 
             onClick={(e) => {
               e.preventDefault();
-              document.getElementById('about-us')?.scrollIntoView({ behavior: 'smooth' });
+              setCurrentTab('home');
+              setTimeout(() => document.getElementById('about-us')?.scrollIntoView({ behavior: 'smooth' }), 50);
             }}
             className="text-sm font-semibold text-gray-600 hover:text-indigo-600 transition"
           >
@@ -124,6 +133,7 @@ export default function Dashboard({ onLoginClick }: DashboardProps) {
         </div>
       </header>
 
+      {currentTab === 'home' && (
       <main className="max-w-6xl mx-auto">
         {/* Hero Section */}
         <div className="py-12 md:py-20 text-center px-4">
@@ -164,13 +174,22 @@ export default function Dashboard({ onLoginClick }: DashboardProps) {
                      <p className="text-sm text-gray-500 mt-1">by {book.author}</p>
                   </div>
                   <div className="p-4 flex justify-between items-center bg-white border-t border-gray-50">
-                    <span className="text-xs font-semibold text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">{book.genre}</span>
+                    <div className="flex flex-col">
+                      <span className="text-xs font-semibold text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full w-fit mb-1">{book.genre}</span>
+                      <span className="text-xs font-bold text-gray-700">
+                        {book.transaction_type === 'PAID_LEND' ? `Borrow: $${book.price}` : 
+                         book.transaction_type === 'SELL' ? `Buy: $${book.price}` :
+                         book.transaction_type === 'GIVE' ? 'Free Gift' : 'Free Borrow'}
+                      </span>
+                    </div>
                     <button 
                       onClick={() => handleBorrowRequest(book.book_id)}
                       disabled={requestingId === book.book_id}
                       className="text-sm font-semibold text-indigo-600 border border-indigo-200 px-4 py-1.5 rounded-full hover:bg-indigo-50 transition disabled:opacity-50 flex items-center gap-2"
                     >
-                      {requestingId === book.book_id ? '...' : 'Borrow'}
+                      {requestingId === book.book_id ? '...' : 
+                       book.transaction_type === 'SELL' ? 'Buy' :
+                       book.transaction_type === 'GIVE' ? 'Claim' : 'Borrow'}
                     </button>
                   </div>
                 </div>
@@ -206,11 +225,16 @@ export default function Dashboard({ onLoginClick }: DashboardProps) {
                     <span className="inline-block px-2.5 py-1 bg-indigo-50 text-indigo-700 text-xs font-semibold rounded-full">
                       {book.genre}
                     </span>
-                    <span className="text-xs text-gray-500">{book.condition} condition</span>
+                    <span className="text-xs font-bold text-gray-900 bg-gray-100 px-2 py-1 rounded-md">
+                      {book.transaction_type === 'PAID_LEND' ? `$${book.price} to borrow` : 
+                       book.transaction_type === 'SELL' ? `$${book.price} to buy` :
+                       book.transaction_type === 'GIVE' ? 'Free Gift' : 'Free Borrow'}
+                    </span>
                   </div>
                   <p className="text-sm text-gray-600 mb-4">
                     <span className="font-medium text-gray-900">Owner:</span> {book.owner?.username || 'Anonymous'} <br/>
-                    <span className="font-medium text-gray-900">Location:</span> {book.owner?.neighborhood || 'Unknown'}
+                    <span className="font-medium text-gray-900">Location:</span> {book.owner?.neighborhood || 'Unknown'}<br/>
+                    <span className="font-medium text-gray-900">Condition:</span> {book.condition}
                   </p>
                   <button 
                     onClick={() => handleBorrowRequest(book.book_id)}
@@ -222,7 +246,8 @@ export default function Dashboard({ onLoginClick }: DashboardProps) {
                         <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-indigo-600" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
                         Requesting...
                       </>
-                    ) : 'Request Borrow'}
+                    ) : book.transaction_type === 'SELL' ? 'Request to Buy' :
+                        book.transaction_type === 'GIVE' ? 'Claim Gift' : 'Request Borrow'}
                   </button>
                 </div>
               </div>
@@ -276,6 +301,10 @@ export default function Dashboard({ onLoginClick }: DashboardProps) {
           </div>
         </section>
       </main>
+      )}
+
+      {currentTab === 'messages' && <Messages user={user} />}
+      {currentTab === 'journey' && <ReadingJourney />}
 
       <AddBookModal 
         isOpen={isAddModalOpen} 

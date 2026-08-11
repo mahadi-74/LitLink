@@ -19,6 +19,21 @@ enum Status {
   AVAILABLE
   REQUESTED
   BORROWED
+  SOLD
+  GIVEN
+}
+
+enum TransactionType {
+  FREE_LEND
+  PAID_LEND
+  SELL
+  GIVE
+}
+
+enum RequestType {
+  BORROW
+  BUY
+  CLAIM
 }
 
 enum RequestStatus {
@@ -36,7 +51,8 @@ model User {
   neighborhood    String
   created_at      DateTime        @default(now())
   books           Book[]
-  borrow_requests BorrowRequest[]
+  book_requests   BookRequest[]
+  reading_goals   ReadingGoal[]
 }
 
 model Book {
@@ -49,18 +65,32 @@ model Book {
   genre           String
   condition       Condition
   status          Status          @default(AVAILABLE)
+  transaction_type TransactionType @default(FREE_LEND)
+  price           Float?
   added_at        DateTime        @default(now())
-  borrow_requests BorrowRequest[]
+  book_requests   BookRequest[]
 }
 
-model BorrowRequest {
+model BookRequest {
   request_id   String        @id @default(uuid())
   book_id      String
   book         Book          @relation(fields: [book_id], references: [book_id])
-  borrower_id  String
-  borrower     User          @relation(fields: [borrower_id], references: [user_id])
+  requester_id String
+  requester    User          @relation(fields: [requester_id], references: [user_id])
+  type         RequestType   @default(BORROW)
   status       RequestStatus @default(PENDING)
   request_date DateTime      @default(now())
   due_date     DateTime?
   return_date  DateTime?
+}
+
+model ReadingGoal {
+  goal_id     String   @id @default(uuid())
+  user_id     String
+  user        User     @relation(fields: [user_id], references: [user_id])
+  target_books Int
+  read_books  Int      @default(0)
+  start_date  DateTime @default(now())
+  end_date    DateTime
+  created_at  DateTime @default(now())
 }

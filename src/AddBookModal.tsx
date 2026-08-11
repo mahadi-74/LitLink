@@ -13,7 +13,9 @@ export default function AddBookModal({ isOpen, onClose, onSuccess }: AddBookModa
     author: '',
     genre: '',
     condition: 'NEW',
-    isbn: ''
+    isbn: '',
+    transaction_type: 'FREE_LEND',
+    price: ''
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -32,7 +34,7 @@ export default function AddBookModal({ isOpen, onClose, onSuccess }: AddBookModa
       });
       onSuccess();
       onClose();
-      setFormData({ title: '', author: '', genre: '', condition: 'NEW', isbn: '' });
+      setFormData({ title: '', author: '', genre: '', condition: 'NEW', isbn: '', transaction_type: 'FREE_LEND', price: '' });
     } catch (err: any) {
       setError(err.message || 'Failed to add book');
     } finally {
@@ -133,6 +135,38 @@ export default function AddBookModal({ isOpen, onClose, onSuccess }: AddBookModa
                 placeholder="e.g. 978-3-16-148410-0"
               />
             </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Transaction Type</label>
+              <select
+                name="transaction_type"
+                value={formData.transaction_type}
+                onChange={handleChange}
+                className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+              >
+                <option value="FREE_LEND">Free to Borrow</option>
+                <option value="PAID_LEND">Paid to Borrow</option>
+                <option value="SELL">Sell Book</option>
+                <option value="GIVE">Give Away (Free)</option>
+              </select>
+            </div>
+
+            {(formData.transaction_type === 'PAID_LEND' || formData.transaction_type === 'SELL') && (
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Price / Fee ($)</label>
+                <input
+                  required
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  name="price"
+                  value={formData.price}
+                  onChange={handleChange}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                  placeholder="e.g. 10.00"
+                />
+              </div>
+            )}
           </div>
 
           <div className="mt-8 flex justify-end space-x-3">

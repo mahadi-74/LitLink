@@ -103,7 +103,7 @@ app.get('/api/books', async (req, res) => {
 app.post('/api/books', authenticateUser, async (req, res) => {
   try {
     const user = (req as any).user;
-    const { title, author, isbn, genre, condition } = req.body;
+    const { title, author, isbn, genre, condition, transaction_type, price } = req.body;
 
     const dbUser = await prisma.user.findUnique({ where: { firebase_uid: user.uid } });
     if (!dbUser) return res.status(404).json({ error: 'User not found' });
@@ -116,6 +116,8 @@ app.post('/api/books', authenticateUser, async (req, res) => {
         isbn,
         genre,
         condition,
+        transaction_type: transaction_type || 'FREE_LEND',
+        price: price ? parseFloat(price) : null,
       }
     });
 
@@ -139,11 +141,16 @@ app.post('/api/requests', authenticateUser, async (req, res) => {
       return res.status(400).json({ error: 'Book is not available' });
     }
 
+    let requestType = 'BORROW';
+    if (book.transaction_type === 'SELL') requestType = 'BUY';
+    if (book.transaction_type === 'GIVE') requestType = 'CLAIM';
+
     const [request] = await prisma.$transaction([
-      prisma.borrowRequest.create({
+      prisma.bookRequest.create({
         data: {
           book_id,
-          borrower_id: dbUser.user_id,
+          requester_id: dbUser.user_id,
+          type: requestType as any,
           status: 'PENDING',
         }
       }),
@@ -169,33 +176,37 @@ app.patch('/api/requests/:id/status', authenticateUser, async (req, res) => {
     const dbUser = await prisma.user.findUnique({ where: { firebase_uid: user.uid } });
     if (!dbUser) return res.status(404).json({ error: 'User not found' });
 
-    const borrowRequest = await prisma.borrowRequest.findUnique({
+    const bookRequest = await prisma.bookRequest.findUnique({
       where: { request_id },
       include: { book: true }
     });
 
-    if (!borrowRequest) return res.status(404).json({ error: 'Request not found' });
+    if (!bookRequest) return res.status(404).json({ error: 'Request not found' });
     
     // Only owner can approve/reject/confirm return
-    if (borrowRequest.book.owner_id !== dbUser.user_id) {
+    if (bookRequest.book.owner_id !== dbUser.user_id) {
       return res.status(403).json({ error: 'Forbidden' });
     }
 
     if (status === 'APPROVED') {
+      let newBookStatus = 'BORROWED';
+      if (bookRequest.type === 'BUY') newBookStatus = 'SOLD';
+      if (bookRequest.type === 'CLAIM') newBookStatus = 'GIVEN';
+
       await prisma.$transaction([
-        prisma.borrowRequest.update({ where: { request_id }, data: { status } }),
-        prisma.book.update({ where: { book_id: borrowRequest.book_id }, data: { status: 'BORROWED' } })
+        prisma.bookRequest.update({ where: { request_id }, data: { status } }),
+        prisma.book.update({ where: { book_id: bookRequest.book_id }, data: { status: newBookStatus as any } })
       ]);
     } else if (status === 'RETURNED' || status === 'REJECTED') {
       await prisma.$transaction([
-        prisma.borrowRequest.update({ 
+        prisma.bookRequest.update({ 
           where: { request_id }, 
           data: { 
             status,
             ...(status === 'RETURNED' ? { return_date: new Date() } : {})
           } 
         }),
-        prisma.book.update({ where: { book_id: borrowRequest.book_id }, data: { status: 'AVAILABLE' } })
+        prisma.book.update({ where: { book_id: bookRequest.book_id }, data: { status: 'AVAILABLE' } })
       ]);
     } else {
       return res.status(400).json({ error: 'Invalid status' });
@@ -204,6 +215,38 @@ app.patch('/api/requests/:id/status', authenticateUser, async (req, res) => {
     res.json({ message: `Request ${status}` });
   } catch (error) {
     console.error(error);
+    res.status(500).json({ error: 'Internal Server Error' });
+  }
+});
+
+app.get('/api/goals', authenticateUser, async (req, res) => {
+  try {
+    const user = (req as any).user;
+    const dbUser = await prisma.user.findUnique({ where: { firebase_uid: user.uid } });
+    if (!dbUser) return res.status(404).json({ error: 'User not found' });
+    const goals = await prisma.readingGoal.findMany({ where: { user_id: dbUser.user_id }, orderBy: { created_at: 'desc' } });
+    res.json(goals);
+  } catch (error) {
+    res.status(500).json({ error: 'Internal Server Error' });
+  }
+});
+
+app.post('/api/goals', authenticateUser, async (req, res) => {
+  try {
+    const user = (req as any).user;
+    const { target_books, end_date } = req.body;
+    const dbUser = await prisma.user.findUnique({ where: { firebase_uid: user.uid } });
+    if (!dbUser) return res.status(404).json({ error: 'User not found' });
+    
+    const goal = await prisma.readingGoal.create({
+      data: {
+        user_id: dbUser.user_id,
+        target_books: parseInt(target_books, 10),
+        end_date: new Date(end_date),
+      }
+    });
+    res.status(201).json(goal);
+  } catch (error) {
     res.status(500).json({ error: 'Internal Server Error' });
   }
 });

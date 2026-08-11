@@ -3,7 +3,11 @@ import { auth } from './firebase';
 import { apiFetch } from './api';
 import AddBookModal from './AddBookModal';
 
-export default function Dashboard() {
+interface DashboardProps {
+  onLoginClick?: () => void;
+}
+
+export default function Dashboard({ onLoginClick }: DashboardProps) {
   const [books, setBooks] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [requestingId, setRequestingId] = useState<string | null>(null);
@@ -20,6 +24,10 @@ export default function Dashboard() {
   };
 
   const handleBorrowRequest = async (bookId: string) => {
+    if (!user) {
+      if (onLoginClick) onLoginClick();
+      return;
+    }
     try {
       setRequestingId(bookId);
       await apiFetch('/api/requests', {
@@ -39,13 +47,15 @@ export default function Dashboard() {
   useEffect(() => {
     const syncAndFetch = async () => {
       try {
-        // Sync user with PostgreSQL backend
-        await apiFetch('/api/users/sync', {
-          method: 'POST',
-          body: JSON.stringify({
-            username: user?.displayName,
-          })
-        });
+        if (user) {
+          // Sync user with PostgreSQL backend
+          await apiFetch('/api/users/sync', {
+            method: 'POST',
+            body: JSON.stringify({
+              username: user?.displayName,
+            })
+          });
+        }
 
         // Fetch available books
         await fetchBooks();
@@ -56,27 +66,52 @@ export default function Dashboard() {
       }
     };
 
-    if (user) {
-      syncAndFetch();
-    }
+    syncAndFetch();
   }, [user]);
 
   const handleSignOut = () => {
     auth.signOut();
   };
 
+  const handleAddBookClick = () => {
+    if (!user) {
+      if (onLoginClick) onLoginClick();
+      return;
+    }
+    setIsAddModalOpen(true);
+  };
+
   return (
     <div className="min-h-screen bg-gray-50 p-6 font-sans text-gray-800">
       <header className="max-w-6xl mx-auto flex justify-between items-center py-6 mb-10 border-b border-gray-200">
         <h1 className="text-3xl font-extrabold text-indigo-600 tracking-tight">LitLink</h1>
+        
+        <nav className="hidden md:flex gap-8 items-center">
+          <a href="#" className="text-sm font-semibold text-gray-600 hover:text-indigo-600 transition">Home</a>
+          <a href="#" className="text-sm font-semibold text-indigo-600 border-b-2 border-indigo-600 pb-1">Discover Books</a>
+          <a href="#" className="text-sm font-semibold text-gray-600 hover:text-indigo-600 transition">Notifications</a>
+          <a href="#" className="text-sm font-semibold text-gray-600 hover:text-indigo-600 transition">About Us</a>
+        </nav>
+
         <div className="flex items-center gap-4">
-          <span className="text-sm font-medium text-gray-500">Welcome, {user?.displayName || 'Reader'}</span>
-          <button 
-            onClick={handleSignOut}
-            className="text-sm text-indigo-600 hover:text-indigo-800 font-semibold transition"
-          >
-            Sign Out
-          </button>
+          {user ? (
+            <>
+              <button className="text-sm font-medium text-gray-700 hover:text-indigo-600 transition hidden sm:block">My Profile</button>
+              <button 
+                onClick={handleSignOut}
+                className="text-sm text-indigo-600 hover:text-indigo-800 font-semibold transition bg-indigo-50 px-4 py-2 rounded-full"
+              >
+                Sign Out
+              </button>
+            </>
+          ) : (
+            <button 
+              onClick={onLoginClick}
+              className="bg-indigo-600 text-white font-semibold py-2 px-6 rounded-full shadow hover:bg-indigo-700 transition"
+            >
+              Login
+            </button>
+          )}
         </div>
       </header>
 
@@ -84,7 +119,7 @@ export default function Dashboard() {
         <div className="flex justify-between items-center mb-8">
           <h2 className="text-2xl font-bold text-gray-900">Available in your community</h2>
           <button 
-            onClick={() => setIsAddModalOpen(true)}
+            onClick={handleAddBookClick}
             className="bg-indigo-600 text-white font-semibold py-2 px-6 rounded-full shadow hover:bg-indigo-700 hover:shadow-lg transition-all transform hover:-translate-y-0.5"
           >
             + Add Book
@@ -138,7 +173,7 @@ export default function Dashboard() {
             <h3 className="text-xl font-bold text-gray-900 mb-2">No books available yet</h3>
             <p className="text-gray-500 mb-6">Be the first to share a book with your community!</p>
             <button 
-              onClick={() => setIsAddModalOpen(true)}
+              onClick={handleAddBookClick}
               className="bg-indigo-600 text-white font-semibold py-2 px-6 rounded-full shadow hover:bg-indigo-700 transition"
             >
               Add the first book
@@ -152,6 +187,15 @@ export default function Dashboard() {
         onClose={() => setIsAddModalOpen(false)} 
         onSuccess={fetchBooks}
       />
+
+      <footer className="max-w-6xl mx-auto mt-20 pt-8 pb-12 border-t border-gray-200 text-center text-gray-500 text-sm">
+        <p>&copy; {new Date().getFullYear()} LitLink. All rights reserved.</p>
+        <div className="mt-4 flex justify-center gap-6">
+          <a href="#" className="hover:text-indigo-600 transition">Privacy Policy</a>
+          <a href="#" className="hover:text-indigo-600 transition">Terms of Service</a>
+          <a href="#" className="hover:text-indigo-600 transition">Contact</a>
+        </div>
+      </footer>
     </div>
   );
 }

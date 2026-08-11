@@ -49,6 +49,8 @@ model User {
   username        String
   email           String          @unique
   neighborhood    String
+  latitude        Float?
+  longitude       Float?
   created_at      DateTime        @default(now())
   books           Book[]
   book_requests   BookRequest[]

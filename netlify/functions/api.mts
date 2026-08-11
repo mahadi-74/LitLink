@@ -49,19 +49,23 @@ app.get('/api/health', (_req, res) => {
 app.post('/api/users/sync', authenticateUser, async (req, res) => {
   try {
     const user = (req as any).user;
-    const { username, neighborhood } = req.body;
+    const { username, neighborhood, latitude, longitude } = req.body;
     
     const upsertedUser = await prisma.user.upsert({
       where: { firebase_uid: user.uid },
       update: {
         username: username || user.name || 'Anonymous',
-        neighborhood: neighborhood || 'Unknown',
+        ...(neighborhood ? { neighborhood } : {}),
+        ...(latitude !== undefined ? { latitude } : {}),
+        ...(longitude !== undefined ? { longitude } : {}),
       },
       create: {
         firebase_uid: user.uid,
         email: user.email,
         username: username || user.name || 'Anonymous',
         neighborhood: neighborhood || 'Unknown',
+        latitude: latitude || null,
+        longitude: longitude || null,
       },
     });
 
@@ -74,17 +78,35 @@ app.post('/api/users/sync', authenticateUser, async (req, res) => {
 
 app.get('/api/books', async (req, res) => {
   try {
-    const { genre, neighborhood } = req.query;
+    const { genre, neighborhood, title, author, transaction_type, condition, maxPrice, lat, lng, radius } = req.query;
     
+    let ownerIds: string[] | undefined = undefined;
+
+    if (lat && lng && radius) {
+      const latFloat = parseFloat(lat as string);
+      const lngFloat = parseFloat(lng as string);
+      const radiusFloat = parseFloat(radius as string);
+      
+      const nearbyUsers: any[] = await prisma.$queryRaw`
+        SELECT user_id 
+        FROM "User" 
+        WHERE latitude IS NOT NULL AND longitude IS NOT NULL
+        AND ( 6371 * acos( cos( radians(${latFloat}) ) * cos( radians( latitude ) ) * cos( radians( longitude ) - radians(${lngFloat}) ) + sin( radians(${latFloat}) ) * sin( radians( latitude ) ) ) ) <= ${radiusFloat}
+      `;
+      ownerIds = nearbyUsers.map(u => u.user_id);
+    }
+
     const books = await prisma.book.findMany({
       where: {
-        ...(genre ? { genre: String(genre) } : {}),
         status: 'AVAILABLE',
-        ...(neighborhood ? {
-          owner: {
-            neighborhood: String(neighborhood)
-          }
-        } : {})
+        ...(genre ? { genre: { contains: String(genre), mode: 'insensitive' } } : {}),
+        ...(title ? { title: { contains: String(title), mode: 'insensitive' } } : {}),
+        ...(author ? { author: { contains: String(author), mode: 'insensitive' } } : {}),
+        ...(transaction_type ? { transaction_type: String(transaction_type) as any } : {}),
+        ...(condition ? { condition: String(condition) as any } : {}),
+        ...(maxPrice ? { price: { lte: parseFloat(String(maxPrice)) } } : {}),
+        ...(neighborhood ? { owner: { neighborhood: { contains: String(neighborhood), mode: 'insensitive' } } } : {}),
+        ...(ownerIds ? { owner_id: { in: ownerIds } } : {}),
       },
       include: {
         owner: {

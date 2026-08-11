@@ -4,6 +4,8 @@ import { apiFetch } from './api';
 import AddBookModal from './AddBookModal';
 import Messages from './Messages';
 import ReadingJourney from './ReadingJourney';
+import SearchBooks from './SearchBooks';
+import ProfileModal from './ProfileModal';
 
 interface DashboardProps {
   onLoginClick?: () => void;
@@ -14,7 +16,9 @@ export default function Dashboard({ onLoginClick }: DashboardProps) {
   const [loading, setLoading] = useState(true);
   const [requestingId, setRequestingId] = useState<string | null>(null);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-  const [currentTab, setCurrentTab] = useState<'home' | 'messages' | 'journey'>('home');
+  const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
+  const [userProfile, setUserProfile] = useState<any>(null);
+  const [currentTab, setCurrentTab] = useState<'home' | 'search' | 'messages' | 'journey'>('home');
   const user = auth.currentUser;
 
   const fetchBooks = async () => {
@@ -52,12 +56,13 @@ export default function Dashboard({ onLoginClick }: DashboardProps) {
       try {
         if (user) {
           // Sync user with PostgreSQL backend
-          await apiFetch('/api/users/sync', {
+          const profile = await apiFetch('/api/users/sync', {
             method: 'POST',
             body: JSON.stringify({
               username: user?.displayName,
             })
           });
+          setUserProfile(profile);
         }
 
         // Fetch available books
@@ -91,7 +96,7 @@ export default function Dashboard({ onLoginClick }: DashboardProps) {
         
         <nav className="hidden md:flex gap-8 items-center">
           <a href="#" onClick={(e) => { e.preventDefault(); setCurrentTab('home'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className={`text-sm font-semibold transition ${currentTab === 'home' ? 'text-indigo-600 border-b-2 border-indigo-600 pb-1' : 'text-gray-600 hover:text-indigo-600'}`}>Home</a>
-          <a href="#discover-books" onClick={(e) => { e.preventDefault(); setCurrentTab('home'); setTimeout(() => document.getElementById('discover-books')?.scrollIntoView({ behavior: 'smooth' }), 50); }} className={`text-sm font-semibold text-gray-600 hover:text-indigo-600 transition`}>Discover Books</a>
+          <a href="#" onClick={(e) => { e.preventDefault(); setCurrentTab('search'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className={`text-sm font-semibold transition ${currentTab === 'search' ? 'text-indigo-600 border-b-2 border-indigo-600 pb-1' : 'text-gray-600 hover:text-indigo-600'}`}>Search & Discover</a>
           {user && (
             <>
               <a href="#" onClick={(e) => { e.preventDefault(); setCurrentTab('messages'); }} className={`text-sm font-semibold transition ${currentTab === 'messages' ? 'text-indigo-600 border-b-2 border-indigo-600 pb-1' : 'text-gray-600 hover:text-indigo-600'}`}>Messages</a>
@@ -114,7 +119,7 @@ export default function Dashboard({ onLoginClick }: DashboardProps) {
         <div className="flex items-center gap-4">
           {user ? (
             <>
-              <button className="text-sm font-medium text-gray-700 hover:text-indigo-600 transition hidden sm:block">My Profile</button>
+              <button onClick={() => setIsProfileModalOpen(true)} className="text-sm font-medium text-gray-700 hover:text-indigo-600 transition hidden sm:block">My Profile</button>
               <button 
                 onClick={handleSignOut}
                 className="text-sm text-indigo-600 hover:text-indigo-800 font-semibold transition bg-indigo-50 px-4 py-2 rounded-full"
@@ -303,6 +308,7 @@ export default function Dashboard({ onLoginClick }: DashboardProps) {
       </main>
       )}
 
+      {currentTab === 'search' && <SearchBooks userProfile={userProfile} onBorrowRequest={handleBorrowRequest} requestingId={requestingId} />}
       {currentTab === 'messages' && <Messages user={user} />}
       {currentTab === 'journey' && <ReadingJourney />}
 
@@ -310,6 +316,18 @@ export default function Dashboard({ onLoginClick }: DashboardProps) {
         isOpen={isAddModalOpen} 
         onClose={() => setIsAddModalOpen(false)} 
         onSuccess={fetchBooks}
+      />
+
+      <ProfileModal 
+        isOpen={isProfileModalOpen} 
+        onClose={() => setIsProfileModalOpen(false)} 
+        onSuccess={async () => {
+          if (user) {
+            const profile = await apiFetch('/api/users/sync', { method: 'POST', body: JSON.stringify({ username: user?.displayName }) });
+            setUserProfile(profile);
+          }
+        }}
+        currentNeighborhood={userProfile?.neighborhood}
       />
 
       <footer className="max-w-6xl mx-auto mt-20 pt-8 pb-12 border-t border-gray-200 text-center text-gray-500 text-sm">

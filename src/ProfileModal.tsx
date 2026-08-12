@@ -46,59 +46,58 @@ export default function ProfileModal({ isOpen, onClose, onSuccess, userProfile }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900 bg-opacity-50">
-      <div className="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-xl max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-900/40 backdrop-blur-sm animate-fade-in">
+      <div className="bg-white rounded-[2rem] max-w-2xl w-full p-8 shadow-[0_8px_30px_rgb(0,0,0,0.08)] max-h-[90vh] overflow-y-auto animate-scale-in">
         <div className="flex justify-between items-start mb-6">
-          <h2 className="text-2xl font-bold text-gray-900">My Profile</h2>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600">✕</button>
+          <h2 className="text-2xl font-bold text-zinc-900 tracking-tight">My Profile</h2>
+          <button onClick={onClose} className="text-zinc-400 hover:text-zinc-900 transition-colors">✕</button>
         </div>
 
-        <div className="mb-8 bg-indigo-50 p-6 rounded-xl border border-indigo-100 flex items-center gap-4">
-          <div className="w-16 h-16 bg-indigo-600 text-white rounded-full flex items-center justify-center text-2xl font-bold shadow-sm">
+        <div className="mb-8 bg-zinc-50 p-6 rounded-2xl border border-zinc-100 flex items-center gap-5">
+          <div className="w-16 h-16 bg-zinc-900 text-white rounded-full flex items-center justify-center text-2xl font-bold shadow-md">
             {userProfile?.username?.charAt(0).toUpperCase() || 'U'}
           </div>
           <div>
-            <h3 className="text-xl font-bold text-gray-900">{userProfile?.username}</h3>
-            <p className="text-sm text-gray-600">{userProfile?.email}</p>
-            <p className="text-sm text-gray-500 mt-1">Member since: {new Date(userProfile?.created_at).toLocaleDateString()}</p>
+            <h3 className="text-xl font-bold text-zinc-900">{userProfile?.username || 'Anonymous'}</h3>
+            <p className="text-zinc-500 text-sm">Member since: {new Date(userProfile?.created_at).toLocaleDateString()}</p>
           </div>
         </div>
 
         <form onSubmit={handleSubmit} className="mb-8">
-          <label className="block text-sm font-semibold text-gray-700 mb-1">Your Location (Address, Zip, or City)</label>
+          <label className="block text-sm font-semibold text-zinc-700 mb-1.5">Your Location (Address, Zip, or City)</label>
           <div className="flex gap-3">
             <input 
               required
               type="text" 
               value={address}
               onChange={e => setAddress(e.target.value)}
-              className="flex-1 px-4 py-2 border border-gray-300 rounded-lg" 
+              className="flex-1 px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:ring-2 focus:ring-zinc-900 outline-none transition-colors" 
               placeholder="e.g. 10001, New York"
             />
-            <button type="submit" disabled={loading} className="px-5 py-2 rounded-lg font-bold text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 shadow-sm">
+            <button type="submit" disabled={loading} className="px-6 py-3 rounded-xl font-bold text-white bg-zinc-900 hover:bg-zinc-800 disabled:opacity-50 shadow-md transition-colors">
               {loading ? 'Saving...' : 'Update'}
             </button>
           </div>
-          <p className="text-xs text-gray-500 mt-1">This will be used to show you nearby books.</p>
+          <p className="text-xs text-zinc-500 mt-2">This will be used to show you nearby books.</p>
         </form>
 
-        <h3 className="text-xl font-bold text-gray-900 mb-4">My Books ({userProfile?.books?.length || 0})</h3>
+        <h3 className="text-xl font-bold text-zinc-900 mb-4 tracking-tight">My Books ({userProfile?.books?.length || 0})</h3>
         {userProfile?.books && userProfile.books.length > 0 ? (
           <div className="space-y-3">
             {userProfile.books.map((book: any) => (
-              <div key={book.book_id} className="flex justify-between items-center p-3 border border-gray-100 rounded-lg hover:bg-gray-50">
+              <div key={book.book_id} className="flex justify-between items-center p-4 border border-zinc-100 rounded-2xl hover:bg-zinc-50 transition-colors shadow-sm">
                 <div>
-                  <h4 className="font-bold text-gray-800">{book.title}</h4>
-                  <p className="text-xs text-gray-500">{book.author} • {book.transaction_type}</p>
+                  <h4 className="font-bold text-zinc-800">{book.title}</h4>
+                  <p className="text-xs text-zinc-500 mt-1">{book.author} • {book.transaction_type}</p>
                 </div>
-                <span className={`px-2 py-1 text-xs font-bold rounded-full ${book.status === 'AVAILABLE' ? 'bg-green-100 text-green-700' : 'bg-gray-200 text-gray-700'}`}>
+                <span className={`px-3 py-1 text-xs font-bold rounded-full ${book.status === 'AVAILABLE' ? 'bg-zinc-100 text-zinc-900' : 'bg-red-50 text-red-600'}`}>
                   {book.status}
                 </span>
               </div>
             ))}
           </div>
         ) : (
-          <p className="text-sm text-gray-500">You haven't listed any books yet.</p>
+          <p className="text-sm text-zinc-500">You haven't listed any books yet.</p>
         )}
       </div>
     </div>

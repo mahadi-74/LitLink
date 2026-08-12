@@ -69,16 +69,16 @@ export default function SearchBooks({ userProfile, onBorrowRequest, requestingId
 
   return (
     <div className="max-w-6xl mx-auto py-12 px-4">
-      <div className="bg-white p-8 rounded-[2.5rem] shadow-sm border border-gray-100 mb-12">
-        <h2 className="text-3xl font-extrabold text-gray-900 mb-8">Advanced Search</h2>
+      <div className="bg-white p-8 md:p-12 rounded-[2.5rem] shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-zinc-100 mb-12">
+        <h2 className="text-3xl font-extrabold text-zinc-900 mb-8 tracking-tight">Advanced Search</h2>
         <form onSubmit={handleSearch} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-1">Title or Keyword</label>
-            <input type="text" value={title} onChange={e => setTitle(e.target.value)} className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Harry Potter..." />
+            <label className="block text-sm font-semibold text-zinc-700 mb-1.5">Title or Keyword</label>
+            <input type="text" value={title} onChange={e => setTitle(e.target.value)} className="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:ring-2 focus:ring-zinc-900 outline-none transition-colors" placeholder="Harry Potter..." />
           </div>
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-1">Genre</label>
-            <select value={genre} onChange={e => setGenre(e.target.value)} className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none bg-white">
+            <label className="block text-sm font-semibold text-zinc-700 mb-1.5">Genre</label>
+            <select value={genre} onChange={e => setGenre(e.target.value)} className="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:ring-2 focus:ring-zinc-900 outline-none transition-colors appearance-none">
               <option value="">Any Genre</option>
               <option value="Fiction">Fiction</option>
               <option value="Non-Fiction">Non-Fiction</option>
@@ -88,8 +88,8 @@ export default function SearchBooks({ userProfile, onBorrowRequest, requestingId
             </select>
           </div>
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-1">Transaction Type</label>
-            <select value={transactionType} onChange={e => setTransactionType(e.target.value)} className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none bg-white">
+            <label className="block text-sm font-semibold text-zinc-700 mb-1.5">Transaction Type</label>
+            <select value={transactionType} onChange={e => setTransactionType(e.target.value)} className="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:ring-2 focus:ring-zinc-900 outline-none transition-colors appearance-none">
               <option value="">Any Type</option>
               <option value="FREE_LEND">Free to Borrow</option>
               <option value="PAID_LEND">Paid to Borrow</option>
@@ -99,22 +99,22 @@ export default function SearchBooks({ userProfile, onBorrowRequest, requestingId
           </div>
           
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-1">Max Price ($)</label>
-            <input type="number" min="0" step="0.01" value={maxPrice} onChange={e => setMaxPrice(e.target.value)} className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Any price" />
+            <label className="block text-sm font-semibold text-zinc-700 mb-1.5">Max Price ($)</label>
+            <input type="number" min="0" step="0.01" value={maxPrice} onChange={e => setMaxPrice(e.target.value)} className="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:ring-2 focus:ring-zinc-900 outline-none transition-colors" placeholder="Any price" />
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-1">Near Location (Address/Zip)</label>
-            <input type="text" value={locationAddress} onChange={e => setLocationAddress(e.target.value)} className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="e.g. 10001, NY" />
+            <label className="block text-sm font-semibold text-zinc-700 mb-1.5">Near Location (Address/Zip)</label>
+            <input type="text" value={locationAddress} onChange={e => setLocationAddress(e.target.value)} className="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:ring-2 focus:ring-zinc-900 outline-none transition-colors" placeholder="e.g. 10001, NY" />
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-1">Radius (km): {radius}km</label>
-            <input type="range" min="1" max="100" value={radius} onChange={e => setRadius(e.target.value)} className="w-full mt-3" />
+            <label className="block text-sm font-semibold text-zinc-700 mb-1.5">Radius (km): {radius}km</label>
+            <input type="range" min="1" max="100" value={radius} onChange={e => setRadius(e.target.value)} className="w-full mt-4 accent-zinc-900" />
           </div>
 
-          <div className="md:col-span-2 lg:col-span-3 flex justify-end mt-4">
-            <button type="submit" disabled={loading} className="px-8 py-3 bg-indigo-600 text-white font-bold rounded-lg shadow hover:bg-indigo-700 transition disabled:opacity-50">
+          <div className="md:col-span-2 lg:col-span-3 flex justify-end mt-6">
+            <button type="submit" disabled={loading} className="px-10 py-3 bg-zinc-900 text-white font-bold rounded-xl shadow-md hover:bg-zinc-800 transition disabled:opacity-50">
               {loading ? 'Searching...' : 'Search Books'}
             </button>
           </div>
@@ -122,36 +122,36 @@ export default function SearchBooks({ userProfile, onBorrowRequest, requestingId
       </div>
 
       {searched && (
-        <div>
-          <h3 className="text-2xl font-bold text-gray-900 mb-6">Search Results ({results.length})</h3>
+        <div className="animate-fade-in">
+          <h3 className="text-2xl font-bold text-zinc-900 mb-8 tracking-tight">Search Results ({results.length})</h3>
           {results.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-              {results.map((book) => (
-              <div key={book.book_id} className="bg-white rounded-xl shadow-sm hover:shadow-md border border-gray-100 overflow-hidden transition-all duration-300 transform hover:-translate-y-1">
-                <div className="h-48 bg-gradient-to-br from-indigo-100 to-purple-50 flex flex-col items-center justify-center p-4 text-center">
-                   <h3 className="font-bold text-lg text-gray-800 line-clamp-2">{book.title}</h3>
-                   <p className="text-sm text-gray-500 mt-2">by {book.author}</p>
+              {results.map((book, index) => (
+              <div key={book.book_id} className="bg-white rounded-2xl shadow-sm hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)] border border-zinc-100 overflow-hidden transition-all duration-300 transform hover:-translate-y-1 animate-slide-up" style={{ animationDelay: `${index * 0.05}s` }}>
+                <div className="h-48 bg-gradient-to-br from-zinc-100 to-zinc-50 flex flex-col items-center justify-center p-4 text-center">
+                   <h3 className="font-bold text-lg text-zinc-800 line-clamp-2">{book.title}</h3>
+                   <p className="text-sm text-zinc-500 mt-2">by {book.author}</p>
                 </div>
                 <div className="p-5">
-                  <div className="flex justify-between items-center mb-4">
-                    <span className="inline-block px-2.5 py-1 bg-indigo-50 text-indigo-700 text-xs font-semibold rounded-full">
+                  <div className="flex justify-between items-center mb-5">
+                    <span className="inline-block px-3 py-1 bg-zinc-100 text-zinc-700 text-xs font-semibold rounded-full">
                       {book.genre}
                     </span>
-                    <span className="text-xs font-bold text-gray-900 bg-gray-100 px-2 py-1 rounded-md">
+                    <span className="text-xs font-bold text-white bg-zinc-900 px-3 py-1 rounded-full">
                       {book.transaction_type === 'PAID_LEND' ? `$${book.price} to borrow` : 
                        book.transaction_type === 'SELL' ? `$${book.price} to buy` :
                        book.transaction_type === 'GIVE' ? 'Free Gift' : 'Free Borrow'}
                     </span>
                   </div>
-                  <p className="text-sm text-gray-600 mb-4">
-                    <span className="font-medium text-gray-900">Owner:</span> {book.owner?.username || 'Anonymous'} <br/>
-                    <span className="font-medium text-gray-900">Location:</span> {book.owner?.neighborhood || 'Unknown'}<br/>
-                    <span className="font-medium text-gray-900">Condition:</span> {book.condition}
+                  <p className="text-sm text-zinc-600 mb-6 space-y-1">
+                    <span className="block"><strong className="text-zinc-900 font-semibold">Owner:</strong> {book.owner?.username || 'Anonymous'}</span>
+                    <span className="block"><strong className="text-zinc-900 font-semibold">Location:</strong> {book.owner?.neighborhood || 'Unknown'}</span>
+                    <span className="block"><strong className="text-zinc-900 font-semibold">Condition:</strong> {book.condition}</span>
                   </p>
                   <button 
                     onClick={() => onBorrowRequest(book.book_id)}
                     disabled={requestingId === book.book_id}
-                    className="w-full bg-gray-50 text-indigo-600 border border-indigo-200 font-semibold py-2 px-4 rounded-lg hover:bg-indigo-50 transition-colors disabled:opacity-50 flex justify-center items-center"
+                    className="w-full bg-white text-zinc-900 border-2 border-zinc-200 font-bold py-2.5 px-4 rounded-xl hover:border-zinc-900 transition-colors disabled:opacity-50 flex justify-center items-center"
                   >
                     {requestingId === book.book_id ? 'Requesting...' : book.transaction_type === 'SELL' ? 'Buy' : book.transaction_type === 'GIVE' ? 'Claim' : 'Borrow'}
                   </button>
@@ -160,7 +160,7 @@ export default function SearchBooks({ userProfile, onBorrowRequest, requestingId
               ))}
             </div>
           ) : (
-            <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-12 text-center text-gray-500">
+            <div className="bg-white rounded-[2.5rem] shadow-sm border border-zinc-100 p-16 text-center text-zinc-500">
               No books found matching your criteria. Try expanding your search radius!
             </div>
           )}

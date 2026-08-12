@@ -59,14 +59,13 @@ export default function Auth() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center p-6 font-sans text-gray-600">
-      <div className="w-full max-w-[440px]">
-        {/* Header/Logo section could go here */}
+    <div className="min-h-screen bg-zinc-50 flex flex-col items-center justify-center p-6 font-sans text-zinc-600 animate-fade-in">
+      <div className="w-full max-w-[440px] bg-white p-8 md:p-10 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-zinc-100">
         <div className="mb-8 text-center">
-          <h1 className="text-3xl font-extrabold text-gray-900 mb-2 tracking-tight">
+          <h1 className="text-3xl font-extrabold text-zinc-900 mb-2 tracking-tight">
             {isSignUp ? "Create an account" : "Welcome back"}
           </h1>
-          <p className="text-gray-500">
+          <p className="text-zinc-500">
             {isSignUp ? "Join our community of book lovers today" : "Enter your email to sign in to your account"}
           </p>
         </div>
@@ -80,9 +79,9 @@ export default function Auth() {
         <form onSubmit={handleEmailAuth} className="space-y-5">
           {isSignUp && (
             <div className="space-y-1">
-              <label className="text-sm font-semibold text-gray-700">Full Name</label>
+              <label className="text-sm font-semibold text-zinc-700">Full Name</label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-zinc-400">
                   <User size={18} />
                 </div>
                 <input
@@ -91,16 +90,16 @@ export default function Auth() {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="John Doe"
-                  className="w-full pl-10 pr-4 py-2.5 bg-white border border-gray-300 rounded-lg focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-colors text-gray-900 placeholder-gray-400 shadow-sm"
+                  className="w-full pl-10 pr-4 py-2.5 bg-zinc-50 border border-zinc-200 rounded-lg focus:outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900 transition-colors text-zinc-900 placeholder-zinc-400"
                 />
               </div>
             </div>
           )}
 
           <div className="space-y-1">
-            <label className="text-sm font-semibold text-gray-700">Email</label>
+            <label className="text-sm font-semibold text-zinc-700">Email</label>
             <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
+              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-zinc-400">
                 <Mail size={18} />
               </div>
               <input
@@ -109,22 +108,22 @@ export default function Auth() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="name@example.com"
-                className="w-full pl-10 pr-4 py-2.5 bg-white border border-gray-300 rounded-lg focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-colors text-gray-900 placeholder-gray-400 shadow-sm"
+                className="w-full pl-10 pr-4 py-2.5 bg-zinc-50 border border-zinc-200 rounded-lg focus:outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900 transition-colors text-zinc-900 placeholder-zinc-400"
               />
             </div>
           </div>
 
           <div className="space-y-1">
             <div className="flex justify-between items-center">
-              <label className="text-sm font-semibold text-gray-700">Password</label>
+              <label className="text-sm font-semibold text-zinc-700">Password</label>
               {!isSignUp && (
-                <button type="button" className="text-sm text-indigo-600 hover:text-indigo-800 font-medium">
+                <button type="button" className="text-sm text-zinc-500 hover:text-zinc-900 font-medium">
                   Forgot password?
                 </button>
               )}
             </div>
             <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
+              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-zinc-400">
                 <Lock size={18} />
               </div>
               <input
@@ -132,12 +131,12 @@ export default function Auth() {
                 type={showPassword ? "text" : "password"}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full pl-10 pr-10 py-2.5 bg-white border border-gray-300 rounded-lg focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-colors text-gray-900 placeholder-gray-400 shadow-sm"
+                className="w-full pl-10 pr-10 py-2.5 bg-zinc-50 border border-zinc-200 rounded-lg focus:outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900 transition-colors text-zinc-900 placeholder-zinc-400"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600 transition-colors"
+                className="absolute inset-y-0 right-0 pr-3 flex items-center text-zinc-400 hover:text-zinc-600 transition-colors"
               >
                 {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
@@ -146,9 +145,9 @@ export default function Auth() {
 
           {isSignUp && (
             <div className="space-y-1">
-              <label className="text-sm font-semibold text-gray-700">Confirm Password</label>
+              <label className="text-sm font-semibold text-zinc-700">Confirm Password</label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-zinc-400">
                   <Lock size={18} />
                 </div>
                 <input
@@ -156,12 +155,12 @@ export default function Auth() {
                   type={showConfirmPassword ? "text" : "password"}
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="w-full pl-10 pr-10 py-2.5 bg-white border border-gray-300 rounded-lg focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-colors text-gray-900 placeholder-gray-400 shadow-sm"
+                  className="w-full pl-10 pr-10 py-2.5 bg-zinc-50 border border-zinc-200 rounded-lg focus:outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900 transition-colors text-zinc-900 placeholder-zinc-400"
                 />
                 <button
                   type="button"
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600 transition-colors"
+                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-zinc-400 hover:text-zinc-600 transition-colors"
                 >
                   {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
@@ -175,18 +174,18 @@ export default function Auth() {
                 id="terms"
                 type="checkbox"
                 required
-                className="w-4 h-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer"
+                className="w-4 h-4 rounded border-zinc-300 text-zinc-900 focus:ring-zinc-900 cursor-pointer"
               />
             </div>
-            <label htmlFor="terms" className="ml-2 text-sm text-gray-600">
-              I agree to the <a href="#" className="text-indigo-600 hover:text-indigo-800 font-medium">Terms of Service</a> and <a href="#" className="text-indigo-600 hover:text-indigo-800 font-medium">Privacy Policy</a>.
+            <label htmlFor="terms" className="ml-2 text-sm text-zinc-600">
+              I agree to the <a href="#" className="text-zinc-900 hover:underline font-medium">Terms of Service</a> and <a href="#" className="text-zinc-900 hover:underline font-medium">Privacy Policy</a>.
             </label>
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full mt-6 py-2.5 px-4 border border-transparent rounded-lg shadow-sm text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50 transition-colors"
+            className="w-full mt-6 py-2.5 px-4 rounded-lg shadow-md text-sm font-bold text-white bg-zinc-900 hover:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-zinc-900 disabled:opacity-50 transition-colors"
           >
             {loading ? "Please wait..." : (isSignUp ? "Continue" : "Sign In")}
           </button>
@@ -194,10 +193,10 @@ export default function Auth() {
 
         <div className="mt-8 relative">
           <div className="absolute inset-0 flex items-center">
-            <div className="w-full border-t border-gray-300"></div>
+            <div className="w-full border-t border-zinc-200"></div>
           </div>
           <div className="relative flex justify-center text-xs uppercase">
-            <span className="bg-gray-50 px-3 text-gray-500 font-medium tracking-wide">
+            <span className="bg-white px-3 text-zinc-400 font-semibold tracking-wide">
               OR {isSignUp ? "SIGN UP" : "CONTINUE"} WITH
             </span>
           </div>
@@ -206,7 +205,7 @@ export default function Auth() {
         <button
           onClick={handleGoogleSignIn}
           disabled={loading}
-          className="mt-6 w-full flex items-center justify-center gap-3 py-2.5 px-4 border border-gray-300 rounded-lg shadow-sm text-sm font-semibold text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors"
+          className="mt-6 w-full flex items-center justify-center gap-3 py-2.5 px-4 border border-zinc-200 rounded-lg text-sm font-semibold text-zinc-700 bg-zinc-50 hover:bg-zinc-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-zinc-900 transition-colors"
         >
           <svg className="w-5 h-5" viewBox="0 0 24 24">
             <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />
@@ -218,11 +217,11 @@ export default function Auth() {
         </button>
 
         <div className="mt-8 text-center">
-          <p className="text-sm text-gray-600">
+          <p className="text-sm text-zinc-500">
             {isSignUp ? "Already have an account?" : "Don't have an account?"}{' '}
             <button
               onClick={() => setIsSignUp(!isSignUp)}
-              className="text-indigo-600 hover:text-indigo-800 font-bold transition-colors"
+              className="text-zinc-900 hover:underline font-bold transition-colors"
             >
               {isSignUp ? "Sign In" : "Sign Up"}
             </button>

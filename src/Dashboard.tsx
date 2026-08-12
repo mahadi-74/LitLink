@@ -7,6 +7,8 @@ import ReadingJourney from './ReadingJourney';
 import SearchBooks from './SearchBooks';
 import ProfileModal from './ProfileModal';
 import { NotificationsDropdown } from './NotificationsDropdown';
+import { Footer } from './Footer';
+import { BookOpen } from 'lucide-react';
 
 interface DashboardProps {
   onLoginClick?: () => void;
@@ -91,78 +93,86 @@ export default function Dashboard({ onLoginClick }: DashboardProps) {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6 font-sans text-gray-800">
-      <header className="max-w-6xl mx-auto flex justify-between items-center py-6 mb-10 border-b border-gray-200">
-        <h1 className="text-3xl font-extrabold text-indigo-600 tracking-tight">LitLink</h1>
-        
-        <nav className="hidden md:flex gap-8 items-center">
-          <a href="#" onClick={(e) => { e.preventDefault(); setCurrentTab('home'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className={`text-sm font-semibold transition ${currentTab === 'home' ? 'text-indigo-600 border-b-2 border-indigo-600 pb-1' : 'text-gray-600 hover:text-indigo-600'}`}>Home</a>
-          <a href="#" onClick={(e) => { e.preventDefault(); setCurrentTab('search'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className={`text-sm font-semibold transition ${currentTab === 'search' ? 'text-indigo-600 border-b-2 border-indigo-600 pb-1' : 'text-gray-600 hover:text-indigo-600'}`}>Search & Discover</a>
-          {user && (
-            <>
-              <a href="#" onClick={(e) => { e.preventDefault(); setCurrentTab('messages'); }} className={`text-sm font-semibold transition ${currentTab === 'messages' ? 'text-indigo-600 border-b-2 border-indigo-600 pb-1' : 'text-gray-600 hover:text-indigo-600'}`}>Messages</a>
-              <a href="#" onClick={(e) => { e.preventDefault(); setCurrentTab('journey'); }} className={`text-sm font-semibold transition ${currentTab === 'journey' ? 'text-indigo-600 border-b-2 border-indigo-600 pb-1' : 'text-gray-600 hover:text-indigo-600'}`}>Reading Journey</a>
-            </>
-          )}
-          <a 
-            href="#about-us" 
-            onClick={(e) => {
-              e.preventDefault();
-              setCurrentTab('home');
-              setTimeout(() => document.getElementById('about-us')?.scrollIntoView({ behavior: 'smooth' }), 50);
-            }}
-            className="text-sm font-semibold text-gray-600 hover:text-indigo-600 transition"
-          >
-            About Us
-          </a>
-        </nav>
-
-        <div className="flex items-center gap-4">
-          {user ? (
-            <>
-              <NotificationsDropdown />
-              <button onClick={() => setIsProfileModalOpen(true)} className="text-sm font-medium text-gray-700 hover:text-indigo-600 transition hidden sm:block">My Profile</button>
-              <button 
-                onClick={handleSignOut}
-                className="text-sm text-indigo-600 hover:text-indigo-800 font-semibold transition bg-indigo-50 px-4 py-2 rounded-full"
-              >
-                Sign Out
-              </button>
-            </>
-          ) : (
-            <button 
-              onClick={onLoginClick}
-              className="bg-indigo-600 text-white font-semibold py-2 px-6 rounded-full shadow hover:bg-indigo-700 transition"
+    <div className="min-h-screen bg-zinc-50 font-sans text-zinc-900 flex flex-col">
+      <header className="sticky top-0 z-50 backdrop-blur-md bg-white/70 border-b border-zinc-200 shadow-sm">
+        <div className="max-w-6xl mx-auto flex justify-between items-center py-4 px-6 md:px-2">
+          <div className="flex items-center gap-2">
+            <div className="bg-zinc-900 text-white p-2 rounded-lg">
+              <BookOpen className="h-5 w-5" />
+            </div>
+            <h1 className="text-2xl font-extrabold tracking-tight">LitLink</h1>
+          </div>
+          
+          <nav className="hidden md:flex gap-8 items-center">
+            <a href="#" onClick={(e) => { e.preventDefault(); setCurrentTab('home'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className={`text-sm font-semibold transition ${currentTab === 'home' ? 'text-zinc-900' : 'text-zinc-500 hover:text-zinc-900'}`}>Home</a>
+            <a href="#" onClick={(e) => { e.preventDefault(); setCurrentTab('search'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className={`text-sm font-semibold transition ${currentTab === 'search' ? 'text-zinc-900' : 'text-zinc-500 hover:text-zinc-900'}`}>Search & Discover</a>
+            {user && (
+              <>
+                <a href="#" onClick={(e) => { e.preventDefault(); setCurrentTab('messages'); }} className={`text-sm font-semibold transition ${currentTab === 'messages' ? 'text-zinc-900' : 'text-zinc-500 hover:text-zinc-900'}`}>Messages</a>
+                <a href="#" onClick={(e) => { e.preventDefault(); setCurrentTab('journey'); }} className={`text-sm font-semibold transition ${currentTab === 'journey' ? 'text-zinc-900' : 'text-zinc-500 hover:text-zinc-900'}`}>Reading Journey</a>
+              </>
+            )}
+            <a 
+              href="#about-us" 
+              onClick={(e) => {
+                e.preventDefault();
+                setCurrentTab('home');
+                setTimeout(() => document.getElementById('about-us')?.scrollIntoView({ behavior: 'smooth' }), 50);
+              }}
+              className="text-sm font-semibold text-zinc-500 hover:text-zinc-900 transition"
             >
-              Login
-            </button>
-          )}
+              About Us
+            </a>
+          </nav>
+
+          <div className="flex items-center gap-4">
+            {user ? (
+              <>
+                <NotificationsDropdown />
+                <button onClick={() => setIsProfileModalOpen(true)} className="text-sm font-medium text-zinc-700 hover:text-zinc-900 transition hidden sm:block">My Profile</button>
+                <button 
+                  onClick={handleSignOut}
+                  className="text-sm text-zinc-900 font-semibold transition hover:bg-zinc-100 px-4 py-2 rounded-full border border-zinc-200"
+                >
+                  Sign Out
+                </button>
+              </>
+            ) : (
+              <button 
+                onClick={onLoginClick}
+                className="bg-zinc-900 text-white font-semibold py-2 px-6 rounded-full shadow-md hover:bg-zinc-800 transition"
+              >
+                Login
+              </button>
+            )}
+          </div>
         </div>
       </header>
 
-      {currentTab === 'home' && (
-      <main className="max-w-6xl mx-auto">
+      <div className="flex-1">
+        {currentTab === 'home' && (
+        <main className="max-w-6xl mx-auto animate-fade-in">
         {/* Hero Section */}
         <div className="py-12 md:py-20 text-center px-4">
-          <h2 className="text-4xl md:text-5xl font-extrabold text-gray-900 mb-6 tracking-tight">
+          <h2 className="text-4xl md:text-5xl font-extrabold text-zinc-900 mb-6 tracking-tight animate-slide-up">
             Turn Your Network Into a <span className="text-indigo-600">Shared Library</span>
           </h2>
-          <p className="text-lg md:text-xl text-gray-600 max-w-2xl mx-auto mb-10">
+          <p className="text-lg md:text-xl text-zinc-600 max-w-2xl mx-auto mb-10 animate-slide-up" style={{ animationDelay: '0.1s' }}>
             Borrow books from your community, share what you've finished, and grow together—saving money, reducing waste, and spreading knowledge.
           </p>
-          <div className="flex flex-col sm:flex-row justify-center gap-4">
+          <div className="flex flex-col sm:flex-row justify-center gap-4 animate-slide-up" style={{ animationDelay: '0.2s' }}>
             <button 
               onClick={() => {
                 const el = document.getElementById('discover-books');
                 el?.scrollIntoView({ behavior: 'smooth' });
               }}
-              className="bg-indigo-600 text-white font-semibold py-3 px-8 rounded-full shadow-lg hover:bg-indigo-700 transition"
+              className="bg-zinc-900 text-white font-semibold py-3 px-8 rounded-full shadow-[0_8px_30px_rgb(0,0,0,0.12)] hover:bg-zinc-800 transition"
             >
               Discover Books
             </button>
             <button 
               onClick={handleAddBookClick}
-              className="bg-white text-indigo-600 font-semibold py-3 px-8 rounded-full shadow border border-gray-200 hover:bg-gray-50 transition"
+              className="bg-white text-zinc-900 font-semibold py-3 px-8 rounded-full shadow-sm border border-zinc-200 hover:bg-zinc-50 transition"
             >
               List a Book
             </button>
@@ -310,9 +320,22 @@ export default function Dashboard({ onLoginClick }: DashboardProps) {
       </main>
       )}
 
-      {currentTab === 'search' && <SearchBooks userProfile={userProfile} onBorrowRequest={handleBorrowRequest} requestingId={requestingId} />}
-      {currentTab === 'messages' && <Messages user={user} />}
-      {currentTab === 'journey' && <ReadingJourney />}
+      {currentTab === 'search' && (
+        <div className="animate-fade-in flex-1">
+          <SearchBooks userProfile={userProfile} onBorrowRequest={handleBorrowRequest} requestingId={requestingId} />
+        </div>
+      )}
+      {currentTab === 'messages' && (
+        <div className="animate-fade-in flex-1">
+          <Messages user={user} />
+        </div>
+      )}
+      {currentTab === 'journey' && (
+        <div className="animate-fade-in flex-1">
+          <ReadingJourney />
+        </div>
+      )}
+      </div>
 
       <AddBookModal 
         isOpen={isAddModalOpen} 
@@ -332,14 +355,7 @@ export default function Dashboard({ onLoginClick }: DashboardProps) {
         userProfile={userProfile}
       />
 
-      <footer className="max-w-6xl mx-auto mt-20 pt-8 pb-12 border-t border-gray-200 text-center text-gray-500 text-sm">
-        <p>&copy; {new Date().getFullYear()} LitLink. All rights reserved.</p>
-        <div className="mt-4 flex justify-center gap-6">
-          <a href="#" className="hover:text-indigo-600 transition">Privacy Policy</a>
-          <a href="#" className="hover:text-indigo-600 transition">Terms of Service</a>
-          <a href="#" className="hover:text-indigo-600 transition">Contact</a>
-        </div>
-      </footer>
+      <Footer />
     </div>
   );
 }

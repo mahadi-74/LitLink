@@ -67,6 +67,11 @@ app.post('/api/users/sync', authenticateUser, async (req, res) => {
         latitude: latitude || null,
         longitude: longitude || null,
       },
+      include: {
+        books: {
+          orderBy: { added_at: 'desc' }
+        }
+      }
     });
 
     res.json(upsertedUser);

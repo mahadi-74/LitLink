@@ -327,7 +327,7 @@ export default function Dashboard({ onLoginClick }: DashboardProps) {
             setUserProfile(profile);
           }
         }}
-        currentNeighborhood={userProfile?.neighborhood}
+        userProfile={userProfile}
       />
 
       <footer className="max-w-6xl mx-auto mt-20 pt-8 pb-12 border-t border-gray-200 text-center text-gray-500 text-sm">

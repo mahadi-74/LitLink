@@ -40,3 +40,15 @@ export async function geocodeAddress(address: string): Promise<{lat: number, lng
     return null;
   }
 }
+
+export async function getNotifications() {
+  return apiFetch('/api/notifications');
+}
+
+export async function markNotificationRead(id: string) {
+  return apiFetch(`/api/notifications/${id}/read`, { method: 'PATCH' });
+}
+
+export async function deleteNotification(id: string) {
+  return apiFetch(`/api/notifications/${id}`, { method: 'DELETE' });
+}

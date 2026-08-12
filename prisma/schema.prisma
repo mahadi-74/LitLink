@@ -43,6 +43,16 @@ enum RequestStatus {
   RETURNED
 }
 
+enum NotificationType {
+  BOOK_REQUEST
+  REQUEST_APPROVED
+  REQUEST_REJECTED
+  MESSAGE
+  BOOK_RECEIVED
+  RETURN_REMINDER
+  RETURNED
+}
+
 model User {
   user_id         String          @id @default(uuid())
   firebase_uid    String          @unique
@@ -55,6 +65,7 @@ model User {
   books           Book[]
   book_requests   BookRequest[]
   reading_goals   ReadingGoal[]
+  notifications   Notification[]
 }
 
 model Book {
@@ -95,4 +106,16 @@ model ReadingGoal {
   start_date  DateTime @default(now())
   end_date    DateTime
   created_at  DateTime @default(now())
+}
+
+model Notification {
+  id           String           @id @default(uuid())
+  user_id      String
+  user         User             @relation(fields: [user_id], references: [user_id])
+  type         NotificationType
+  title        String
+  message      String
+  reference_id String?
+  is_read      Boolean          @default(false)
+  created_at   DateTime         @default(now())
 }

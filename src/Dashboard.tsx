@@ -6,6 +6,7 @@ import Messages from './Messages';
 import ReadingJourney from './ReadingJourney';
 import SearchBooks from './SearchBooks';
 import ProfileModal from './ProfileModal';
+import { NotificationsDropdown } from './NotificationsDropdown';
 
 interface DashboardProps {
   onLoginClick?: () => void;
@@ -119,6 +120,7 @@ export default function Dashboard({ onLoginClick }: DashboardProps) {
         <div className="flex items-center gap-4">
           {user ? (
             <>
+              <NotificationsDropdown />
               <button onClick={() => setIsProfileModalOpen(true)} className="text-sm font-medium text-gray-700 hover:text-indigo-600 transition hidden sm:block">My Profile</button>
               <button 
                 onClick={handleSignOut}

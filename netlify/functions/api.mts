@@ -184,6 +184,15 @@ app.post('/api/requests', authenticateUser, async (req, res) => {
       prisma.book.update({
         where: { book_id },
         data: { status: 'REQUESTED' }
+      }),
+      prisma.notification.create({
+        data: {
+          user_id: book.owner_id,
+          type: 'BOOK_REQUEST',
+          title: 'New Book Request',
+          message: `${dbUser.username} requested to ${requestType.toLowerCase()} "${book.title}".`,
+          reference_id: book_id
+        }
       })
     ]);
 
@@ -222,7 +231,16 @@ app.patch('/api/requests/:id/status', authenticateUser, async (req, res) => {
 
       await prisma.$transaction([
         prisma.bookRequest.update({ where: { request_id }, data: { status } }),
-        prisma.book.update({ where: { book_id: bookRequest.book_id }, data: { status: newBookStatus as any } })
+        prisma.book.update({ where: { book_id: bookRequest.book_id }, data: { status: newBookStatus as any } }),
+        prisma.notification.create({
+          data: {
+            user_id: bookRequest.requester_id,
+            type: 'REQUEST_APPROVED',
+            title: 'Request Approved',
+            message: `${dbUser.username} approved your request for "${bookRequest.book.title}".`,
+            reference_id: bookRequest.book_id
+          }
+        })
       ]);
     } else if (status === 'RETURNED' || status === 'REJECTED') {
       await prisma.$transaction([
@@ -233,7 +251,18 @@ app.patch('/api/requests/:id/status', authenticateUser, async (req, res) => {
             ...(status === 'RETURNED' ? { return_date: new Date() } : {})
           } 
         }),
-        prisma.book.update({ where: { book_id: bookRequest.book_id }, data: { status: 'AVAILABLE' } })
+        prisma.book.update({ where: { book_id: bookRequest.book_id }, data: { status: 'AVAILABLE' } }),
+        prisma.notification.create({
+          data: {
+            user_id: bookRequest.requester_id,
+            type: status === 'RETURNED' ? 'RETURNED' : 'REQUEST_REJECTED',
+            title: status === 'RETURNED' ? 'Book Returned' : 'Request Rejected',
+            message: status === 'RETURNED' 
+              ? `${dbUser.username} confirmed the return of "${bookRequest.book.title}".`
+              : `${dbUser.username} rejected your request for "${bookRequest.book.title}".`,
+            reference_id: bookRequest.book_id
+          }
+        })
       ]);
     } else {
       return res.status(400).json({ error: 'Invalid status' });
@@ -273,6 +302,70 @@ app.post('/api/goals', authenticateUser, async (req, res) => {
       }
     });
     res.status(201).json(goal);
+  } catch (error) {
+    res.status(500).json({ error: 'Internal Server Error' });
+  }
+});
+
+app.get('/api/notifications', authenticateUser, async (req, res) => {
+  try {
+    const user = (req as any).user;
+    const dbUser = await prisma.user.findUnique({ where: { firebase_uid: user.uid } });
+    if (!dbUser) return res.status(404).json({ error: 'User not found' });
+    const notifications = await prisma.notification.findMany({ 
+      where: { user_id: dbUser.user_id }, 
+      orderBy: { created_at: 'desc' } 
+    });
+    res.json(notifications);
+  } catch (error) {
+    res.status(500).json({ error: 'Internal Server Error' });
+  }
+});
+
+app.patch('/api/notifications/:id/read', authenticateUser, async (req, res) => {
+  try {
+    const user = (req as any).user;
+    const notificationId = req.params.id;
+    const dbUser = await prisma.user.findUnique({ where: { firebase_uid: user.uid } });
+    if (!dbUser) return res.status(404).json({ error: 'User not found' });
+    
+    if (notificationId === 'all') {
+      await prisma.notification.updateMany({
+        where: { user_id: dbUser.user_id, is_read: false },
+        data: { is_read: true }
+      });
+      return res.json({ message: 'All notifications marked as read' });
+    }
+
+    const notification = await prisma.notification.findUnique({ where: { id: notificationId } });
+    if (!notification || notification.user_id !== dbUser.user_id) {
+      return res.status(404).json({ error: 'Notification not found' });
+    }
+
+    await prisma.notification.update({
+      where: { id: notificationId },
+      data: { is_read: true }
+    });
+    res.json({ message: 'Notification marked as read' });
+  } catch (error) {
+    res.status(500).json({ error: 'Internal Server Error' });
+  }
+});
+
+app.delete('/api/notifications/:id', authenticateUser, async (req, res) => {
+  try {
+    const user = (req as any).user;
+    const notificationId = req.params.id;
+    const dbUser = await prisma.user.findUnique({ where: { firebase_uid: user.uid } });
+    if (!dbUser) return res.status(404).json({ error: 'User not found' });
+    
+    const notification = await prisma.notification.findUnique({ where: { id: notificationId } });
+    if (!notification || notification.user_id !== dbUser.user_id) {
+      return res.status(404).json({ error: 'Notification not found' });
+    }
+
+    await prisma.notification.delete({ where: { id: notificationId } });
+    res.json({ message: 'Notification deleted' });
   } catch (error) {
     res.status(500).json({ error: 'Internal Server Error' });
   }

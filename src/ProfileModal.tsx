@@ -86,9 +86,18 @@ export default function ProfileModal({ isOpen, onClose, onSuccess, userProfile }
           <div className="space-y-3">
             {userProfile.books.map((book: any) => (
               <div key={book.book_id} className="flex justify-between items-center p-4 border border-zinc-100 rounded-2xl hover:bg-zinc-50 transition-colors shadow-sm">
-                <div>
-                  <h4 className="font-bold text-zinc-800">{book.title}</h4>
-                  <p className="text-xs text-zinc-500 mt-1">{book.author} • {book.transaction_type}</p>
+                <div className="flex items-center gap-4">
+                  {book.cover_url ? (
+                    <img src={book.cover_url} alt={book.title} className="w-12 h-12 object-cover rounded-md shadow-sm border border-zinc-200" />
+                  ) : (
+                    <div className="w-12 h-12 bg-zinc-100 rounded-md border border-zinc-200 flex items-center justify-center">
+                      <span className="text-zinc-400 text-xs font-bold">No img</span>
+                    </div>
+                  )}
+                  <div>
+                    <h4 className="font-bold text-zinc-800">{book.title}</h4>
+                    <p className="text-xs text-zinc-500 mt-1">{book.author} • {book.transaction_type}</p>
+                  </div>
                 </div>
                 <span className={`px-3 py-1 text-xs font-bold rounded-full ${book.status === 'AVAILABLE' ? 'bg-zinc-100 text-zinc-900' : 'bg-red-50 text-red-600'}`}>
                   {book.status}

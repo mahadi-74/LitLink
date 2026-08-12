@@ -80,6 +80,7 @@ model Book {
   status          Status          @default(AVAILABLE)
   transaction_type TransactionType @default(FREE_LEND)
   price           Float?
+  cover_url       String?
   added_at        DateTime        @default(now())
   book_requests   BookRequest[]
 }

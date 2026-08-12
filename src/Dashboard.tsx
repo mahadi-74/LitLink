@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { auth } from './firebase';
 import { apiFetch } from './api';
 import AddBookModal from './AddBookModal';
@@ -8,7 +8,7 @@ import SearchBooks from './SearchBooks';
 import ProfileModal from './ProfileModal';
 import { NotificationsDropdown } from './NotificationsDropdown';
 import { Footer } from './Footer';
-import { BookOpen } from 'lucide-react';
+import { BookOpen, ChevronLeft, ChevronRight } from 'lucide-react';
 
 interface DashboardProps {
   onLoginClick?: () => void;
@@ -22,6 +22,7 @@ export default function Dashboard({ onLoginClick }: DashboardProps) {
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [userProfile, setUserProfile] = useState<any>(null);
   const [currentTab, setCurrentTab] = useState<'home' | 'search' | 'messages' | 'journey'>('home');
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
   const user = auth.currentUser;
 
   const fetchBooks = async () => {
@@ -90,6 +91,14 @@ export default function Dashboard({ onLoginClick }: DashboardProps) {
       return;
     }
     setIsAddModalOpen(true);
+  };
+
+  const scrollFeatured = (direction: 'left' | 'right') => {
+    if (scrollContainerRef.current) {
+      // Scroll by roughly the width of one card + gap
+      const scrollAmount = direction === 'left' ? -344 : 344;
+      scrollContainerRef.current.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+    }
   };
 
   return (
@@ -182,18 +191,43 @@ export default function Dashboard({ onLoginClick }: DashboardProps) {
         {/* Featured Slider */}
         {!loading && books.length > 0 && (
           <div className="mb-20">
-            <h3 className="text-2xl font-bold text-gray-900 mb-8 px-2">Featured Books</h3>
-            <div className="flex overflow-x-auto gap-6 pb-8 snap-x snap-mandatory px-2 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+            <div className="flex justify-between items-center mb-8 px-2">
+              <h3 className="text-2xl font-bold text-gray-900">Featured Books</h3>
+              <div className="flex gap-2">
+                <button 
+                  onClick={() => scrollFeatured('left')}
+                  className="p-2 rounded-full bg-white border border-zinc-200 hover:bg-zinc-50 hover:shadow-sm transition-all text-zinc-600"
+                >
+                  <ChevronLeft className="w-5 h-5" />
+                </button>
+                <button 
+                  onClick={() => scrollFeatured('right')}
+                  className="p-2 rounded-full bg-white border border-zinc-200 hover:bg-zinc-50 hover:shadow-sm transition-all text-zinc-600"
+                >
+                  <ChevronRight className="w-5 h-5" />
+                </button>
+              </div>
+            </div>
+            <div 
+              ref={scrollContainerRef}
+              className="flex overflow-x-auto gap-6 pb-8 snap-x snap-mandatory px-2 scroll-smooth [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
+            >
               {books.slice(0, Math.min(6, books.length)).map((book) => (
-                <div key={`featured-${book.book_id}`} className="min-w-[280px] w-[280px] sm:min-w-[320px] sm:w-[320px] shrink-0 snap-center bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
-                  <div className="h-40 bg-gradient-to-br from-indigo-50 to-purple-50 flex flex-col items-center justify-center p-4 text-center">
-                     <h4 className="font-bold text-lg text-gray-800 line-clamp-2">{book.title}</h4>
-                     <p className="text-sm text-gray-500 mt-1">by {book.author}</p>
-                  </div>
-                  <div className="p-4 flex justify-between items-center bg-white border-t border-gray-50">
+                <div key={`featured-${book.book_id}`} className="min-w-[280px] w-[280px] sm:min-w-[320px] sm:w-[320px] shrink-0 snap-center bg-white rounded-2xl shadow-sm border border-zinc-100 overflow-hidden hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)] transition-all duration-300 transform hover:-translate-y-1">
+                  {book.cover_url ? (
+                    <div className="h-48 w-full">
+                      <img src={book.cover_url} alt={book.title} className="w-full h-full object-cover" />
+                    </div>
+                  ) : (
+                    <div className="h-48 bg-gradient-to-br from-zinc-100 to-zinc-50 flex flex-col items-center justify-center p-4 text-center">
+                       <h4 className="font-bold text-lg text-zinc-800 line-clamp-2">{book.title}</h4>
+                       <p className="text-sm text-zinc-500 mt-1">by {book.author}</p>
+                    </div>
+                  )}
+                  <div className="p-5 flex justify-between items-center bg-white border-t border-zinc-50">
                     <div className="flex flex-col">
-                      <span className="text-xs font-semibold text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full w-fit mb-1">{book.genre}</span>
-                      <span className="text-xs font-bold text-gray-700">
+                      <span className="text-xs font-semibold text-zinc-700 bg-zinc-100 px-3 py-1 rounded-full w-fit mb-1">{book.genre}</span>
+                      <span className="text-xs font-bold text-zinc-900">
                         {book.transaction_type === 'PAID_LEND' ? `Borrow: $${book.price}` : 
                          book.transaction_type === 'SELL' ? `Buy: $${book.price}` :
                          book.transaction_type === 'GIVE' ? 'Free Gift' : 'Free Borrow'}
@@ -202,7 +236,7 @@ export default function Dashboard({ onLoginClick }: DashboardProps) {
                     <button 
                       onClick={() => handleBorrowRequest(book.book_id)}
                       disabled={requestingId === book.book_id}
-                      className="text-sm font-semibold text-indigo-600 border border-indigo-200 px-4 py-1.5 rounded-full hover:bg-indigo-50 transition disabled:opacity-50 flex items-center gap-2"
+                      className="text-sm font-semibold text-zinc-900 border border-zinc-200 px-4 py-1.5 rounded-full hover:bg-zinc-50 transition disabled:opacity-50 flex items-center gap-2"
                     >
                       {requestingId === book.book_id ? '...' : 
                        book.transaction_type === 'SELL' ? 'Buy' :
@@ -216,10 +250,10 @@ export default function Dashboard({ onLoginClick }: DashboardProps) {
         )}
 
         <div id="discover-books" className="flex justify-between items-center mb-8 pt-8">
-          <h2 className="text-2xl font-bold text-gray-900">Available in your community</h2>
+          <h2 className="text-2xl font-bold text-zinc-900 tracking-tight">Available in your community</h2>
           <button 
             onClick={handleAddBookClick}
-            className="bg-indigo-600 text-white font-semibold py-2 px-6 rounded-full shadow hover:bg-indigo-700 hover:shadow-lg transition-all transform hover:-translate-y-0.5"
+            className="bg-zinc-900 text-white font-bold py-2 px-6 rounded-full shadow hover:bg-zinc-800 hover:shadow-lg transition-all transform hover:-translate-y-0.5"
           >
             + Add Book
           </button>
@@ -232,35 +266,41 @@ export default function Dashboard({ onLoginClick }: DashboardProps) {
         ) : books.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
             {books.map((book) => (
-              <div key={book.book_id} className="bg-white rounded-xl shadow-sm hover:shadow-md border border-gray-100 overflow-hidden transition-all duration-300 transform hover:-translate-y-1">
-                <div className="h-48 bg-gradient-to-br from-indigo-100 to-purple-50 flex flex-col items-center justify-center p-4 text-center">
-                   <h3 className="font-bold text-lg text-gray-800 line-clamp-2">{book.title}</h3>
-                   <p className="text-sm text-gray-500 mt-2">by {book.author}</p>
-                </div>
+              <div key={book.book_id} className="bg-white rounded-2xl shadow-sm hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)] border border-zinc-100 overflow-hidden transition-all duration-300 transform hover:-translate-y-1">
+                {book.cover_url ? (
+                  <div className="h-48 w-full">
+                    <img src={book.cover_url} alt={book.title} className="w-full h-full object-cover" />
+                  </div>
+                ) : (
+                  <div className="h-48 bg-gradient-to-br from-zinc-100 to-zinc-50 flex flex-col items-center justify-center p-4 text-center">
+                     <h3 className="font-bold text-lg text-zinc-800 line-clamp-2">{book.title}</h3>
+                     <p className="text-sm text-zinc-500 mt-2">by {book.author}</p>
+                  </div>
+                )}
                 <div className="p-5">
-                  <div className="flex justify-between items-center mb-4">
-                    <span className="inline-block px-2.5 py-1 bg-indigo-50 text-indigo-700 text-xs font-semibold rounded-full">
+                  <div className="flex justify-between items-center mb-5">
+                    <span className="inline-block px-3 py-1 bg-zinc-100 text-zinc-700 text-xs font-semibold rounded-full">
                       {book.genre}
                     </span>
-                    <span className="text-xs font-bold text-gray-900 bg-gray-100 px-2 py-1 rounded-md">
+                    <span className="text-xs font-bold text-white bg-zinc-900 px-3 py-1 rounded-full">
                       {book.transaction_type === 'PAID_LEND' ? `$${book.price} to borrow` : 
                        book.transaction_type === 'SELL' ? `$${book.price} to buy` :
                        book.transaction_type === 'GIVE' ? 'Free Gift' : 'Free Borrow'}
                     </span>
                   </div>
-                  <p className="text-sm text-gray-600 mb-4">
-                    <span className="font-medium text-gray-900">Owner:</span> {book.owner?.username || 'Anonymous'} <br/>
-                    <span className="font-medium text-gray-900">Location:</span> {book.owner?.neighborhood || 'Unknown'}<br/>
-                    <span className="font-medium text-gray-900">Condition:</span> {book.condition}
+                  <p className="text-sm text-zinc-600 mb-6 space-y-1">
+                    <span className="font-medium text-zinc-900">Owner:</span> {book.owner?.username || 'Anonymous'} <br/>
+                    <span className="font-medium text-zinc-900">Location:</span> {book.owner?.neighborhood || 'Unknown'}<br/>
+                    <span className="font-medium text-zinc-900">Condition:</span> {book.condition}
                   </p>
                   <button 
                     onClick={() => handleBorrowRequest(book.book_id)}
                     disabled={requestingId === book.book_id}
-                    className="w-full bg-gray-50 text-indigo-600 border border-indigo-200 font-semibold py-2 px-4 rounded-lg hover:bg-indigo-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex justify-center items-center"
+                    className="w-full bg-zinc-100 text-zinc-900 font-bold py-3 px-4 rounded-xl hover:bg-zinc-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex justify-center items-center"
                   >
                     {requestingId === book.book_id ? (
                       <>
-                        <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-indigo-600" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
+                        <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-zinc-900" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
                         Requesting...
                       </>
                     ) : book.transaction_type === 'SELL' ? 'Request to Buy' :

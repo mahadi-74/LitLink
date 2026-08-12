@@ -130,7 +130,7 @@ app.get('/api/books', async (req, res) => {
 app.post('/api/books', authenticateUser, async (req, res) => {
   try {
     const user = (req as any).user;
-    const { title, author, isbn, genre, condition, transaction_type, price } = req.body;
+    const { title, author, isbn, genre, condition, transaction_type, price, cover_url } = req.body;
 
     const dbUser = await prisma.user.findUnique({ where: { firebase_uid: user.uid } });
     if (!dbUser) return res.status(404).json({ error: 'User not found' });
@@ -145,6 +145,7 @@ app.post('/api/books', authenticateUser, async (req, res) => {
         condition,
         transaction_type: transaction_type || 'FREE_LEND',
         price: price ? parseFloat(price) : null,
+        cover_url: cover_url || null,
       }
     });
 

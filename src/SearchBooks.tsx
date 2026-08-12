@@ -128,10 +128,16 @@ export default function SearchBooks({ userProfile, onBorrowRequest, requestingId
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
               {results.map((book, index) => (
               <div key={book.book_id} className="bg-white rounded-2xl shadow-sm hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)] border border-zinc-100 overflow-hidden transition-all duration-300 transform hover:-translate-y-1 animate-slide-up" style={{ animationDelay: `${index * 0.05}s` }}>
-                <div className="h-48 bg-gradient-to-br from-zinc-100 to-zinc-50 flex flex-col items-center justify-center p-4 text-center">
-                   <h3 className="font-bold text-lg text-zinc-800 line-clamp-2">{book.title}</h3>
-                   <p className="text-sm text-zinc-500 mt-2">by {book.author}</p>
-                </div>
+                {book.cover_url ? (
+                  <div className="h-48 w-full">
+                    <img src={book.cover_url} alt={book.title} className="w-full h-full object-cover" />
+                  </div>
+                ) : (
+                  <div className="h-48 bg-gradient-to-br from-zinc-100 to-zinc-50 flex flex-col items-center justify-center p-4 text-center">
+                     <h3 className="font-bold text-lg text-zinc-800 line-clamp-2">{book.title}</h3>
+                     <p className="text-sm text-zinc-500 mt-2">by {book.author}</p>
+                  </div>
+                )}
                 <div className="p-5">
                   <div className="flex justify-between items-center mb-5">
                     <span className="inline-block px-3 py-1 bg-zinc-100 text-zinc-700 text-xs font-semibold rounded-full">

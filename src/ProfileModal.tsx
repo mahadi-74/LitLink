@@ -65,7 +65,7 @@ export default function ProfileModal({ isOpen, onClose, onSuccess, userProfile }
 
         <form onSubmit={handleSubmit} className="mb-8">
           <label className="block text-sm font-semibold text-zinc-700 mb-1.5">Your Location (Address, Zip, or City)</label>
-          <div className="flex gap-3">
+          <div className="flex flex-col sm:flex-row gap-3">
             <input 
               required
               type="text" 

@@ -68,7 +68,7 @@ export default function SearchBooks({ userProfile, onBorrowRequest, requestingId
   };
 
   return (
-    <div className="max-w-6xl mx-auto py-12 px-4">
+    <div className="max-w-6xl mx-auto py-8 md:py-12 px-4">
       <div className="bg-white p-8 md:p-12 rounded-[2.5rem] shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-zinc-100 mb-12">
         <h2 className="text-3xl font-extrabold text-zinc-900 mb-8 tracking-tight">Advanced Search</h2>
         <form onSubmit={handleSearch} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

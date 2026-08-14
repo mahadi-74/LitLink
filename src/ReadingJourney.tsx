@@ -36,7 +36,7 @@ export default function ReadingJourney() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto py-12 px-4">
+    <div className="max-w-4xl mx-auto py-8 md:py-12 px-4">
       <h2 className="text-3xl font-extrabold text-zinc-900 mb-8 tracking-tight">Your Reading Journey</h2>
       
       <div className="bg-white p-8 rounded-[2rem] shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-zinc-100 mb-12">

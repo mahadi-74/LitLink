@@ -8,7 +8,7 @@ import SearchBooks from './SearchBooks';
 import ProfileModal from './ProfileModal';
 import { NotificationsDropdown } from './NotificationsDropdown';
 import { Footer } from './Footer';
-import { BookOpen, ChevronLeft, ChevronRight } from 'lucide-react';
+import { BookOpen, ChevronLeft, ChevronRight, Menu, X } from 'lucide-react';
 
 interface DashboardProps {
   onLoginClick?: () => void;
@@ -22,6 +22,7 @@ export default function Dashboard({ onLoginClick }: DashboardProps) {
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [userProfile, setUserProfile] = useState<any>(null);
   const [currentTab, setCurrentTab] = useState<'home' | 'search' | 'messages' | 'journey'>('home');
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const user = auth.currentUser;
 
@@ -141,7 +142,7 @@ export default function Dashboard({ onLoginClick }: DashboardProps) {
                 <button onClick={() => setIsProfileModalOpen(true)} className="text-sm font-medium text-zinc-700 hover:text-zinc-900 transition hidden sm:block">My Profile</button>
                 <button 
                   onClick={handleSignOut}
-                  className="text-sm text-zinc-900 font-semibold transition hover:bg-zinc-100 px-4 py-2 rounded-full border border-zinc-200"
+                  className="hidden md:block text-sm text-zinc-900 font-semibold transition hover:bg-zinc-100 px-4 py-2 rounded-full border border-zinc-200"
                 >
                   Sign Out
                 </button>
@@ -149,13 +150,61 @@ export default function Dashboard({ onLoginClick }: DashboardProps) {
             ) : (
               <button 
                 onClick={onLoginClick}
-                className="bg-zinc-900 text-white font-semibold py-2 px-6 rounded-full shadow-md hover:bg-zinc-800 transition"
+                className="hidden md:block bg-zinc-900 text-white font-semibold py-2 px-6 rounded-full shadow-md hover:bg-zinc-800 transition"
               >
                 Login
               </button>
             )}
+            
+            <button 
+              className="md:hidden p-2 -mr-2 text-zinc-600 hover:text-zinc-900 transition"
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            >
+              {isMobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+            </button>
           </div>
         </div>
+
+        {/* Mobile menu dropdown */}
+        {isMobileMenuOpen && (
+          <div className="md:hidden absolute top-full left-0 right-0 bg-white border-b border-zinc-200 shadow-xl py-4 px-6 flex flex-col gap-4 z-50">
+            <a href="#" onClick={(e) => { e.preventDefault(); setCurrentTab('home'); setIsMobileMenuOpen(false); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className={`text-base font-semibold transition ${currentTab === 'home' ? 'text-zinc-900' : 'text-zinc-500 hover:text-zinc-900'}`}>Home</a>
+            <a href="#" onClick={(e) => { e.preventDefault(); setCurrentTab('search'); setIsMobileMenuOpen(false); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className={`text-base font-semibold transition ${currentTab === 'search' ? 'text-zinc-900' : 'text-zinc-500 hover:text-zinc-900'}`}>Search & Discover</a>
+            {user && (
+              <>
+                <a href="#" onClick={(e) => { e.preventDefault(); setCurrentTab('messages'); setIsMobileMenuOpen(false); }} className={`text-base font-semibold transition ${currentTab === 'messages' ? 'text-zinc-900' : 'text-zinc-500 hover:text-zinc-900'}`}>Messages</a>
+                <a href="#" onClick={(e) => { e.preventDefault(); setCurrentTab('journey'); setIsMobileMenuOpen(false); }} className={`text-base font-semibold transition ${currentTab === 'journey' ? 'text-zinc-900' : 'text-zinc-500 hover:text-zinc-900'}`}>Reading Journey</a>
+                <button onClick={() => { setIsProfileModalOpen(true); setIsMobileMenuOpen(false); }} className="text-base font-semibold text-zinc-500 hover:text-zinc-900 transition text-left">My Profile</button>
+                <button 
+                  onClick={() => { handleSignOut(); setIsMobileMenuOpen(false); }}
+                  className="text-base font-semibold text-zinc-500 hover:text-zinc-900 transition text-left"
+                >
+                  Sign Out
+                </button>
+              </>
+            )}
+            {!user && (
+              <button 
+                onClick={() => { if (onLoginClick) onLoginClick(); setIsMobileMenuOpen(false); }}
+                className="text-base font-semibold text-zinc-500 hover:text-zinc-900 transition text-left"
+              >
+                Login
+              </button>
+            )}
+            <a 
+              href="#about-us" 
+              onClick={(e) => {
+                e.preventDefault();
+                setCurrentTab('home');
+                setIsMobileMenuOpen(false);
+                setTimeout(() => document.getElementById('about-us')?.scrollIntoView({ behavior: 'smooth' }), 50);
+              }}
+              className="text-base font-semibold text-zinc-500 hover:text-zinc-900 transition"
+            >
+              About Us
+            </a>
+          </div>
+        )}
       </header>
 
       <div className="flex-1">

@@ -36,7 +36,7 @@ export default function Messages({ user }: { user: any }) {
   };
 
   return (
-    <div className="max-w-4xl mx-auto py-12 px-4 h-[80vh] flex flex-col">
+    <div className="max-w-4xl mx-auto py-6 md:py-12 px-4 h-[calc(100vh-140px)] md:h-[80vh] flex flex-col">
       <h2 className="text-3xl font-extrabold text-zinc-900 mb-8 tracking-tight">Community Chat</h2>
       
       <div className="flex-1 bg-white rounded-t-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-zinc-100 p-6 overflow-y-auto space-y-6">

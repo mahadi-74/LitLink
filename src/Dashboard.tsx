@@ -321,15 +321,19 @@ export default function Dashboard({ onLoginClick }: DashboardProps) {
                              book.transaction_type === 'GIVE' ? 'Free Gift' : 'Free Borrow'}
                           </span>
                         </div>
-                        <button 
-                          onClick={(e) => { e.stopPropagation(); handleBorrowRequest(book.book_id); }}
-                          disabled={requestingId === book.book_id}
-                          className="text-sm font-semibold text-zinc-900 border border-zinc-200 px-4 py-1.5 rounded-full hover:bg-zinc-50 transition disabled:opacity-50 flex items-center gap-2"
-                        >
-                          {requestingId === book.book_id ? '...' : 
-                           book.transaction_type === 'SELL' ? 'Buy' :
-                           book.transaction_type === 'GIVE' ? 'Claim' : 'Borrow'}
-                        </button>
+                        {userProfile?.user_id !== book.owner_id ? (
+                          <button 
+                            onClick={(e) => { e.stopPropagation(); handleBorrowRequest(book.book_id); }}
+                            disabled={requestingId === book.book_id}
+                            className="text-sm font-semibold text-zinc-900 border border-zinc-200 px-4 py-1.5 rounded-full hover:bg-zinc-50 transition disabled:opacity-50 flex items-center gap-2"
+                          >
+                            {requestingId === book.book_id ? '...' : 
+                             book.transaction_type === 'SELL' ? 'Buy' :
+                             book.transaction_type === 'GIVE' ? 'Claim' : 'Borrow'}
+                          </button>
+                        ) : (
+                          <span className="text-sm font-semibold text-zinc-500 px-2 py-1.5">Your Book</span>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -394,19 +398,25 @@ export default function Dashboard({ onLoginClick }: DashboardProps) {
                     <span className="font-medium text-zinc-900">Location:</span> {book.owner?.neighborhood || 'Unknown'}<br/>
                     <span className="font-medium text-zinc-900">Condition:</span> {book.condition}
                   </p>
-                  <button 
-                    onClick={() => handleBorrowRequest(book.book_id)}
-                    disabled={requestingId === book.book_id}
-                    className="w-full bg-zinc-100 text-zinc-900 font-bold py-3 px-4 rounded-xl hover:bg-zinc-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex justify-center items-center"
-                  >
-                    {requestingId === book.book_id ? (
-                      <>
-                        <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-zinc-900" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
-                        Requesting...
-                      </>
-                    ) : book.transaction_type === 'SELL' ? 'Request to Buy' :
-                        book.transaction_type === 'GIVE' ? 'Claim Gift' : 'Request Borrow'}
-                  </button>
+                  {userProfile?.user_id !== book.owner_id ? (
+                    <button 
+                      onClick={() => handleBorrowRequest(book.book_id)}
+                      disabled={requestingId === book.book_id}
+                      className="w-full bg-zinc-100 text-zinc-900 font-bold py-3 px-4 rounded-xl hover:bg-zinc-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex justify-center items-center"
+                    >
+                      {requestingId === book.book_id ? (
+                        <>
+                          <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-zinc-900" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
+                          Requesting...
+                        </>
+                      ) : book.transaction_type === 'SELL' ? 'Request to Buy' :
+                          book.transaction_type === 'GIVE' ? 'Claim Gift' : 'Request Borrow'}
+                    </button>
+                  ) : (
+                    <div className="w-full text-center font-bold py-3 px-4 text-zinc-500 bg-zinc-50 rounded-xl">
+                      Your Book
+                    </div>
+                  )}
                 </div>
               </div>
             ))}

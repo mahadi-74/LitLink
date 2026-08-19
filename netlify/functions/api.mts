@@ -169,6 +169,10 @@ app.post('/api/requests', authenticateUser, async (req, res) => {
       return res.status(400).json({ error: 'Book is not available' });
     }
 
+    if (book.owner_id === dbUser.user_id) {
+      return res.status(400).json({ error: 'Cannot request your own book' });
+    }
+
     let requestType = 'BORROW';
     if (book.transaction_type === 'SELL') requestType = 'BUY';
     if (book.transaction_type === 'GIVE') requestType = 'CLAIM';

@@ -154,13 +154,19 @@ export default function SearchBooks({ userProfile, onBorrowRequest, requestingId
                     <span className="block"><strong className="text-zinc-900 font-semibold">Location:</strong> {book.owner?.neighborhood || 'Unknown'}</span>
                     <span className="block"><strong className="text-zinc-900 font-semibold">Condition:</strong> {book.condition}</span>
                   </p>
-                  <button 
-                    onClick={() => onBorrowRequest(book.book_id)}
-                    disabled={requestingId === book.book_id}
-                    className="w-full bg-white text-zinc-900 border-2 border-zinc-200 font-bold py-2.5 px-4 rounded-xl hover:border-zinc-900 transition-colors disabled:opacity-50 flex justify-center items-center"
-                  >
-                    {requestingId === book.book_id ? 'Requesting...' : book.transaction_type === 'SELL' ? 'Buy' : book.transaction_type === 'GIVE' ? 'Claim' : 'Borrow'}
-                  </button>
+                  {userProfile?.user_id !== book.owner_id ? (
+                    <button 
+                      onClick={() => onBorrowRequest(book.book_id)}
+                      disabled={requestingId === book.book_id}
+                      className="w-full bg-white text-zinc-900 border-2 border-zinc-200 font-bold py-2.5 px-4 rounded-xl hover:border-zinc-900 transition-colors disabled:opacity-50 flex justify-center items-center"
+                    >
+                      {requestingId === book.book_id ? 'Requesting...' : book.transaction_type === 'SELL' ? 'Buy' : book.transaction_type === 'GIVE' ? 'Claim' : 'Borrow'}
+                    </button>
+                  ) : (
+                    <div className="w-full text-center py-2.5 text-zinc-500 font-semibold border-2 border-transparent">
+                      Your Book
+                    </div>
+                  )}
                 </div>
               </div>
               ))}

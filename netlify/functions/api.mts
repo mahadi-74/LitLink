@@ -115,7 +115,7 @@ app.get('/api/books', async (req, res) => {
       },
       include: {
         owner: {
-          select: { username: true, neighborhood: true }
+          select: { username: true, neighborhood: true, firebase_uid: true }
         }
       }
     });

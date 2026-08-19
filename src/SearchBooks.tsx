@@ -5,9 +5,10 @@ interface SearchBooksProps {
   userProfile?: any;
   onBorrowRequest: (bookId: string) => void;
   requestingId: string | null;
+  onMessageOwner?: (uid: string, name: string) => void;
 }
 
-export default function SearchBooks({ userProfile, onBorrowRequest, requestingId }: SearchBooksProps) {
+export default function SearchBooks({ userProfile, onBorrowRequest, requestingId, onMessageOwner }: SearchBooksProps) {
   const [results, setResults] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [searched, setSearched] = useState(false);
@@ -155,13 +156,23 @@ export default function SearchBooks({ userProfile, onBorrowRequest, requestingId
                     <span className="block"><strong className="text-zinc-900 font-semibold">Condition:</strong> {book.condition}</span>
                   </p>
                   {userProfile?.user_id !== book.owner_id ? (
-                    <button 
-                      onClick={() => onBorrowRequest(book.book_id)}
-                      disabled={requestingId === book.book_id}
-                      className="w-full bg-white text-zinc-900 border-2 border-zinc-200 font-bold py-2.5 px-4 rounded-xl hover:border-zinc-900 transition-colors disabled:opacity-50 flex justify-center items-center"
-                    >
-                      {requestingId === book.book_id ? 'Requesting...' : book.transaction_type === 'SELL' ? 'Buy' : book.transaction_type === 'GIVE' ? 'Claim' : 'Borrow'}
-                    </button>
+                    <div className="flex gap-2 w-full mt-2">
+                      <button 
+                        onClick={() => onBorrowRequest(book.book_id)}
+                        disabled={requestingId === book.book_id}
+                        className="flex-1 bg-white text-zinc-900 border-2 border-zinc-200 font-bold py-2 px-2 rounded-xl hover:border-zinc-900 transition-colors disabled:opacity-50 flex justify-center items-center text-sm"
+                      >
+                        {requestingId === book.book_id ? 'Wait...' : book.transaction_type === 'SELL' ? 'Buy' : book.transaction_type === 'GIVE' ? 'Claim' : 'Borrow'}
+                      </button>
+                      {book.owner?.firebase_uid && onMessageOwner && (
+                        <button 
+                          onClick={() => onMessageOwner(book.owner.firebase_uid, book.owner.username)}
+                          className="flex-1 bg-zinc-900 text-white font-bold py-2 px-2 rounded-xl hover:bg-zinc-800 transition-colors flex justify-center items-center text-sm"
+                        >
+                          Message
+                        </button>
+                      )}
+                    </div>
                   ) : (
                     <div className="w-full text-center py-2.5 text-zinc-500 font-semibold border-2 border-transparent">
                       Your Book

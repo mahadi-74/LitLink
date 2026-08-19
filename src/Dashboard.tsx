@@ -25,7 +25,15 @@ export default function Dashboard({ onLoginClick }: DashboardProps) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [activeFeaturedIndex, setActiveFeaturedIndex] = useState(0);
+  const [chatTargetUid, setChatTargetUid] = useState<string | null>(null);
+  const [chatTargetName, setChatTargetName] = useState<string | null>(null);
   const user = auth.currentUser;
+
+  const handleMessageOwner = (firebaseUid: string, username: string) => {
+    setChatTargetUid(firebaseUid);
+    setChatTargetName(username);
+    setCurrentTab('messages');
+  };
 
   const fetchBooks = async () => {
     try {
@@ -322,15 +330,25 @@ export default function Dashboard({ onLoginClick }: DashboardProps) {
                           </span>
                         </div>
                         {userProfile?.user_id !== book.owner_id ? (
-                          <button 
-                            onClick={(e) => { e.stopPropagation(); handleBorrowRequest(book.book_id); }}
-                            disabled={requestingId === book.book_id}
-                            className="text-sm font-semibold text-zinc-900 border border-zinc-200 px-4 py-1.5 rounded-full hover:bg-zinc-50 transition disabled:opacity-50 flex items-center gap-2"
-                          >
-                            {requestingId === book.book_id ? '...' : 
-                             book.transaction_type === 'SELL' ? 'Buy' :
-                             book.transaction_type === 'GIVE' ? 'Claim' : 'Borrow'}
-                          </button>
+                          <div className="flex gap-2 mt-3 w-full">
+                            <button 
+                              onClick={(e) => { e.stopPropagation(); handleBorrowRequest(book.book_id); }}
+                              disabled={requestingId === book.book_id}
+                              className="flex-1 text-sm font-semibold text-zinc-900 border border-zinc-200 py-1.5 rounded-full hover:bg-zinc-50 transition disabled:opacity-50 flex justify-center items-center"
+                            >
+                              {requestingId === book.book_id ? '...' : 
+                               book.transaction_type === 'SELL' ? 'Buy' :
+                               book.transaction_type === 'GIVE' ? 'Claim' : 'Borrow'}
+                            </button>
+                            {book.owner?.firebase_uid && (
+                              <button 
+                                onClick={(e) => { e.stopPropagation(); handleMessageOwner(book.owner.firebase_uid, book.owner.username); }}
+                                className="flex-1 text-sm font-semibold text-white bg-zinc-900 py-1.5 rounded-full hover:bg-zinc-800 transition flex justify-center items-center"
+                              >
+                                Message
+                              </button>
+                            )}
+                          </div>
                         ) : (
                           <span className="text-sm font-semibold text-zinc-500 px-2 py-1.5">Your Book</span>
                         )}
@@ -399,19 +417,29 @@ export default function Dashboard({ onLoginClick }: DashboardProps) {
                     <span className="font-medium text-zinc-900">Condition:</span> {book.condition}
                   </p>
                   {userProfile?.user_id !== book.owner_id ? (
-                    <button 
-                      onClick={() => handleBorrowRequest(book.book_id)}
-                      disabled={requestingId === book.book_id}
-                      className="w-full bg-zinc-100 text-zinc-900 font-bold py-3 px-4 rounded-xl hover:bg-zinc-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex justify-center items-center"
-                    >
-                      {requestingId === book.book_id ? (
-                        <>
-                          <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-zinc-900" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
-                          Requesting...
-                        </>
-                      ) : book.transaction_type === 'SELL' ? 'Request to Buy' :
-                          book.transaction_type === 'GIVE' ? 'Claim Gift' : 'Request Borrow'}
-                    </button>
+                    <div className="flex gap-2 w-full mt-2">
+                      <button 
+                        onClick={() => handleBorrowRequest(book.book_id)}
+                        disabled={requestingId === book.book_id}
+                        className="flex-1 bg-zinc-100 text-zinc-900 font-bold py-3 px-2 rounded-xl hover:bg-zinc-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex justify-center items-center text-sm"
+                      >
+                        {requestingId === book.book_id ? (
+                          <>
+                            <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-zinc-900" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
+                            Wait...
+                          </>
+                        ) : book.transaction_type === 'SELL' ? 'Buy' :
+                            book.transaction_type === 'GIVE' ? 'Claim' : 'Borrow'}
+                      </button>
+                      {book.owner?.firebase_uid && (
+                        <button 
+                          onClick={() => handleMessageOwner(book.owner.firebase_uid, book.owner.username)}
+                          className="flex-1 bg-zinc-900 text-white font-bold py-3 px-2 rounded-xl hover:bg-zinc-800 transition-colors flex justify-center items-center text-sm"
+                        >
+                          Message
+                        </button>
+                      )}
+                    </div>
                   ) : (
                     <div className="w-full text-center font-bold py-3 px-4 text-zinc-500 bg-zinc-50 rounded-xl">
                       Your Book
@@ -473,12 +501,17 @@ export default function Dashboard({ onLoginClick }: DashboardProps) {
 
       {currentTab === 'search' && (
         <div className="animate-fade-in flex-1">
-          <SearchBooks userProfile={userProfile} onBorrowRequest={handleBorrowRequest} requestingId={requestingId} />
+          <SearchBooks 
+            userProfile={userProfile} 
+            onBorrowRequest={handleBorrowRequest} 
+            requestingId={requestingId} 
+            onMessageOwner={handleMessageOwner}
+          />
         </div>
       )}
       {currentTab === 'messages' && (
         <div className="animate-fade-in flex-1">
-          <Messages user={user} />
+          <Messages user={user} targetUserUid={chatTargetUid} targetUserName={chatTargetName} />
         </div>
       )}
       {currentTab === 'journey' && (

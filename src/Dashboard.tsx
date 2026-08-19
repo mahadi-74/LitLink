@@ -82,6 +82,32 @@ export default function Dashboard({ onLoginClick }: DashboardProps) {
     syncAndFetch();
   }, [user]);
 
+  // Auto-slide effect for featured books
+  useEffect(() => {
+    let intervalId: NodeJS.Timeout;
+    
+    if (currentTab === 'home' && !loading && books.length > 0) {
+      intervalId = setInterval(() => {
+        if (scrollContainerRef.current) {
+          const container = scrollContainerRef.current;
+          const isAtEnd = container.scrollLeft + container.clientWidth >= container.scrollWidth - 10;
+          
+          if (isAtEnd) {
+            container.scrollTo({ left: 0, behavior: 'smooth' });
+          } else {
+            container.scrollBy({ left: 344, behavior: 'smooth' });
+          }
+        }
+      }, 3000);
+    }
+
+    return () => {
+      if (intervalId) {
+        clearInterval(intervalId);
+      }
+    };
+  }, [currentTab, loading, books.length]);
+
   const handleSignOut = () => {
     auth.signOut();
   };

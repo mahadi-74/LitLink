@@ -24,6 +24,7 @@ export default function Dashboard({ onLoginClick }: DashboardProps) {
   const [currentTab, setCurrentTab] = useState<'home' | 'search' | 'messages' | 'journey'>('home');
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const [activeFeaturedIndex, setActiveFeaturedIndex] = useState(0);
   const user = auth.currentUser;
 
   const fetchBooks = async () => {
@@ -87,17 +88,9 @@ export default function Dashboard({ onLoginClick }: DashboardProps) {
     let intervalId: NodeJS.Timeout;
     
     if (currentTab === 'home' && !loading && books.length > 0) {
+      const numFeatured = Math.min(6, books.length);
       intervalId = setInterval(() => {
-        if (scrollContainerRef.current) {
-          const container = scrollContainerRef.current;
-          const isAtEnd = container.scrollLeft + container.clientWidth >= container.scrollWidth - 10;
-          
-          if (isAtEnd) {
-            container.scrollTo({ left: 0, behavior: 'smooth' });
-          } else {
-            container.scrollBy({ left: 344, behavior: 'smooth' });
-          }
-        }
+        setActiveFeaturedIndex((prev) => (prev + 1) % numFeatured);
       }, 3000);
     }
 
@@ -121,10 +114,13 @@ export default function Dashboard({ onLoginClick }: DashboardProps) {
   };
 
   const scrollFeatured = (direction: 'left' | 'right') => {
-    if (scrollContainerRef.current) {
-      // Scroll by roughly the width of one card + gap
-      const scrollAmount = direction === 'left' ? -344 : 344;
-      scrollContainerRef.current.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+    const numFeatured = Math.min(6, books.length);
+    if (numFeatured === 0) return;
+    
+    if (direction === 'left') {
+      setActiveFeaturedIndex((prev) => (prev - 1 + numFeatured) % numFeatured);
+    } else {
+      setActiveFeaturedIndex((prev) => (prev + 1) % numFeatured);
     }
   };
 
@@ -283,42 +279,72 @@ export default function Dashboard({ onLoginClick }: DashboardProps) {
                 </button>
               </div>
             </div>
-            <div 
-              ref={scrollContainerRef}
-              className="flex overflow-x-auto gap-6 pb-8 snap-x snap-mandatory px-2 scroll-smooth [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
-            >
-              {books.slice(0, Math.min(6, books.length)).map((book) => (
-                <div key={`featured-${book.book_id}`} className="min-w-[280px] w-[280px] sm:min-w-[320px] sm:w-[320px] shrink-0 snap-center bg-white rounded-2xl shadow-sm border border-zinc-100 overflow-hidden hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)] transition-all duration-300 transform hover:-translate-y-1">
-                  {book.cover_url ? (
-                    <div className="h-48 w-full">
-                      <img src={book.cover_url} alt={book.title} className="w-full h-full object-cover" />
+            <div className="relative w-full h-[420px] flex justify-center items-center overflow-hidden">
+              {books.slice(0, Math.min(6, books.length)).map((book, index) => {
+                const isActive = index === activeFeaturedIndex;
+                const offset = index - activeFeaturedIndex;
+                const absOffset = Math.abs(offset);
+                
+                const translateX = offset * 105; // Spacing between cards
+                const scale = Math.max(0.7, 1 - (absOffset * 0.15));
+                const zIndex = 10 - absOffset;
+                const opacity = Math.max(0, 1 - (absOffset * 0.35));
+
+                return (
+                  <div 
+                    key={`featured-${book.book_id}`} 
+                    className="absolute transition-all duration-500 ease-in-out"
+                    style={{
+                      transform: `translateX(${translateX}%) scale(${scale})`,
+                      zIndex: zIndex,
+                      opacity: opacity,
+                    }}
+                    onClick={() => !isActive && setActiveFeaturedIndex(index)}
+                  >
+                    <div className={`w-[280px] sm:w-[320px] bg-white rounded-2xl border border-zinc-100 overflow-hidden transition-all duration-500 cursor-pointer ${isActive ? 'shadow-[0_8px_30px_rgb(0,0,0,0.12)]' : 'shadow-sm'}`}>
+                      {book.cover_url ? (
+                        <div className="h-48 w-full">
+                          <img src={book.cover_url} alt={book.title} className="w-full h-full object-cover" />
+                        </div>
+                      ) : (
+                        <div className="h-48 bg-gradient-to-br from-zinc-100 to-zinc-50 flex flex-col items-center justify-center p-4 text-center">
+                           <h4 className="font-bold text-lg text-zinc-800 line-clamp-2">{book.title}</h4>
+                           <p className="text-sm text-zinc-500 mt-1">by {book.author}</p>
+                        </div>
+                      )}
+                      <div className="p-5 flex justify-between items-center bg-white border-t border-zinc-50">
+                        <div className="flex flex-col">
+                          <span className="text-xs font-semibold text-zinc-700 bg-zinc-100 px-3 py-1 rounded-full w-fit mb-1">{book.genre}</span>
+                          <span className="text-xs font-bold text-zinc-900">
+                            {book.transaction_type === 'PAID_LEND' ? `Borrow: $${book.price}` : 
+                             book.transaction_type === 'SELL' ? `Buy: $${book.price}` :
+                             book.transaction_type === 'GIVE' ? 'Free Gift' : 'Free Borrow'}
+                          </span>
+                        </div>
+                        <button 
+                          onClick={(e) => { e.stopPropagation(); handleBorrowRequest(book.book_id); }}
+                          disabled={requestingId === book.book_id}
+                          className="text-sm font-semibold text-zinc-900 border border-zinc-200 px-4 py-1.5 rounded-full hover:bg-zinc-50 transition disabled:opacity-50 flex items-center gap-2"
+                        >
+                          {requestingId === book.book_id ? '...' : 
+                           book.transaction_type === 'SELL' ? 'Buy' :
+                           book.transaction_type === 'GIVE' ? 'Claim' : 'Borrow'}
+                        </button>
+                      </div>
                     </div>
-                  ) : (
-                    <div className="h-48 bg-gradient-to-br from-zinc-100 to-zinc-50 flex flex-col items-center justify-center p-4 text-center">
-                       <h4 className="font-bold text-lg text-zinc-800 line-clamp-2">{book.title}</h4>
-                       <p className="text-sm text-zinc-500 mt-1">by {book.author}</p>
-                    </div>
-                  )}
-                  <div className="p-5 flex justify-between items-center bg-white border-t border-zinc-50">
-                    <div className="flex flex-col">
-                      <span className="text-xs font-semibold text-zinc-700 bg-zinc-100 px-3 py-1 rounded-full w-fit mb-1">{book.genre}</span>
-                      <span className="text-xs font-bold text-zinc-900">
-                        {book.transaction_type === 'PAID_LEND' ? `Borrow: $${book.price}` : 
-                         book.transaction_type === 'SELL' ? `Buy: $${book.price}` :
-                         book.transaction_type === 'GIVE' ? 'Free Gift' : 'Free Borrow'}
-                      </span>
-                    </div>
-                    <button 
-                      onClick={() => handleBorrowRequest(book.book_id)}
-                      disabled={requestingId === book.book_id}
-                      className="text-sm font-semibold text-zinc-900 border border-zinc-200 px-4 py-1.5 rounded-full hover:bg-zinc-50 transition disabled:opacity-50 flex items-center gap-2"
-                    >
-                      {requestingId === book.book_id ? '...' : 
-                       book.transaction_type === 'SELL' ? 'Buy' :
-                       book.transaction_type === 'GIVE' ? 'Claim' : 'Borrow'}
-                    </button>
                   </div>
-                </div>
+                );
+              })}
+            </div>
+            {/* Pagination Dots */}
+            <div className="flex justify-center gap-2 mt-4">
+              {books.slice(0, Math.min(6, books.length)).map((_, idx) => (
+                <button
+                  key={idx}
+                  onClick={() => setActiveFeaturedIndex(idx)}
+                  className={`h-2 rounded-full transition-all duration-300 ${idx === activeFeaturedIndex ? 'bg-zinc-800 w-6' : 'bg-zinc-300 w-2 hover:bg-zinc-400'}`}
+                  aria-label={`Go to slide ${idx + 1}`}
+                />
               ))}
             </div>
           </div>

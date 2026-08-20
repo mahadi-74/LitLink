@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import { auth } from './firebase';
 import { apiFetch } from './api';
 import AddBookModal from './AddBookModal';
@@ -23,7 +23,6 @@ export default function Dashboard({ onLoginClick }: DashboardProps) {
   const [userProfile, setUserProfile] = useState<any>(null);
   const [currentTab, setCurrentTab] = useState<'home' | 'search' | 'messages' | 'journey'>('home');
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [activeFeaturedIndex, setActiveFeaturedIndex] = useState(0);
   const [chatTargetUid, setChatTargetUid] = useState<string | null>(null);
   const [chatTargetName, setChatTargetName] = useState<string | null>(null);

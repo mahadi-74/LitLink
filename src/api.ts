@@ -52,3 +52,10 @@ export async function markNotificationRead(id: string) {
 export async function deleteNotification(id: string) {
   return apiFetch(`/api/notifications/${id}`, { method: 'DELETE' });
 }
+
+export async function updateRequestStatus(requestId: string, status: 'APPROVED' | 'REJECTED' | 'RETURNED') {
+  return apiFetch(`/api/requests/${requestId}/status`, {
+    method: 'PATCH',
+    body: JSON.stringify({ status })
+  });
+}

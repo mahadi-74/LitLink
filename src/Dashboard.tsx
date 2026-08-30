@@ -310,8 +310,8 @@ export default function Dashboard({ onLoginClick }: DashboardProps) {
                       >
                         <div className={`w-[280px] sm:w-[320px] bg-white rounded-2xl border border-zinc-100 overflow-hidden transition-all duration-500 cursor-pointer ${isActive ? 'shadow-[0_8px_30px_rgb(0,0,0,0.12)]' : 'shadow-sm'}`}>
                           {book.cover_url ? (
-                            <div className="h-48 w-full">
-                              <img src={book.cover_url} alt={book.title} className="w-full h-full object-cover" />
+                            <div className="h-64 w-full bg-zinc-50 flex items-center justify-center p-2">
+                              <img src={book.cover_url} alt={book.title} className="max-w-full max-h-full object-contain drop-shadow-md" />
                             </div>
                           ) : (
                             <div className="h-48 bg-gradient-to-br from-zinc-100 to-zinc-50 flex flex-col items-center justify-center p-4 text-center">
@@ -390,8 +390,8 @@ export default function Dashboard({ onLoginClick }: DashboardProps) {
                 {books.map((book) => (
                   <div key={book.book_id} className="bg-white rounded-2xl shadow-sm hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)] border border-zinc-100 overflow-hidden transition-all duration-300 transform hover:-translate-y-1">
                     {book.cover_url ? (
-                      <div className="h-48 w-full">
-                        <img src={book.cover_url} alt={book.title} className="w-full h-full object-cover" />
+                      <div className="h-64 w-full bg-zinc-50 flex items-center justify-center p-2 border-b border-zinc-100">
+                        <img src={book.cover_url} alt={book.title} className="max-w-full max-h-full object-contain drop-shadow-md" />
                       </div>
                     ) : (
                       <div className="h-48 bg-gradient-to-br from-zinc-100 to-zinc-50 flex flex-col items-center justify-center p-4 text-center">
@@ -463,6 +463,35 @@ export default function Dashboard({ onLoginClick }: DashboardProps) {
                 </button>
               </div>
             )}
+
+            {/* How It Works Section */}
+            <section className="mt-24 mb-12">
+              <div className="text-center mb-12">
+                <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-indigo-50 px-4 py-1.5 text-sm font-bold text-indigo-700 ring-1 ring-indigo-200">
+                  <span>Process</span>
+                </div>
+                <h2 className="text-3xl md:text-5xl font-black text-gray-900 tracking-tight">How It Works</h2>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+                {[
+                  { title: "Discover Books", desc: "Browse our shared library to find your next great read.", icon: "🔍" },
+                  { title: "Send Request", desc: "Request to borrow or buy a book you want.", icon: "✉️" },
+                  { title: "Chat with Owner", desc: "Discuss the details through our secure messaging.", icon: "💬" },
+                  { title: "Owner Approves", desc: "The owner accepts your request to lend or sell.", icon: "✅" },
+                  { title: "Meet & Exchange", desc: "Meet up locally to exchange the book safely.", icon: "🤝" },
+                  { title: "Return on Time", desc: "Bring the book back when you're finished reading.", icon: "⏳" }
+                ].map((step, index) => (
+                  <div key={index} className="bg-white rounded-2xl p-6 border border-zinc-100 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 flex flex-col items-center text-center">
+                    <div className="w-14 h-14 bg-indigo-50 text-indigo-600 rounded-full flex items-center justify-center text-2xl mb-4 shadow-sm border border-indigo-100">
+                      {step.icon}
+                    </div>
+                    <div className="text-xs font-black text-zinc-400 mb-1 tracking-widest uppercase">Step {index + 1}</div>
+                    <h4 className="font-bold text-lg text-zinc-900 mb-2">{step.title}</h4>
+                    <p className="text-sm text-zinc-500">{step.desc}</p>
+                  </div>
+                ))}
+              </div>
+            </section>
 
             {/* About Us Section */}
             <section id="about-us" className="mt-24 mb-12 bg-white rounded-[2.5rem] p-10 md:p-16 border border-gray-100 shadow-sm">

@@ -1,11 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Bell, Check, Trash2, BookOpen, MessageCircle } from 'lucide-react';
-import { getNotifications, markNotificationRead, deleteNotification } from './api';
+import { getNotifications, markNotificationRead, deleteNotification, updateRequestStatus } from './api';
 
 export function NotificationsDropdown() {
   const [notifications, setNotifications] = useState<any[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
+  const [actionLoading, setActionLoading] = useState<string | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -51,6 +52,22 @@ export function NotificationsDropdown() {
       fetchNotifications();
     } catch (error) {
       console.error("Failed to delete notification", error);
+    }
+  };
+
+  const handleRequestAction = async (notification: any, status: 'APPROVED' | 'REJECTED', e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!notification.reference_id) return;
+    setActionLoading(notification.id);
+    try {
+      await updateRequestStatus(notification.reference_id, status);
+      await markNotificationRead(notification.id);
+      fetchNotifications();
+    } catch (error) {
+      console.error(`Failed to ${status} request`, error);
+      alert(`Failed to process request. Please try again.`);
+    } finally {
+      setActionLoading(null);
     }
   };
 
@@ -121,7 +138,25 @@ export function NotificationsDropdown() {
                       <p className="text-sm text-gray-500 mt-1">
                         {notification.message}
                       </p>
-                      <p className="text-xs text-gray-400 mt-1">
+                      {notification.type === 'BOOK_REQUEST' && !notification.is_read && (
+                        <div className="flex gap-2 mt-3">
+                          <button
+                            disabled={actionLoading === notification.id}
+                            onClick={(e) => handleRequestAction(notification, 'APPROVED', e)}
+                            className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold py-1.5 px-3 rounded-md transition-colors disabled:opacity-50"
+                          >
+                            Approve
+                          </button>
+                          <button
+                            disabled={actionLoading === notification.id}
+                            onClick={(e) => handleRequestAction(notification, 'REJECTED', e)}
+                            className="bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold py-1.5 px-3 rounded-md transition-colors disabled:opacity-50"
+                          >
+                            Reject
+                          </button>
+                        </div>
+                      )}
+                      <p className="text-xs text-gray-400 mt-2">
                         {new Date(notification.created_at).toLocaleString()}
                       </p>
                     </div>

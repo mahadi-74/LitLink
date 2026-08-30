@@ -177,29 +177,33 @@ app.post('/api/requests', authenticateUser, async (req, res) => {
     if (book.transaction_type === 'SELL') requestType = 'BUY';
     if (book.transaction_type === 'GIVE') requestType = 'CLAIM';
 
-    const [request] = await prisma.$transaction([
-      prisma.bookRequest.create({
+    const request = await prisma.$transaction(async (tx) => {
+      const newReq = await tx.bookRequest.create({
         data: {
           book_id,
           requester_id: dbUser.user_id,
           type: requestType as any,
           status: 'PENDING',
         }
-      }),
-      prisma.book.update({
+      });
+
+      await tx.book.update({
         where: { book_id },
         data: { status: 'REQUESTED' }
-      }),
-      prisma.notification.create({
+      });
+
+      await tx.notification.create({
         data: {
           user_id: book.owner_id,
           type: 'BOOK_REQUEST',
           title: 'New Book Request',
           message: `${dbUser.username} requested to ${requestType.toLowerCase()} "${book.title}".`,
-          reference_id: book_id
+          reference_id: newReq.request_id
         }
-      })
-    ]);
+      });
+
+      return newReq;
+    });
 
     res.status(201).json(request);
   } catch (error) {

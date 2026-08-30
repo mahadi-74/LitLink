@@ -27,6 +27,22 @@ export default function SearchBooks({ userProfile, onBorrowRequest, requestingId
     }
   }, [userProfile]);
 
+  // Fetch initial books
+  useEffect(() => {
+    const fetchInitialBooks = async () => {
+      setLoading(true);
+      try {
+        const data = await apiFetch('/api/books');
+        setResults(data);
+      } catch (error) {
+        console.error(error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchInitialBooks();
+  }, []);
+
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
@@ -122,16 +138,17 @@ export default function SearchBooks({ userProfile, onBorrowRequest, requestingId
         </form>
       </div>
 
-      {searched && (
-        <div className="animate-fade-in">
-          <h3 className="text-2xl font-bold text-zinc-900 mb-8 tracking-tight">Search Results ({results.length})</h3>
+      <div className="animate-fade-in">
+        <h3 className="text-2xl font-bold text-zinc-900 mb-8 tracking-tight">
+          {searched ? `Search Results (${results.length})` : `Available in your community (${results.length})`}
+        </h3>
           {results.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
               {results.map((book, index) => (
               <div key={book.book_id} className="bg-white rounded-2xl shadow-sm hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)] border border-zinc-100 overflow-hidden transition-all duration-300 transform hover:-translate-y-1 animate-slide-up" style={{ animationDelay: `${index * 0.05}s` }}>
                 {book.cover_url ? (
-                  <div className="h-48 w-full">
-                    <img src={book.cover_url} alt={book.title} className="w-full h-full object-cover" />
+                  <div className="h-64 w-full bg-zinc-50 flex items-center justify-center p-2 border-b border-zinc-100">
+                    <img src={book.cover_url} alt={book.title} className="max-w-full max-h-full object-contain drop-shadow-md" />
                   </div>
                 ) : (
                   <div className="h-48 bg-gradient-to-br from-zinc-100 to-zinc-50 flex flex-col items-center justify-center p-4 text-center">
@@ -188,7 +205,6 @@ export default function SearchBooks({ userProfile, onBorrowRequest, requestingId
             </div>
           )}
         </div>
-      )}
-    </div>
+      </div>
   );
 }

@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { onAuthStateChanged, User } from 'firebase/auth'
-import { auth, isFirebaseConfigured } from './firebase'
-import Dashboard from './Dashboard'
-import Auth from './Auth'
+import { auth, isFirebaseConfigured } from './lib/firebase'
+import Dashboard from './pages/Dashboard'
+import Auth from './pages/Auth'
 
 function App() {
   const [user, setUser] = useState<User | null>(null);

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { getPendingBooks, approveBook, deleteBook } from './api';
+import { getPendingBooks, approveBook, deleteBook } from '../lib/api';
 import { Check, X, ShieldAlert } from 'lucide-react';
 
 export default function AdminPanel() {

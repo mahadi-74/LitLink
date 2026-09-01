@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react';
-import { auth } from './firebase';
-import { apiFetch } from './api';
-import AddBookModal from './AddBookModal';
+import { auth } from '../lib/firebase';
+import { apiFetch } from '../lib/api';
+import AddBookModal from '../components/AddBookModal';
 import Messages from './Messages';
 import ReadingJourney from './ReadingJourney';
 import SearchBooks from './SearchBooks';
-import ProfileModal from './ProfileModal';
+import ProfileModal from '../components/ProfileModal';
 import AdminPanel from './AdminPanel';
-import { NotificationsDropdown } from './NotificationsDropdown';
-import { Footer } from './Footer';
+import { NotificationsDropdown } from '../components/NotificationsDropdown';
+import { Footer } from '../components/Footer';
 import { BookOpen, ChevronLeft, ChevronRight, Menu, X } from 'lucide-react';
 
 interface DashboardProps {

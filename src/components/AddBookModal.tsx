@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { apiFetch } from './api';
+import { apiFetch } from '../lib/api';
 import { Upload, X, Image as ImageIcon } from 'lucide-react';
 
 interface AddBookModalProps {

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { apiFetch } from './api';
+import { apiFetch } from '../lib/api';
 
 export default function ReadingJourney() {
   const [goals, setGoals] = useState<any[]>([]);

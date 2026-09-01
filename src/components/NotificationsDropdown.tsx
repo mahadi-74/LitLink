@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Bell, Check, Trash2, BookOpen, MessageCircle } from 'lucide-react';
-import { getNotifications, markNotificationRead, deleteNotification, updateRequestStatus } from './api';
+import { getNotifications, markNotificationRead, deleteNotification, updateRequestStatus } from '../lib/api';
 
 export function NotificationsDropdown() {
   const [notifications, setNotifications] = useState<any[]>([]);

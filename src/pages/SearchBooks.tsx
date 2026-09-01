@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { apiFetch, geocodeAddress } from './api';
+import { apiFetch, geocodeAddress } from '../lib/api';
 
 interface SearchBooksProps {
   userProfile?: any;

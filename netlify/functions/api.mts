@@ -173,7 +173,7 @@ const requireAdmin = async (req: express.Request, res: express.Response, next: e
   }
 };
 
-app.get('/api/admin/books/pending', authenticateUser, requireAdmin, async (req, res) => {
+app.get('/api/admin/books/pending', authenticateUser, requireAdmin, async (_req, res) => {
   try {
     const books = await prisma.book.findMany({
       where: { is_approved: false },

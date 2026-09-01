@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { db } from './firebase';
+import { db } from '../lib/firebase';
 import { collection, query, where, orderBy, onSnapshot, addDoc, serverTimestamp, setDoc, doc } from 'firebase/firestore';
 import { Send, User as UserIcon } from 'lucide-react';
 

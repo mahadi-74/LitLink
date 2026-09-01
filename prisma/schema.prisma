@@ -61,6 +61,7 @@ model User {
   neighborhood    String
   latitude        Float?
   longitude       Float?
+  role            String          @default("USER")
   created_at      DateTime        @default(now())
   books           Book[]
   book_requests   BookRequest[]
@@ -79,6 +80,7 @@ model Book {
   condition       Condition
   status          Status          @default(AVAILABLE)
   transaction_type TransactionType @default(FREE_LEND)
+  is_approved     Boolean         @default(false)
   price           Float?
   cover_url       String?
   added_at        DateTime        @default(now())

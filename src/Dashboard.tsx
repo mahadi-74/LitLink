@@ -6,6 +6,7 @@ import Messages from './Messages';
 import ReadingJourney from './ReadingJourney';
 import SearchBooks from './SearchBooks';
 import ProfileModal from './ProfileModal';
+import AdminPanel from './AdminPanel';
 import { NotificationsDropdown } from './NotificationsDropdown';
 import { Footer } from './Footer';
 import { BookOpen, ChevronLeft, ChevronRight, Menu, X } from 'lucide-react';
@@ -21,7 +22,7 @@ export default function Dashboard({ onLoginClick }: DashboardProps) {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [userProfile, setUserProfile] = useState<any>(null);
-  const [currentTab, setCurrentTab] = useState<'home' | 'search' | 'messages' | 'journey'>('home');
+  const [currentTab, setCurrentTab] = useState<'home' | 'search' | 'messages' | 'journey' | 'admin'>('home');
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [activeFeaturedIndex, setActiveFeaturedIndex] = useState(0);
   const [chatTargetUid, setChatTargetUid] = useState<string | null>(null);
@@ -149,6 +150,11 @@ export default function Dashboard({ onLoginClick }: DashboardProps) {
               <>
                 <a href="#" onClick={(e) => { e.preventDefault(); setCurrentTab('messages'); }} className={`text-sm font-semibold transition ${currentTab === 'messages' ? 'text-zinc-900' : 'text-zinc-500 hover:text-zinc-900'}`}>Messages</a>
                 <a href="#" onClick={(e) => { e.preventDefault(); setCurrentTab('journey'); }} className={`text-sm font-semibold transition ${currentTab === 'journey' ? 'text-zinc-900' : 'text-zinc-500 hover:text-zinc-900'}`}>Reading Journey</a>
+                {userProfile?.role === 'ADMIN' && (
+                  <a href="#" onClick={(e) => { e.preventDefault(); setCurrentTab('admin'); }} className={`text-sm font-semibold transition flex items-center gap-1 ${currentTab === 'admin' ? 'text-zinc-900' : 'text-zinc-500 hover:text-zinc-900'}`}>
+                    Admin Panel
+                  </a>
+                )}
               </>
             )}
             <a
@@ -203,6 +209,9 @@ export default function Dashboard({ onLoginClick }: DashboardProps) {
               <>
                 <a href="#" onClick={(e) => { e.preventDefault(); setCurrentTab('messages'); setIsMobileMenuOpen(false); }} className={`text-base font-semibold transition ${currentTab === 'messages' ? 'text-zinc-900' : 'text-zinc-500 hover:text-zinc-900'}`}>Messages</a>
                 <a href="#" onClick={(e) => { e.preventDefault(); setCurrentTab('journey'); setIsMobileMenuOpen(false); }} className={`text-base font-semibold transition ${currentTab === 'journey' ? 'text-zinc-900' : 'text-zinc-500 hover:text-zinc-900'}`}>Reading Journey</a>
+                {userProfile?.role === 'ADMIN' && (
+                  <a href="#" onClick={(e) => { e.preventDefault(); setCurrentTab('admin'); setIsMobileMenuOpen(false); }} className={`text-base font-semibold transition ${currentTab === 'admin' ? 'text-zinc-900' : 'text-zinc-500 hover:text-zinc-900'}`}>Admin Panel</a>
+                )}
                 <button onClick={() => { setIsProfileModalOpen(true); setIsMobileMenuOpen(false); }} className="text-base font-semibold text-zinc-500 hover:text-zinc-900 transition text-left">My Profile</button>
                 <button
                   onClick={() => { handleSignOut(); setIsMobileMenuOpen(false); }}
@@ -545,6 +554,11 @@ export default function Dashboard({ onLoginClick }: DashboardProps) {
         {currentTab === 'journey' && (
           <div className="animate-fade-in flex-1">
             <ReadingJourney />
+          </div>
+        )}
+        {currentTab === 'admin' && (
+          <div className="animate-fade-in flex-1">
+            <AdminPanel />
           </div>
         )}
       </div>

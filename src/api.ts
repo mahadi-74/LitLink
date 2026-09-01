@@ -59,3 +59,16 @@ export async function updateRequestStatus(requestId: string, status: 'APPROVED' 
     body: JSON.stringify({ status })
   });
 }
+
+// Admin Panel API
+export async function getPendingBooks() {
+  return apiFetch('/api/admin/books/pending');
+}
+
+export async function approveBook(id: string) {
+  return apiFetch(`/api/admin/books/${id}/approve`, { method: 'PATCH' });
+}
+
+export async function deleteBook(id: string) {
+  return apiFetch(`/api/admin/books/${id}`, { method: 'DELETE' });
+}

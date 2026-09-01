@@ -104,6 +104,7 @@ app.get('/api/books', async (req, res) => {
     const books = await prisma.book.findMany({
       where: {
         status: 'AVAILABLE',
+        is_approved: true,
         ...(genre ? { genre: { contains: String(genre), mode: 'insensitive' } } : {}),
         ...(title ? { title: { contains: String(title), mode: 'insensitive' } } : {}),
         ...(author ? { author: { contains: String(author), mode: 'insensitive' } } : {}),
@@ -155,6 +156,68 @@ app.post('/api/books', authenticateUser, async (req, res) => {
     res.status(500).json({ error: 'Internal Server Error' });
   }
 });
+
+// --- Admin Endpoints ---
+
+// Check if user is admin
+const requireAdmin = async (req: express.Request, res: express.Response, next: express.NextFunction) => {
+  try {
+    const user = (req as any).user;
+    const dbUser = await prisma.user.findUnique({ where: { firebase_uid: user.uid } });
+    if (!dbUser || dbUser.role !== 'ADMIN') {
+      return res.status(403).json({ error: 'Forbidden: Admin access required' });
+    }
+    next();
+  } catch (error) {
+    res.status(500).json({ error: 'Internal Server Error' });
+  }
+};
+
+app.get('/api/admin/books/pending', authenticateUser, requireAdmin, async (req, res) => {
+  try {
+    const books = await prisma.book.findMany({
+      where: { is_approved: false },
+      include: {
+        owner: {
+          select: { username: true, email: true }
+        }
+      },
+      orderBy: { added_at: 'asc' }
+    });
+    res.json(books);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Internal Server Error' });
+  }
+});
+
+app.patch('/api/admin/books/:id/approve', authenticateUser, requireAdmin, async (req, res) => {
+  try {
+    const bookId = req.params.id;
+    const updatedBook = await prisma.book.update({
+      where: { book_id: bookId },
+      data: { is_approved: true }
+    });
+    res.json(updatedBook);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Internal Server Error' });
+  }
+});
+
+app.delete('/api/admin/books/:id', authenticateUser, requireAdmin, async (req, res) => {
+  try {
+    const bookId = req.params.id;
+    await prisma.book.delete({
+      where: { book_id: bookId }
+    });
+    res.json({ message: 'Book deleted' });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Internal Server Error' });
+  }
+});
+
 
 app.post('/api/requests', authenticateUser, async (req, res) => {
   try {

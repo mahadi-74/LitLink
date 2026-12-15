@@ -1,0 +1,136 @@
+{
+  "title": "Pick a look for LitLink",
+  "question": "Pick a replacement visual world for LitLink's Home page and brand, or ask for three more.",
+  "options": [
+    {
+      "id": "assigned",
+      "kind": "assigned",
+      "label": "Swiss Almanac",
+      "kicker": "THE ROLL",
+      "lineage": "Swiss civic exhibition posters and cultural almanacs",
+      "thesis": "Like a bold Swiss civic exhibition poster with live neighborhood books pinned straight into the opening view.",
+      "palette": ["#f5f4ef", "#0d0d0d", "#1b3bff", "#e63926"],
+      "materials": ["gallery chalk stock", "flat unmixed color fields", "hairline grid rules"],
+      "viewport": "Asymmetric Swiss grid: oversized editorial headline and instant live search strip on the left, a live Featured Book spotlight pinned beside it on the right, and color-coded community shelves below.",
+      "risk": "Requires disciplined typography and strict grid alignment so bold ultramarine and vermilion planes stay clear rather than noisy.",
+      "raised": [
+        {
+          "from": "pop-culture-shelf-benday-comic-page",
+          "raise": "Active featured book registers sharply in high contrast while idle neighboring books step back cleanly."
+        },
+        {
+          "from": "operate-b-exposure-record-zone-sheets",
+          "raise": "Prices, distances, and sharing terms lock onto strict tabular numeric alignment with zero wobble."
+        },
+        {
+          "from": "signals-instruments-phosphor-terminal-midnight",
+          "raise": "Instant live book search and sharing-mode filters sit directly inside the opening fold instead of behind a separate tab."
+        },
+        {
+          "from": "craft-making-lowicz-layered-papercut",
+          "raise": "Depth comes from clean overlapping flat color fields rather than muddy drop shadows or gradients."
+        }
+      ],
+      "html": ".impeccable/mocks/decision/assigned.html",
+      "comp": ".impeccable/mocks/decision/assigned.png"
+    },
+    {
+      "id": "challenger-neubrutalist",
+      "kind": "challenger",
+      "catalogId": "neubrutalist-award-grade",
+      "verdict": "competitive",
+      "label": "Press-Grid Swap",
+      "lineage": "Award-grade neubrutalist editorial grids and campus book-swap posters",
+      "thesis": "Like a crisp campus book-swap wall where thick black frames and color-coded blocks snap physically when you click.",
+      "palette": ["#faf8f2", "#000000", "#ffbe0b", "#2563eb", "#84cc16"],
+      "materials": ["unmodulated flat solids", "heavy true-black borders", "hard offset snap shadows"],
+      "viewport": "Fixed heavy-bordered top bar over a marigold-and-chalk live discovery strip and bold color-coded book cards whose Borrow and Message buttons physically snap down on press.",
+      "case": "Captures campus and neighborhood book-swap energy immediately while keeping sharing modes and actions unmistakable.",
+      "risk": "Can tip into sticker clutter if the border grid and color-coding rules are not held with strict discipline.",
+      "hero": "https://impeccable.style/worlds/cards/neubrutalist-award-grade-hero.webp",
+      "board": "https://impeccable.style/worlds/cards/neubrutalist-award-grade.webp",
+      "html": ".impeccable/mocks/decision/challenger-neubrutalist.html",
+      "comp": ".impeccable/mocks/decision/challenger-neubrutalist.png"
+    },
+    {
+      "id": "challenger-comic",
+      "kind": "challenger",
+      "catalogId": "pop-culture-shelf-benday-comic-page",
+      "verdict": "declined",
+      "lineage": "Silver-age comic pages with ben-day dots and CMYK misregistration",
+      "thesis": "Neighborhood book listings arranged as a six-panel comic page with caption boxes.",
+      "palette": ["#f6ecd1", "#009ee3", "#e6007e", "#ffed00"],
+      "materials": ["pulp paper", "ben-day halftone dots"],
+      "viewport": "Six-panel splash grid framing books inside comic caption boxes.",
+      "case": "Narrows audience feel to comic collectors and hurts general book-catalog legibility.",
+      "kept": "Sharp active-versus-idle visual registration on the featured shelf.",
+      "risk": "Reads like a comic shop rather than a general neighborhood library.",
+      "hero": "https://impeccable.style/worlds/cards/pop-culture-shelf-benday-comic-page-hero.webp"
+    },
+    {
+      "id": "challenger-darkroom",
+      "kind": "challenger",
+      "catalogId": "operate-b-exposure-record-zone-sheets",
+      "verdict": "declined",
+      "lineage": "Darkroom printer exposure records and eleven-step zone ramps",
+      "thesis": "Translucent ruled record sheets layered over a backlit tonal zone ramp.",
+      "palette": ["#16181c", "#d8dce0", "#d9167a"],
+      "materials": ["tracing-paper overlays", "backlit zone ramp"],
+      "viewport": "Angled translucent exposure cards tracking book availability by hatch density.",
+      "case": "Photographic darkroom notation feels foreign to neighborhood book borrowers.",
+      "kept": "Strict tabular numeric alignment for distances, prices, and lending terms.",
+      "risk": "Steep cognitive learning curve for casual readers browsing books.",
+      "hero": "https://impeccable.style/worlds/cards/operate-b-exposure-record-zone-sheets-hero.webp"
+    },
+    {
+      "id": "challenger-terminal",
+      "kind": "challenger",
+      "catalogId": "signals-instruments-phosphor-terminal-midnight",
+      "verdict": "declined",
+      "lineage": "Midnight green-phosphor machine-room terminals",
+      "thesis": "The entire neighborhood book exchange rendered as a glowing 80-column green transcript.",
+      "palette": ["#050a06", "#33ff66", "#165c29"],
+      "materials": ["curved dark glass", "P1 phosphor bloom"],
+      "viewport": "Full-screen monospaced command transcript for searching and requesting books.",
+      "case": "Strips away book cover color and alienates non-technical neighborhood readers.",
+      "kept": "Zero-friction instant search and filter immediacy right in the opening fold.",
+      "risk": "Feels like a developer tool rather than a community book exchange.",
+      "hero": "https://impeccable.style/worlds/cards/signals-instruments-phosphor-terminal-midnight-hero.webp"
+    },
+    {
+      "id": "challenger-papercut",
+      "kind": "challenger",
+      "catalogId": "craft-making-lowicz-layered-papercut",
+      "verdict": "declined",
+      "lineage": "Lowicz folded-sheet layered papercut roundels",
+      "thesis": "Symmetrical cut-paper layers building depth strictly through overlapping flat color.",
+      "palette": ["#f9f8f4", "#d62828", "#003049", "#fcbf49"],
+      "materials": ["glossy cut paper", "unmixed flat overlap"],
+      "viewport": "Radial folded-paper roundel opening into layered book categories.",
+      "case": "Radial fold symmetry conflicts with rectangular physical books and rapid catalog scanning.",
+      "kept": "Depth built through clean unmixed flat color overlap rather than muddy drop shadows.",
+      "risk": "Decorative symmetry competes with real book cover photography.",
+      "hero": "https://impeccable.style/worlds/cards/craft-making-lowicz-layered-papercut-hero.webp"
+    }
+  ],
+  "reroll": {
+    "registers": ["safer", "bolder"]
+  },
+  "buildPath": {
+    "value": "code",
+    "toggle": true
+  },
+  "canon": true,
+  "canonCard": {
+    "kind": "canon",
+    "label": "The usual",
+    "thesis": "A classic clean online library catalog with a crisp search hero and familiar book grid.",
+    "palette": ["#ffffff", "#111827", "#2563eb", "#f3f4f6"],
+    "materials": ["crisp white cards", "clean search bar", "standard photography grid"],
+    "viewport": "Centered headline and search bar over a conventional three-column book catalog grid.",
+    "risk": "Immediately familiar, yet visually indistinguishable from standard bookstore templates.",
+    "html": ".impeccable/mocks/decision/canon.html",
+    "comp": ".impeccable/mocks/decision/canon.png"
+  },
+  "steer": true
+}

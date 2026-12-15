@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LitLink — The Usual</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1440px; height: 900px; overflow: hidden; background: #ffffff; color: #111827; font-family: 'Source Sans 3', sans-serif; }
+  .header { height: 68px; border-bottom: 1px solid #e5e7eb; padding: 0 80px; display: flex; align-items: center; justify-content: space-between; }
+  .brand { font-size: 22px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+  .dot { width: 28px; height: 28px; border-radius: 8px; background: #2563eb; color: #fff; display: grid; place-items: center; font-size: 14px; }
+  .nav { display: flex; gap: 32px; color: #4b5563; font-size: 15px; font-weight: 600; }
+  .nav span:first-child { color: #111827; }
+  .cta { background: #2563eb; color: #fff; padding: 9px 20px; border-radius: 8px; font-weight: 600; font-size: 14px; }
+  .hero { background: #f9fafb; border-bottom: 1px solid #e5e7eb; padding: 54px 80px; text-align: center; }
+  h1 { font-family: 'Merriweather', serif; font-size: 44px; line-height: 1.2; margin-bottom: 14px; }
+  .sub { font-size: 18px; color: #4b5563; max-width: 680px; margin: 0 auto 28px; }
+  .search { max-width: 680px; margin: 0 auto; display: flex; gap: 10px; background: #fff; padding: 8px; border-radius: 12px; border: 1px solid #d1d5db; }
+  .in { flex: 1; padding: 10px 14px; text-align: left; color: #6b7280; font-size: 15px; }
+  .sec { padding: 36px 80px; }
+  .sec-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; }
+  h2 { font-size: 24px; font-weight: 700; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .card { border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden; background: #fff; }
+  .img { height: 185px; background: #f3f4f6; display: grid; place-items: center; color: #374151; font-weight: 700; font-size: 18px; }
+  .body { padding: 18px; }
+  .badge { display: inline-block; font-size: 12px; font-weight: 600; background: #eff6ff; color: #2563eb; padding: 3px 10px; border-radius: 999px; margin-bottom: 8px; }
+  .title { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+  .author { font-size: 14px; color: #6b7280; margin-bottom: 14px; }
+  .btns { display: flex; gap: 10px; }
+  .b1 { flex: 1; background: #2563eb; color: #fff; text-align: center; padding: 9px; border-radius: 8px; font-weight: 600; font-size: 14px; }
+  .b2 { border: 1px solid #d1d5db; padding: 9px 14px; border-radius: 8px; font-weight: 600; font-size: 14px; }
+</style>
+</head>
+<body>
+  <header class="header">
+    <div class="brand"><span class="dot">L</span>LitLink</div>
+    <nav class="nav"><span>Home</span><span>Search &amp; Discover</span><span>How It Works</span><span>About Us</span></nav>
+    <span class="cta">Sign In</span>
+  </header>
+  <section class="hero">
+    <h1>Turn Your Network Into a Shared Library</h1>
+    <p class="sub">Books are meant to be shared, not stored. Knowledge grows when it moves. Browse nearby books and exchange locally in person.</p>
+    <div class="search"><div class="in">Search books by title, genre, or neighborhood...</div><span class="cta">Search Books</span></div>
+  </section>
+  <section class="sec">
+    <div class="sec-top"><h2>Available in your community</h2><span style="color:#2563eb;font-weight:600;">+ List a Book</span></div>
+    <div class="grid">
+      <article class="card"><div class="img">Design Patterns</div><div class="body"><span class="badge">Paid Lend · $3</span><div class="title">Design Patterns</div><div class="author">Erich Gamma et al. · 1.2 km away</div><div class="btns"><span class="b1">Borrow</span><span class="b2">Message</span></div></div></article>
+      <article class="card"><div class="img">The $100 Startup</div><div class="body"><span class="badge">For Sale · $8</span><div class="title">The $100 Startup</div><div class="author">Chris Guillebeau · 1.6 km away</div><div class="btns"><span class="b1">Buy</span><span class="b2">Message</span></div></div></article>
+      <article class="card"><div class="img">The Miracle Morning</div><div class="body"><span class="badge">Free Lend</span><div class="title">The Miracle Morning</div><div class="author">Hal Elrod · 0.8 km away</div><div class="btns"><span class="b1">Borrow</span><span class="b2">Message</span></div></div></article>
+    </div>
+  </section>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LitLink — Press-Grid Swap</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Chivo+Mono:wght@500;700&family=Work+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1440px; height: 900px; overflow: hidden; background: #faf8f2; color: #000000; font-family: 'Work Sans', sans-serif; }
+  .top { height: 72px; background: #ffffff; border-bottom: 3px solid #000; display: flex; align-items: center; justify-content: space-between; padding: 0 40px; }
+  .logo { display: flex; align-items: center; gap: 12px; font-family: 'Archivo Black', sans-serif; font-size: 24px; letter-spacing: -0.02em; }
+  .logo-box { width: 36px; height: 36px; background: #ffbe0b; border: 2.5px solid #000; box-shadow: 3px 3px 0 #000; display: grid; place-items: center; font-size: 16px; }
+  .links { display: flex; gap: 28px; font-weight: 700; font-size: 15px; }
+  .links span:first-child { background: #84cc16; padding: 4px 10px; border: 2px solid #000; }
+  .top-btns { display: flex; gap: 12px; }
+  .btn { border: 2.5px solid #000; padding: 10px 18px; font-weight: 700; font-size: 14px; box-shadow: 4px 4px 0 #000; background: #fff; }
+  .btn-blue { background: #2563eb; color: #fff; }
+  .btn-yellow { background: #ffbe0b; color: #000; }
+  .btn-lime { background: #84cc16; color: #000; }
+  .wrap { padding: 28px 40px; display: flex; flex-direction: column; gap: 24px; }
+  .banner { background: #ffbe0b; border: 3px solid #000; box-shadow: 7px 7px 0 #000; padding: 28px 34px; display: grid; grid-template-columns: 1.25fr 0.9fr; gap: 32px; align-items: center; }
+  h1 { font-family: 'Archivo Black', sans-serif; font-size: 54px; line-height: 0.98; letter-spacing: -0.02em; margin-bottom: 14px; }
+  .sub { font-size: 16px; font-weight: 600; line-height: 1.45; max-width: 580px; }
+  .search-card { background: #ffffff; border: 3px solid #000; box-shadow: 5px 5px 0 #000; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+  .search-row { display: flex; gap: 10px; }
+  .fake-in { flex: 1; border: 2.5px solid #000; padding: 11px 14px; background: #faf8f2; font-size: 14px; font-weight: 600; color: #3f3f46; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip { font-family: 'Chivo Mono', monospace; font-size: 12px; font-weight: 700; padding: 5px 10px; border: 2px solid #000; background: #fff; }
+  .chip.a { background: #84cc16; }
+  .chip.b { background: #ffbe0b; }
+  .chip.c { background: #2563eb; color: #fff; }
+  .section-head { display: flex; justify-content: space-between; align-items: center; }
+  .section-head h2 { font-family: 'Archivo Black', sans-serif; font-size: 26px; }
+  .counter { font-family: 'Chivo Mono', monospace; font-size: 13px; font-weight: 700; background: #000; color: #ffbe0b; padding: 6px 12px; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; }
+  .card { background: #ffffff; border: 3px solid #000; box-shadow: 6px 6px 0 #000; display: flex; flex-direction: column; }
+  .thumb { height: 185px; border-bottom: 3px solid #000; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; }
+  .t1 { background: #2563eb; color: #fff; }
+  .t2 { background: #84cc16; color: #000; }
+  .t3 { background: #ffbe0b; color: #000; }
+  .t4 { background: #f4f1ea; color: #000; }
+  .pill { display: inline-block; width: fit-content; font-family: 'Chivo Mono', monospace; font-size: 11px; font-weight: 700; padding: 4px 8px; border: 2px solid #000; background: #fff; color: #000; }
+  .thumb-title { font-family: 'Archivo Black', sans-serif; font-size: 20px; line-height: 1.1; }
+  .body { padding: 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .meta { font-family: 'Chivo Mono', monospace; font-size: 12px; font-weight: 700; color: #27272a; display: flex; justify-content: space-between; }
+  .btitle { font-size: 17px; font-weight: 700; line-height: 1.25; }
+  .bsub { font-size: 13px; color: #3f3f46; }
+  .actions { display: grid; grid-template-columns: 1fr 90px; gap: 10px; margin-top: 8px; }
+  .a-main { border: 2.5px solid #000; background: #000; color: #fff; text-align: center; padding: 9px; font-weight: 700; font-size: 13px; box-shadow: 3px 3px 0 #2563eb; }
+  .a-sec { border: 2.5px solid #000; background: #fff; color: #000; text-align: center; padding: 9px; font-weight: 700; font-size: 13px; box-shadow: 3px 3px 0 #000; }
+</style>
+</head>
+<body>
+  <header class="top">
+    <div class="logo"><span class="logo-box">L</span>LitLink</div>
+    <nav class="links"><span>Home</span><span>Search &amp; Discover</span><span>How It Works</span><span>About Us</span></nav>
+    <div class="top-btns"><span class="btn btn-yellow">+ List a Book</span><span class="btn btn-blue">Sign In</span></div>
+  </header>
+  <main class="wrap">
+    <section class="banner">
+      <div>
+        <h1>BORROW BOOKS ON YOUR BLOCK.</h1>
+        <p class="sub">Books are meant to be shared, not stored. Knowledge grows when it moves. Every listing is admin-approved and exchanged offline in person.</p>
+      </div>
+      <div class="search-card">
+        <div class="search-row"><div class="fake-in">Search nearby books, authors, or ZIP...</div><span class="btn btn-blue">Find</span></div>
+        <div class="chips">
+          <span class="chip a">FREE LEND</span>
+          <span class="chip b">PAID LEND</span>
+          <span class="chip c">BUY USED</span>
+          <span class="chip">GIVEAWAY</span>
+        </div>
+      </div>
+    </section>
+    <div class="section-head">
+      <h2>LIVE ON NEIGHBORHOOD SHELVES</h2>
+      <span class="counter">APPROVED · OFFLINE HANDOFF</span>
+    </div>
+    <section class="grid">
+      <article class="card">
+        <div class="thumb t1"><span class="pill">PAID LEND · $3</span><div class="thumb-title">Design Patterns</div></div>
+        <div class="body"><div class="meta"><span>GOOD</span><span>1.2 KM</span></div><div class="btitle">Design Patterns</div><div class="bsub">Erich Gamma et al.</div><div class="actions"><span class="a-main">Borrow</span><span class="a-sec">Message</span></div></div>
+      </article>
+      <article class="card">
+        <div class="thumb t2"><span class="pill">FREE LEND</span><div class="thumb-title">Harry Potter</div></div>
+        <div class="body"><div class="meta"><span>GOOD</span><span>0.9 KM</span></div><div class="btitle">Harry Potter</div><div class="bsub">J. K. Rowling</div><div class="actions"><span class="a-main">Borrow</span><span class="a-sec">Message</span></div></div>
+      </article>
+      <article class="card">
+        <div class="thumb t3"><span class="pill">FOR SALE · $8</span><div class="thumb-title">The $100 Startup</div></div>
+        <div class="body"><div class="meta"><span>NEW</span><span>1.6 KM</span></div><div class="btitle">The $100 Startup</div><div class="bsub">Chris Guillebeau</div><div class="actions"><span class="a-main">Buy</span><span class="a-sec">Message</span></div></div>
+      </article>
+      <article class="card">
+        <div class="thumb t4"><span class="pill">GIVEAWAY</span><div class="thumb-title">7 Habits</div></div>
+        <div class="body"><div class="meta"><span>GOOD</span><span>2.0 KM</span></div><div class="btitle">7 Habits of Highly Effective People</div><div class="bsub">Stephen R. Covey</div><div class="actions"><span class="a-main">Claim</span><span class="a-sec">Message</span></div></div>
+      </article>
+    </section>
+  </main>
+</body>
+</html>

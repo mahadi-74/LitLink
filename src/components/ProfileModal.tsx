@@ -1,112 +1,469 @@
-import React, { useState, useEffect } from 'react';
-import { apiFetch, geocodeAddress } from '../lib/api';
+import React, { useState, useEffect, useCallback } from 'react';
+import { apiFetch, geocodeAddress, getMyRequests, updateRequestStatus } from '../lib/api';
+import {
+  formatBookStatus,
+  formatRequestStatus,
+  formatSafeDate,
+  formatTransactionType,
+} from '../lib/format';
+import { X, CheckCircle2, AlertCircle, RotateCcw, MessageCircle, BookOpen } from 'lucide-react';
 
 interface ProfileModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSuccess: () => void;
   userProfile?: any;
+  onMessageUser?: (firebaseUid: string, username: string) => void;
+  onBooksChanged?: () => void;
 }
 
-export default function ProfileModal({ isOpen, onClose, onSuccess, userProfile }: ProfileModalProps) {
+export default function ProfileModal({
+  isOpen,
+  onClose,
+  onSuccess,
+  userProfile,
+  onMessageUser,
+  onBooksChanged,
+}: ProfileModalProps) {
   const [address, setAddress] = useState('');
   const [loading, setLoading] = useState(false);
+  const [statusMessage, setStatusMessage] = useState<{ type: 'success' | 'warning' | 'error'; text: string } | null>(null);
+  const [activeSection, setActiveSection] = useState<'books' | 'exchanges'>('books');
+
+  const [requestsData, setRequestsData] = useState<{ incoming: any[]; outgoing: any[] }>({ incoming: [], outgoing: [] });
+  const [requestsLoading, setRequestsLoading] = useState(false);
+  const [requestsError, setRequestsError] = useState<string | null>(null);
+  const [processingRequestId, setProcessingRequestId] = useState<string | null>(null);
 
   useEffect(() => {
-    if (userProfile?.neighborhood) {
+    if (userProfile?.neighborhood && userProfile.neighborhood !== 'Unknown') {
       setAddress(userProfile.neighborhood);
     }
   }, [userProfile]);
+
+  const fetchRequests = useCallback(async () => {
+    setRequestsLoading(true);
+    setRequestsError(null);
+    try {
+      const data = await getMyRequests();
+      setRequestsData({
+        incoming: Array.isArray(data?.incoming) ? data.incoming : [],
+        outgoing: Array.isArray(data?.outgoing) ? data.outgoing : [],
+      });
+    } catch (err: any) {
+      setRequestsError(err?.message || 'Could not load your exchanges.');
+    } finally {
+      setRequestsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    setStatusMessage(null);
+    fetchRequests();
+  }, [isOpen, fetchRequests]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !loading) onClose();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, loading, onClose]);
 
   if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
+    setStatusMessage(null);
     try {
-      const coords = await geocodeAddress(address);
-      const payload: any = { neighborhood: address };
+      const trimmed = address.trim();
+      const coords = await geocodeAddress(trimmed);
+      const payload: Record<string, any> = { neighborhood: trimmed };
       if (coords) {
         payload.latitude = coords.lat;
         payload.longitude = coords.lng;
       }
-      
+
       await apiFetch('/api/users/sync', {
         method: 'POST',
-        body: JSON.stringify(payload)
+        body: JSON.stringify(payload),
       });
+
       onSuccess();
-      onClose();
-    } catch (error) {
-      console.error(error);
-      alert('Failed to update profile');
+      if (coords) {
+        setStatusMessage({
+          type: 'success',
+          text: `Saved location "${trimmed}" with map coordinates for radius search.`,
+        });
+      } else {
+        setStatusMessage({
+          type: 'warning',
+          text: `Saved "${trimmed}", but we couldn't locate exact coordinates. Try a city or postal code (e.g. "10001, New York") for distance search.`,
+        });
+      }
+    } catch (error: any) {
+      setStatusMessage({
+        type: 'error',
+        text: error?.message || 'Failed to update profile location. Please try again.',
+      });
     } finally {
       setLoading(false);
     }
   };
 
+  const handleRequestAction = async (requestId: string, status: 'APPROVED' | 'REJECTED' | 'RETURNED') => {
+    setProcessingRequestId(requestId);
+    setRequestsError(null);
+    try {
+      await updateRequestStatus(requestId, status);
+      await fetchRequests();
+      onSuccess();
+      onBooksChanged?.();
+    } catch (err: any) {
+      setRequestsError(err?.message || 'Could not update request status.');
+    } finally {
+      setProcessingRequestId(null);
+    }
+  };
+
+  const actionableIncomingCount = requestsData.incoming.filter(
+    (r) => r.status === 'PENDING' || (r.status === 'APPROVED' && r.type === 'BORROW')
+  ).length;
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-900/40 backdrop-blur-sm animate-fade-in">
-      <div className="bg-white rounded-[2rem] max-w-2xl w-full p-8 shadow-[0_8px_30px_rgb(0,0,0,0.08)] max-h-[90vh] overflow-y-auto animate-scale-in">
-        <div className="flex justify-between items-start mb-6">
-          <h2 className="text-2xl font-bold text-zinc-900 tracking-tight">My Profile</h2>
-          <button onClick={onClose} className="text-zinc-400 hover:text-zinc-900 transition-colors">✕</button>
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-900/50 backdrop-blur-sm animate-fade-in"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="profile-modal-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget && !loading) onClose();
+      }}
+    >
+      <div className="bg-white rounded-2xl border border-zinc-200 max-w-2xl w-full p-6 sm:p-8 shadow-overlay max-h-[90vh] overflow-y-auto animate-scale-in">
+        <div className="flex justify-between items-center mb-6">
+          <h2 id="profile-modal-title" className="text-2xl font-bold text-zinc-900 tracking-tight">
+            My Profile &amp; Exchanges
+          </h2>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close profile dialog"
+            className="p-2 rounded-lg text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100 transition-colors"
+          >
+            <X className="w-5 h-5" aria-hidden="true" />
+          </button>
         </div>
 
-        <div className="mb-8 bg-zinc-50 p-6 rounded-2xl border border-zinc-100 flex items-center gap-5">
-          <div className="w-16 h-16 bg-zinc-900 text-white rounded-full flex items-center justify-center text-2xl font-bold shadow-md">
+        <div className="mb-6 pb-6 border-b border-zinc-200 flex items-center gap-4">
+          <div className="w-14 h-14 bg-zinc-900 text-white rounded-full flex items-center justify-center text-xl font-bold shadow-resting flex-shrink-0">
             {userProfile?.username?.charAt(0).toUpperCase() || 'U'}
           </div>
-          <div>
-            <h3 className="text-xl font-bold text-zinc-900">{userProfile?.username || 'Anonymous'}</h3>
-            <p className="text-zinc-500 text-sm">Member since: {new Date(userProfile?.created_at).toLocaleDateString()}</p>
+          <div className="min-w-0">
+            <h3 className="text-lg font-bold text-zinc-900 truncate">{userProfile?.username || 'Community Member'}</h3>
+            <p className="text-zinc-600 text-sm">Member since {formatSafeDate(userProfile?.created_at)}</p>
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="mb-8">
-          <label className="block text-sm font-semibold text-zinc-700 mb-1.5">Your Location (Address, Zip, or City)</label>
+        <form onSubmit={handleSubmit} className="mb-7">
+          <label htmlFor="profile-location-input" className="block text-sm font-semibold text-zinc-700 mb-1.5">
+            Your Neighborhood (Address, ZIP, or City)
+          </label>
           <div className="flex flex-col sm:flex-row gap-3">
-            <input 
+            <input
+              id="profile-location-input"
               required
-              type="text" 
+              type="text"
               value={address}
-              onChange={e => setAddress(e.target.value)}
-              className="flex-1 px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:ring-2 focus:ring-zinc-900 outline-none transition-colors" 
+              onChange={(e) => setAddress(e.target.value)}
+              className="flex-1 px-4 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl focus:bg-white focus:border-indigo-600 transition-colors text-zinc-900"
               placeholder="e.g. 10001, New York"
             />
-            <button type="submit" disabled={loading} className="px-6 py-3 rounded-xl font-bold text-white bg-zinc-900 hover:bg-zinc-800 disabled:opacity-50 shadow-md transition-colors">
-              {loading ? 'Saving...' : 'Update'}
+            <button
+              type="submit"
+              disabled={loading}
+              className="px-6 py-2.5 rounded-xl font-bold text-white bg-zinc-900 hover:bg-zinc-800 active:scale-[0.98] disabled:opacity-50 shadow-resting transition"
+            >
+              {loading ? 'Saving...' : 'Save Location'}
             </button>
           </div>
-          <p className="text-xs text-zinc-500 mt-2">This will be used to show you nearby books.</p>
+          <p className="text-xs text-zinc-600 mt-1.5">
+            Used to calculate proximity and help neighbors find books near them.
+          </p>
+
+          {statusMessage && (
+            <div
+              role="status"
+              className={`mt-3 p-3 rounded-xl text-xs font-medium flex items-start gap-2 border ${
+                statusMessage.type === 'success'
+                  ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                  : statusMessage.type === 'warning'
+                    ? 'bg-amber-50 border-amber-200 text-amber-900'
+                    : 'bg-red-50 border-red-200 text-red-800'
+              }`}
+            >
+              {statusMessage.type === 'success' ? (
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" aria-hidden="true" />
+              ) : (
+                <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" aria-hidden="true" />
+              )}
+              <span>{statusMessage.text}</span>
+            </div>
+          )}
         </form>
 
-        <h3 className="text-xl font-bold text-zinc-900 mb-4 tracking-tight">My Books ({userProfile?.books?.length || 0})</h3>
-        {userProfile?.books && userProfile.books.length > 0 ? (
-          <div className="space-y-3">
-            {userProfile.books.map((book: any) => (
-              <div key={book.book_id} className="flex justify-between items-center p-4 border border-zinc-100 rounded-2xl hover:bg-zinc-50 transition-colors shadow-sm">
-                <div className="flex items-center gap-4">
-                  {book.cover_url ? (
-                    <img src={book.cover_url} alt={book.title} className="w-12 h-12 object-cover rounded-md shadow-sm border border-zinc-200" />
-                  ) : (
-                    <div className="w-12 h-12 bg-zinc-100 rounded-md border border-zinc-200 flex items-center justify-center">
-                      <span className="text-zinc-400 text-xs font-bold">No img</span>
+        {/* Sub-navigation: My Books vs Exchanges */}
+        <div className="flex gap-2 border-b border-zinc-200 mb-5" role="tablist">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeSection === 'books'}
+            onClick={() => setActiveSection('books')}
+            className={`px-4 py-2.5 text-sm font-semibold border-b-2 -mb-px transition-colors ${
+              activeSection === 'books'
+                ? 'border-zinc-900 text-zinc-900'
+                : 'border-transparent text-zinc-600 hover:text-zinc-900'
+            }`}
+          >
+            My Books ({userProfile?.books?.length || 0})
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeSection === 'exchanges'}
+            onClick={() => setActiveSection('exchanges')}
+            className={`px-4 py-2.5 text-sm font-semibold border-b-2 -mb-px transition-colors inline-flex items-center gap-2 ${
+              activeSection === 'exchanges'
+                ? 'border-zinc-900 text-zinc-900'
+                : 'border-transparent text-zinc-600 hover:text-zinc-900'
+            }`}
+          >
+            <span>Exchanges &amp; Requests</span>
+            {actionableIncomingCount > 0 && (
+              <span className="px-2 py-0.5 text-xs font-bold rounded-full bg-indigo-600 text-white tabular-nums">
+                {actionableIncomingCount}
+              </span>
+            )}
+          </button>
+        </div>
+
+        {activeSection === 'books' ? (
+          userProfile?.books && userProfile.books.length > 0 ? (
+            <div className="divide-y divide-zinc-200 border-b border-zinc-200">
+              {userProfile.books.map((book: any) => (
+                <div
+                  key={book.book_id}
+                  className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 py-4 px-2 hover:bg-zinc-50 transition-colors"
+                >
+                  <div className="flex items-center gap-3.5 min-w-0">
+                    {book.cover_url ? (
+                      <img
+                        src={book.cover_url}
+                        alt={book.title}
+                        className="w-12 h-14 object-cover rounded-lg border border-zinc-200 flex-shrink-0"
+                      />
+                    ) : (
+                      <div className="w-12 h-14 bg-zinc-100 rounded-lg border border-zinc-200 flex items-center justify-center flex-shrink-0 text-zinc-600">
+                        <BookOpen className="w-5 h-5" aria-hidden="true" />
+                      </div>
+                    )}
+                    <div className="min-w-0">
+                      <h4 className="font-bold text-zinc-900 truncate">{book.title}</h4>
+                      <p className="text-xs text-zinc-600 mt-0.5 truncate">
+                        {book.author} · {formatTransactionType(book.transaction_type)}
+                        {book.price ? ` ($${book.price})` : ''}
+                      </p>
                     </div>
-                  )}
-                  <div>
-                    <h4 className="font-bold text-zinc-800">{book.title}</h4>
-                    <p className="text-xs text-zinc-500 mt-1">{book.author} • {book.transaction_type}</p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2 flex-shrink-0">
+                    {book.is_approved === false && (
+                      <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-amber-50 text-amber-700">
+                        Pending Approval
+                      </span>
+                    )}
+                    <span
+                      className={`px-2.5 py-1 text-xs font-semibold rounded-full ${
+                        book.status === 'AVAILABLE'
+                          ? 'bg-emerald-50 text-emerald-700'
+                          : 'bg-zinc-100 text-zinc-700'
+                      }`}
+                    >
+                      {formatBookStatus(book.status)}
+                    </span>
                   </div>
                 </div>
-                <span className={`px-3 py-1 text-xs font-bold rounded-full ${book.status === 'AVAILABLE' ? 'bg-zinc-100 text-zinc-900' : 'bg-red-50 text-red-600'}`}>
-                  {book.status}
-                </span>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-sm text-zinc-600 py-4">You haven&apos;t listed any books yet.</p>
+          )
         ) : (
-          <p className="text-sm text-zinc-500">You haven't listed any books yet.</p>
+          <div className="space-y-6">
+            {requestsError && (
+              <div role="alert" className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-sm text-red-800 flex items-center justify-between gap-3">
+                <span>{requestsError}</span>
+                <button
+                  type="button"
+                  onClick={fetchRequests}
+                  className="text-xs font-bold underline underline-offset-2 flex-shrink-0"
+                >
+                  Retry
+                </button>
+              </div>
+            )}
+
+            {requestsLoading ? (
+              <div className="py-8 flex justify-center">
+                <div className="animate-spin rounded-full h-7 w-7 border-b-2 border-zinc-900" aria-label="Loading exchanges" />
+              </div>
+            ) : (
+              <>
+                <div>
+                  <h4 className="text-sm font-bold text-zinc-900 mb-3">
+                    Incoming Requests for Your Books ({requestsData.incoming.length})
+                  </h4>
+                  {requestsData.incoming.length === 0 ? (
+                    <p className="text-sm text-zinc-600">No incoming requests yet.</p>
+                  ) : (
+                    <div className="divide-y divide-zinc-200 border-t border-b border-zinc-200">
+                      {requestsData.incoming.map((req) => (
+                        <div key={req.request_id} className="py-4 px-2 space-y-3">
+                          <div className="flex flex-wrap items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <p className="font-bold text-zinc-900 text-sm">{req.book?.title || 'Book'}</p>
+                              <p className="text-xs text-zinc-600 mt-0.5">
+                                Requested by <strong className="text-zinc-900">{req.requester?.username || 'Neighbor'}</strong>
+                                {req.requester?.neighborhood && req.requester.neighborhood !== 'Unknown'
+                                  ? ` · ${req.requester.neighborhood}`
+                                  : ''}
+                              </p>
+                            </div>
+                            <span
+                              className={`px-2.5 py-1 text-xs font-semibold rounded-full ${
+                                req.status === 'PENDING'
+                                  ? 'bg-amber-50 text-amber-700'
+                                  : req.status === 'APPROVED'
+                                    ? 'bg-indigo-50 text-indigo-600'
+                                    : req.status === 'RETURNED'
+                                      ? 'bg-emerald-50 text-emerald-700'
+                                      : 'bg-red-50 text-red-600'
+                              }`}
+                            >
+                              {formatRequestStatus(req.status)}
+                            </span>
+                          </div>
+
+                          <div className="flex flex-wrap gap-2">
+                            {req.status === 'PENDING' && (
+                              <>
+                                <button
+                                  type="button"
+                                  disabled={processingRequestId === req.request_id}
+                                  onClick={() => handleRequestAction(req.request_id, 'APPROVED')}
+                                  className="px-3.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold transition-colors disabled:opacity-50"
+                                >
+                                  Approve
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={processingRequestId === req.request_id}
+                                  onClick={() => handleRequestAction(req.request_id, 'REJECTED')}
+                                  className="px-3.5 py-1.5 rounded-lg bg-white border border-zinc-200 hover:bg-zinc-100 text-zinc-800 text-xs font-semibold transition-colors disabled:opacity-50"
+                                >
+                                  Reject
+                                </button>
+                              </>
+                            )}
+
+                            {req.status === 'APPROVED' && req.type === 'BORROW' && (
+                              <button
+                                type="button"
+                                disabled={processingRequestId === req.request_id}
+                                onClick={() => handleRequestAction(req.request_id, 'RETURNED')}
+                                className="px-3.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition-colors inline-flex items-center gap-1.5 disabled:opacity-50"
+                              >
+                                <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                                Confirm Return
+                              </button>
+                            )}
+
+                            {req.requester?.firebase_uid && onMessageUser && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  onClose();
+                                  onMessageUser(req.requester.firebase_uid, req.requester.username || 'Neighbor');
+                                }}
+                                className="px-3 py-1.5 rounded-lg bg-white border border-zinc-200 hover:bg-zinc-100 text-zinc-800 text-xs font-semibold transition-colors inline-flex items-center gap-1.5"
+                              >
+                                <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
+                                Message
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div className="pt-4 border-t border-zinc-200">
+                  <h4 className="text-sm font-bold text-zinc-900 mb-3">
+                    My Outgoing Requests ({requestsData.outgoing.length})
+                  </h4>
+                  {requestsData.outgoing.length === 0 ? (
+                    <p className="text-sm text-zinc-600">You haven&apos;t requested any books yet.</p>
+                  ) : (
+                    <div className="divide-y divide-zinc-200 border-t border-b border-zinc-200">
+                      {requestsData.outgoing.map((req) => (
+                        <div key={req.request_id} className="py-4 px-2 flex flex-wrap items-center justify-between gap-3">
+                          <div className="min-w-0">
+                            <p className="font-bold text-zinc-900 text-sm">{req.book?.title || 'Book'}</p>
+                            <p className="text-xs text-zinc-600 mt-0.5">
+                              Owner: {req.book?.owner?.username || 'Community Member'}
+                              {req.book?.owner?.neighborhood && req.book.owner.neighborhood !== 'Unknown'
+                                ? ` · ${req.book.owner.neighborhood}`
+                                : ''}
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <span
+                              className={`px-2.5 py-1 text-xs font-semibold rounded-full ${
+                                req.status === 'PENDING'
+                                  ? 'bg-amber-50 text-amber-700'
+                                  : req.status === 'APPROVED'
+                                    ? 'bg-indigo-50 text-indigo-600'
+                                    : req.status === 'RETURNED'
+                                      ? 'bg-emerald-50 text-emerald-700'
+                                      : 'bg-red-50 text-red-600'
+                              }`}
+                            >
+                              {formatRequestStatus(req.status)}
+                            </span>
+                            {req.book?.owner?.firebase_uid && onMessageUser && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  onClose();
+                                  onMessageUser(req.book.owner.firebase_uid, req.book.owner.username || 'Book Owner');
+                                }}
+                                className="px-3 py-1.5 rounded-lg bg-white border border-zinc-200 hover:bg-zinc-100 text-zinc-800 text-xs font-semibold transition-colors"
+                              >
+                                Message
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </>
+            )}
+          </div>
         )}
       </div>
     </div>

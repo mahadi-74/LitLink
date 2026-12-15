@@ -1,17 +1,27 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { apiFetch, geocodeAddress } from '../lib/api';
+import { BOOK_GENRES } from '../lib/format';
+import BookCard, { BookItem } from '../components/BookCard';
+import { AlertCircle, ChevronDown, RotateCcw, Search } from 'lucide-react';
 
 interface SearchBooksProps {
   userProfile?: any;
-  onBorrowRequest: (bookId: string) => void;
+  onRequestBook: (book: BookItem) => void;
   requestingId: string | null;
   onMessageOwner?: (uid: string, name: string) => void;
 }
 
-export default function SearchBooks({ userProfile, onBorrowRequest, requestingId, onMessageOwner }: SearchBooksProps) {
-  const [results, setResults] = useState<any[]>([]);
+export default function SearchBooks({
+  userProfile,
+  onRequestBook,
+  requestingId,
+  onMessageOwner,
+}: SearchBooksProps) {
+  const [results, setResults] = useState<BookItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [searched, setSearched] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [geocodeWarning, setGeocodeWarning] = useState<string | null>(null);
 
   const [title, setTitle] = useState('');
   const [genre, setGenre] = useState('');
@@ -20,191 +30,305 @@ export default function SearchBooks({ userProfile, onBorrowRequest, requestingId
   const [radius, setRadius] = useState('10');
   const [locationAddress, setLocationAddress] = useState('');
 
-  // Default location to user profile
   useEffect(() => {
     if (userProfile?.neighborhood && userProfile.neighborhood !== 'Unknown') {
       setLocationAddress(userProfile.neighborhood);
     }
   }, [userProfile]);
 
-  // Fetch initial books
-  useEffect(() => {
-    const fetchInitialBooks = async () => {
-      setLoading(true);
-      try {
-        const data = await apiFetch('/api/books');
-        setResults(data);
-      } catch (error) {
-        console.error(error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchInitialBooks();
+  const fetchInitialBooks = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const data = await apiFetch('/api/books');
+      setResults(Array.isArray(data) ? data : []);
+    } catch (err: any) {
+      console.error(err);
+      setError(err?.message || 'Could not load books right now.');
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
-  const handleSearch = async (e: React.FormEvent) => {
-    e.preventDefault();
+  useEffect(() => {
+    fetchInitialBooks();
+  }, [fetchInitialBooks]);
+
+  const runSearch = async (e?: React.FormEvent) => {
+    e?.preventDefault();
     setLoading(true);
     setSearched(true);
-    
+    setError(null);
+    setGeocodeWarning(null);
+
     try {
-      let lat, lng;
-      // If location is provided and not 'Unknown', geocode it
-      if (locationAddress && locationAddress.trim() !== 'Unknown' && radius) {
-        if (userProfile?.neighborhood === locationAddress && userProfile?.latitude && userProfile?.longitude) {
+      let lat: number | undefined;
+      let lng: number | undefined;
+      const trimmedLocation = locationAddress.trim();
+
+      if (trimmedLocation && trimmedLocation.toLowerCase() !== 'unknown' && radius) {
+        if (
+          userProfile?.neighborhood === trimmedLocation &&
+          userProfile?.latitude != null &&
+          userProfile?.longitude != null
+        ) {
           lat = userProfile.latitude;
           lng = userProfile.longitude;
         } else {
-          const coords = await geocodeAddress(locationAddress);
+          const coords = await geocodeAddress(trimmedLocation);
           if (coords) {
             lat = coords.lat;
             lng = coords.lng;
+          } else {
+            setGeocodeWarning(
+              `We couldn't find coordinates for "${trimmedLocation}". Showing matches without a distance radius—try a city or ZIP code (e.g. "10001, NY").`
+            );
           }
         }
       }
 
       const queryParams = new URLSearchParams();
-      if (title) queryParams.append('title', title);
+      if (title.trim()) queryParams.append('title', title.trim());
       if (genre) queryParams.append('genre', genre);
       if (transactionType) queryParams.append('transaction_type', transactionType);
       if (maxPrice) queryParams.append('maxPrice', maxPrice);
-      if (lat && lng) {
+      if (lat !== undefined && lng !== undefined) {
         queryParams.append('lat', lat.toString());
         queryParams.append('lng', lng.toString());
         queryParams.append('radius', radius);
       }
 
       const data = await apiFetch(`/api/books?${queryParams.toString()}`);
-      setResults(data);
-    } catch (error) {
-      console.error(error);
+      setResults(Array.isArray(data) ? data : []);
+    } catch (err: any) {
+      console.error(err);
+      setError(err?.message || 'Search failed. Please try again.');
     } finally {
       setLoading(false);
     }
   };
 
+  const hasActiveFilters = Boolean(title || genre || transactionType || maxPrice || locationAddress.trim());
+
+  const handleReset = () => {
+    setTitle('');
+    setGenre('');
+    setTransactionType('');
+    setMaxPrice('');
+    setLocationAddress('');
+    setRadius('10');
+    setSearched(false);
+    setGeocodeWarning(null);
+    fetchInitialBooks();
+  };
+
+  const hasLocation = locationAddress.trim().length > 0 && locationAddress.trim().toLowerCase() !== 'unknown';
+
   return (
-    <div className="max-w-6xl mx-auto py-8 md:py-12 px-4">
-      <div className="bg-white p-8 md:p-12 rounded-[2.5rem] shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-zinc-100 mb-12">
-        <h2 className="text-3xl font-extrabold text-zinc-900 mb-8 tracking-tight">Advanced Search</h2>
-        <form onSubmit={handleSearch} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <main className="max-w-6xl mx-auto py-8 md:py-12 px-4 sm:px-6">
+      <div className="bg-white p-6 sm:p-8 md:p-10 rounded-[2rem] shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-zinc-200/80 mb-10">
+        <div className="flex flex-wrap justify-between items-center gap-3 mb-7">
           <div>
-            <label className="block text-sm font-semibold text-zinc-700 mb-1.5">Title or Keyword</label>
-            <input type="text" value={title} onChange={e => setTitle(e.target.value)} className="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:ring-2 focus:ring-zinc-900 outline-none transition-colors" placeholder="Harry Potter..." />
+            <h1 className="text-3xl font-extrabold text-zinc-900 tracking-tight">Search &amp; Discover</h1>
+            <p className="text-sm text-zinc-600 mt-1">
+              Filter approved community books by title, genre, sharing mode, budget, and distance.
+            </p>
           </div>
+          {hasActiveFilters && (
+            <button
+              type="button"
+              onClick={handleReset}
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-zinc-700 hover:text-zinc-900 px-3.5 py-2 rounded-xl border border-zinc-200 hover:bg-zinc-50 transition-colors"
+            >
+              <RotateCcw className="w-4 h-4" aria-hidden="true" />
+              Reset Filters
+            </button>
+          )}
+        </div>
+
+        <form onSubmit={runSearch} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           <div>
-            <label className="block text-sm font-semibold text-zinc-700 mb-1.5">Genre</label>
-            <select value={genre} onChange={e => setGenre(e.target.value)} className="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:ring-2 focus:ring-zinc-900 outline-none transition-colors appearance-none">
-              <option value="">Any Genre</option>
-              <option value="Fiction">Fiction</option>
-              <option value="Non-Fiction">Non-Fiction</option>
-              <option value="Science Fiction">Science Fiction</option>
-              <option value="Fantasy">Fantasy</option>
-              <option value="Romance">Romance</option>
-            </select>
-          </div>
-          <div>
-            <label className="block text-sm font-semibold text-zinc-700 mb-1.5">Transaction Type</label>
-            <select value={transactionType} onChange={e => setTransactionType(e.target.value)} className="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:ring-2 focus:ring-zinc-900 outline-none transition-colors appearance-none">
-              <option value="">Any Type</option>
-              <option value="FREE_LEND">Free to Borrow</option>
-              <option value="PAID_LEND">Paid to Borrow</option>
-              <option value="SELL">Buy</option>
-              <option value="GIVE">Free Gift</option>
-            </select>
-          </div>
-          
-          <div>
-            <label className="block text-sm font-semibold text-zinc-700 mb-1.5">Max Price ($)</label>
-            <input type="number" min="0" step="0.01" value={maxPrice} onChange={e => setMaxPrice(e.target.value)} className="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:ring-2 focus:ring-zinc-900 outline-none transition-colors" placeholder="Any price" />
+            <label htmlFor="search-title-input" className="block text-sm font-semibold text-zinc-700 mb-1.5">
+              Title or Keyword
+            </label>
+            <input
+              id="search-title-input"
+              type="text"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              className="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:bg-white focus:border-indigo-600 transition-colors text-zinc-900"
+              placeholder="e.g. The Great Gatsby"
+            />
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-zinc-700 mb-1.5">Near Location (Address/Zip)</label>
-            <input type="text" value={locationAddress} onChange={e => setLocationAddress(e.target.value)} className="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:ring-2 focus:ring-zinc-900 outline-none transition-colors" placeholder="e.g. 10001, NY" />
+            <label htmlFor="search-genre-select" className="block text-sm font-semibold text-zinc-700 mb-1.5">
+              Genre
+            </label>
+            <div className="relative">
+              <select
+                id="search-genre-select"
+                value={genre}
+                onChange={(e) => setGenre(e.target.value)}
+                className="w-full px-4 pr-10 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:bg-white focus:border-indigo-600 transition-colors appearance-none text-zinc-900"
+              >
+                <option value="">Any Genre</option>
+                {BOOK_GENRES.map((g) => (
+                  <option key={g} value={g}>
+                    {g}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown className="w-4 h-4 text-zinc-600 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+            </div>
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-zinc-700 mb-1.5">Radius (km): {radius}km</label>
-            <input type="range" min="1" max="100" value={radius} onChange={e => setRadius(e.target.value)} className="w-full mt-4 accent-zinc-900" />
+            <label htmlFor="search-type-select" className="block text-sm font-semibold text-zinc-700 mb-1.5">
+              Sharing Mode
+            </label>
+            <div className="relative">
+              <select
+                id="search-type-select"
+                value={transactionType}
+                onChange={(e) => setTransactionType(e.target.value)}
+                className="w-full px-4 pr-10 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:bg-white focus:border-indigo-600 transition-colors appearance-none text-zinc-900"
+              >
+                <option value="">Any Mode</option>
+                <option value="FREE_LEND">Free to Borrow</option>
+                <option value="PAID_LEND">Paid to Borrow</option>
+                <option value="SELL">Buy</option>
+                <option value="GIVE">Free Gift</option>
+              </select>
+              <ChevronDown className="w-4 h-4 text-zinc-600 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+            </div>
           </div>
 
-          <div className="md:col-span-2 lg:col-span-3 flex justify-end mt-6">
-            <button type="submit" disabled={loading} className="px-10 py-3 bg-zinc-900 text-white font-bold rounded-xl shadow-md hover:bg-zinc-800 transition disabled:opacity-50">
-              {loading ? 'Searching...' : 'Search Books'}
+          <div>
+            <label htmlFor="search-max-price-input" className="block text-sm font-semibold text-zinc-700 mb-1.5">
+              Max Price ($)
+            </label>
+            <input
+              id="search-max-price-input"
+              type="number"
+              min="0"
+              step="0.01"
+              value={maxPrice}
+              onChange={(e) => setMaxPrice(e.target.value)}
+              className="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:bg-white focus:border-indigo-600 transition-colors text-zinc-900 tabular-nums"
+              placeholder="Any price"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="search-location-input" className="block text-sm font-semibold text-zinc-700 mb-1.5">
+              Near Location (Address or ZIP)
+            </label>
+            <input
+              id="search-location-input"
+              type="text"
+              value={locationAddress}
+              onChange={(e) => setLocationAddress(e.target.value)}
+              className="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:bg-white focus:border-indigo-600 transition-colors text-zinc-900"
+              placeholder="e.g. 10001, NY"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="search-radius-range" className="block text-sm font-semibold text-zinc-700 mb-1.5">
+              Radius: <span className="tabular-nums">{radius} km</span>
+            </label>
+            <input
+              id="search-radius-range"
+              type="range"
+              min="1"
+              max="100"
+              value={radius}
+              disabled={!hasLocation}
+              onChange={(e) => setRadius(e.target.value)}
+              className="w-full mt-3 accent-indigo-600 disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
+            />
+            {!hasLocation && (
+              <p className="text-xs text-zinc-600 mt-1">Enter a location to enable distance filtering.</p>
+            )}
+          </div>
+
+          <div className="md:col-span-2 lg:col-span-3 flex justify-end pt-2">
+            <button
+              type="submit"
+              disabled={loading}
+              className="px-8 py-3 bg-zinc-900 text-white font-bold rounded-xl shadow-resting hover:bg-zinc-800 active:scale-[0.98] transition disabled:opacity-50 inline-flex items-center gap-2"
+            >
+              <Search className="w-4 h-4" aria-hidden="true" />
+              <span>{loading ? 'Searching...' : 'Search Books'}</span>
             </button>
           </div>
         </form>
+
+        {geocodeWarning && (
+          <div role="status" className="mt-5 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-900 flex items-start gap-2.5">
+            <AlertCircle className="w-4 h-4 text-amber-700 flex-shrink-0 mt-0.5" aria-hidden="true" />
+            <span>{geocodeWarning}</span>
+          </div>
+        )}
       </div>
 
-      <div className="animate-fade-in">
-        <h3 className="text-2xl font-bold text-zinc-900 mb-8 tracking-tight">
+      <section className="animate-fade-in">
+        <h2 className="text-2xl font-bold text-zinc-900 mb-6 tracking-tight tabular-nums">
           {searched ? `Search Results (${results.length})` : `Available in your community (${results.length})`}
-        </h3>
-          {results.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-              {results.map((book, index) => (
-              <div key={book.book_id} className="bg-white rounded-2xl shadow-sm hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)] border border-zinc-100 overflow-hidden transition-all duration-300 transform hover:-translate-y-1 animate-slide-up" style={{ animationDelay: `${index * 0.05}s` }}>
-                {book.cover_url ? (
-                  <div className="h-64 w-full bg-zinc-50 flex items-center justify-center p-2 border-b border-zinc-100">
-                    <img src={book.cover_url} alt={book.title} className="max-w-full max-h-full object-contain drop-shadow-md" />
-                  </div>
-                ) : (
-                  <div className="h-48 bg-gradient-to-br from-zinc-100 to-zinc-50 flex flex-col items-center justify-center p-4 text-center">
-                     <h3 className="font-bold text-lg text-zinc-800 line-clamp-2">{book.title}</h3>
-                     <p className="text-sm text-zinc-500 mt-2">by {book.author}</p>
-                  </div>
-                )}
-                <div className="p-5">
-                  <div className="flex justify-between items-center mb-5">
-                    <span className="inline-block px-3 py-1 bg-zinc-100 text-zinc-700 text-xs font-semibold rounded-full">
-                      {book.genre}
-                    </span>
-                    <span className="text-xs font-bold text-white bg-zinc-900 px-3 py-1 rounded-full">
-                      {book.transaction_type === 'PAID_LEND' ? `$${book.price} to borrow` : 
-                       book.transaction_type === 'SELL' ? `$${book.price} to buy` :
-                       book.transaction_type === 'GIVE' ? 'Free Gift' : 'Free Borrow'}
-                    </span>
-                  </div>
-                  <p className="text-sm text-zinc-600 mb-6 space-y-1">
-                    <span className="block"><strong className="text-zinc-900 font-semibold">Owner:</strong> {book.owner?.username || 'Anonymous'}</span>
-                    <span className="block"><strong className="text-zinc-900 font-semibold">Location:</strong> {book.owner?.neighborhood || 'Unknown'}</span>
-                    <span className="block"><strong className="text-zinc-900 font-semibold">Condition:</strong> {book.condition}</span>
-                  </p>
-                  {userProfile?.user_id !== book.owner_id ? (
-                    <div className="flex gap-2 w-full mt-2">
-                      <button 
-                        onClick={() => onBorrowRequest(book.book_id)}
-                        disabled={requestingId === book.book_id}
-                        className="flex-1 bg-white text-zinc-900 border-2 border-zinc-200 font-bold py-2 px-2 rounded-xl hover:border-zinc-900 transition-colors disabled:opacity-50 flex justify-center items-center text-sm"
-                      >
-                        {requestingId === book.book_id ? 'Wait...' : book.transaction_type === 'SELL' ? 'Buy' : book.transaction_type === 'GIVE' ? 'Claim' : 'Borrow'}
-                      </button>
-                      {book.owner?.firebase_uid && onMessageOwner && (
-                        <button 
-                          onClick={() => onMessageOwner(book.owner.firebase_uid, book.owner.username)}
-                          className="flex-1 bg-zinc-900 text-white font-bold py-2 px-2 rounded-xl hover:bg-zinc-800 transition-colors flex justify-center items-center text-sm"
-                        >
-                          Message
-                        </button>
-                      )}
-                    </div>
-                  ) : (
-                    <div className="w-full text-center py-2.5 text-zinc-500 font-semibold border-2 border-transparent">
-                      Your Book
-                    </div>
-                  )}
-                </div>
+        </h2>
+
+        {loading ? (
+          <div className="flex justify-center py-16" role="status" aria-label="Searching books">
+            <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-indigo-600"></div>
+          </div>
+        ) : error ? (
+          <div role="alert" className="bg-white rounded-2xl border border-red-200 p-10 text-center max-w-xl mx-auto">
+            <AlertCircle className="w-8 h-8 text-red-600 mx-auto mb-3" aria-hidden="true" />
+            <h3 className="text-lg font-bold text-zinc-900 mb-1">Could not complete search</h3>
+            <p className="text-sm text-zinc-600 mb-5">{error}</p>
+            <button
+              type="button"
+              onClick={() => (searched ? runSearch() : fetchInitialBooks())}
+              className="px-6 py-2.5 bg-zinc-900 text-white font-semibold rounded-full hover:bg-zinc-800 transition text-sm"
+            >
+              Retry
+            </button>
+          </div>
+        ) : results.length > 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            {results.map((book, index) => (
+              <div
+                key={book.book_id}
+                className="animate-slide-up"
+                style={{ animationDelay: `${Math.min(index, 8) * 40}ms` }}
+              >
+                <BookCard
+                  book={book}
+                  isOwner={userProfile?.user_id === book.owner_id}
+                  requesting={requestingId === book.book_id}
+                  onRequest={onRequestBook}
+                  onMessageOwner={onMessageOwner}
+                />
               </div>
-              ))}
-            </div>
-          ) : (
-            <div className="bg-white rounded-[2.5rem] shadow-sm border border-zinc-100 p-16 text-center text-zinc-500">
-              No books found matching your criteria. Try expanding your search radius!
-            </div>
-          )}
-        </div>
-      </div>
+            ))}
+          </div>
+        ) : (
+          <div className="text-center py-14 bg-white rounded-2xl border border-zinc-200/80 shadow-sm px-6">
+            <p className="text-zinc-700 font-semibold text-base">No books matched your filters.</p>
+            <p className="text-zinc-600 text-sm mt-1">Try widening your distance radius or clearing one of your filters.</p>
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={handleReset}
+                className="mt-5 px-5 py-2.5 bg-zinc-900 text-white font-semibold rounded-full text-sm hover:bg-zinc-800 transition"
+              >
+                Reset Filters
+              </button>
+            )}
+          </div>
+        )}
+      </section>
+    </main>
   );
 }

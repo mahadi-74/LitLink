@@ -9,6 +9,11 @@ export default {
       fontFamily: {
         sans: ['"Plus Jakarta Sans"', 'sans-serif'],
       },
+      boxShadow: {
+        resting: '0 1px 2px rgba(24, 24, 27, 0.05)',
+        lift: '0 8px 24px -6px rgba(24, 24, 27, 0.08)',
+        overlay: '0 20px 40px -12px rgba(24, 24, 27, 0.18)',
+      },
       animation: {
         'fade-in': 'fadeIn 0.5s ease-out forwards',
         'slide-up': 'slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards',

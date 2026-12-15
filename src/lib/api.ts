@@ -16,11 +16,30 @@ export async function apiFetch(endpoint: string, options: RequestInit = {}) {
     headers,
   });
 
+  const contentType = response.headers.get('content-type') || '';
+
   if (!response.ok) {
-    throw new Error(`API error: ${response.statusText}`);
+    let message = `Unable to complete this request (${response.status}).`;
+    if (contentType.includes('application/json')) {
+      try {
+        const data = await response.json();
+        if (data?.error) message = data.error;
+      } catch {
+        // fall through to default message
+      }
+    }
+    throw new Error(message);
   }
 
-  return response.json();
+  if (!contentType.includes('application/json')) {
+    throw new Error('Unable to reach the LitLink server right now. Please try again in a moment.');
+  }
+
+  try {
+    return await response.json();
+  } catch {
+    throw new Error('Received an unexpected response from the server. Please try again.');
+  }
 }
 
 export async function geocodeAddress(address: string): Promise<{lat: number, lng: number} | null> {
@@ -51,6 +70,10 @@ export async function markNotificationRead(id: string) {
 
 export async function deleteNotification(id: string) {
   return apiFetch(`/api/notifications/${id}`, { method: 'DELETE' });
+}
+
+export async function getMyRequests() {
+  return apiFetch('/api/requests');
 }
 
 export async function updateRequestStatus(requestId: string, status: 'APPROVED' | 'REJECTED' | 'RETURNED') {

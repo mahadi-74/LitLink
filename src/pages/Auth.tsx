@@ -1,213 +1,273 @@
-import { useState } from 'react';
-import { 
-  signInWithEmailAndPassword, 
-  createUserWithEmailAndPassword, 
+import React, { useState } from 'react';
+import {
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
   updateProfile,
-  signInWithPopup, 
-  GoogleAuthProvider 
+  signInWithPopup,
+  GoogleAuthProvider,
+  sendPasswordResetEmail,
 } from 'firebase/auth';
 import { auth } from '../lib/firebase';
-import { User, Mail, Lock, Eye, EyeOff } from 'lucide-react';
+import { formatAuthError } from '../lib/format';
+import { User, Mail, Lock, Eye, EyeOff, BookOpen, CheckCircle2 } from 'lucide-react';
 
 export default function Auth() {
   const [isSignUp, setIsSignUp] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  
+
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  
+
   const [loading, setLoading] = useState(false);
+  const [resetLoading, setResetLoading] = useState(false);
   const [error, setError] = useState('');
+  const [resetMessage, setResetMessage] = useState('');
+
+  const handleToggleMode = () => {
+    setIsSignUp((prev) => !prev);
+    setError('');
+    setResetMessage('');
+  };
 
   const handleEmailAuth = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    setResetMessage('');
     setLoading(true);
 
     try {
       if (isSignUp) {
-        if (password !== confirmPassword) {
-          throw new Error("Passwords do not match");
+        if (password.length < 6) {
+          throw new Error('Please choose a password with at least 6 characters.');
         }
-        const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-        await updateProfile(userCredential.user, { displayName: name });
-        // The dashboard will handle syncing the user on mount
+        if (password !== confirmPassword) {
+          throw new Error('Passwords do not match.');
+        }
+        const userCredential = await createUserWithEmailAndPassword(auth, email.trim(), password);
+        await updateProfile(userCredential.user, { displayName: name.trim() });
       } else {
-        await signInWithEmailAndPassword(auth, email, password);
+        await signInWithEmailAndPassword(auth, email.trim(), password);
       }
     } catch (err: any) {
-      setError(err.message || "Authentication failed");
+      setError(formatAuthError(err));
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleForgotPassword = async () => {
+    setError('');
+    setResetMessage('');
+    if (!email.trim()) {
+      setError('Enter your email address above first, then click Forgot password.');
+      return;
+    }
+    setResetLoading(true);
+    try {
+      await sendPasswordResetEmail(auth, email.trim());
+      setResetMessage(`Password reset link sent to ${email.trim()}. Check your inbox.`);
+    } catch (err: any) {
+      setError(formatAuthError(err));
+    } finally {
+      setResetLoading(false);
     }
   };
 
   const handleGoogleSignIn = async () => {
     try {
       setError('');
+      setResetMessage('');
       setLoading(true);
       const provider = new GoogleAuthProvider();
       await signInWithPopup(auth, provider);
     } catch (err: any) {
-      setError(err.message || "Google sign-in failed");
+      setError(formatAuthError(err));
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-zinc-50 flex flex-col items-center justify-center p-6 font-sans text-zinc-600 animate-fade-in">
-      <div className="w-full max-w-[440px] bg-white p-8 md:p-10 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-zinc-100">
-        <div className="mb-8 text-center">
-          <h1 className="text-3xl font-extrabold text-zinc-900 mb-2 tracking-tight">
-            {isSignUp ? "Create an account" : "Welcome back"}
+    <main className="w-full flex flex-col items-center justify-center p-6 font-sans text-zinc-600 animate-fade-in">
+      <div className="flex items-center gap-2.5 mb-6">
+        <div className="bg-zinc-900 text-white p-2 rounded-lg">
+          <BookOpen className="h-5 w-5" aria-hidden="true" />
+        </div>
+        <span className="text-2xl font-extrabold tracking-tight text-zinc-900">LitLink</span>
+      </div>
+
+      <div className="w-full max-w-[440px] bg-white p-7 sm:p-9 rounded-2xl shadow-resting border border-zinc-200">
+        <div className="mb-7 text-center">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-zinc-900 mb-2 tracking-tight">
+            {isSignUp ? 'Create an account' : 'Welcome back'}
           </h1>
-          <p className="text-zinc-500">
-            {isSignUp ? "Join our community of book lovers today" : "Enter your email to sign in to your account"}
+          <p className="text-sm text-zinc-600">
+            {isSignUp
+              ? 'Join your neighborhood book-sharing library'
+              : 'Sign in to borrow, list books, and message neighbors'}
           </p>
         </div>
 
         {error && (
-          <div className="bg-red-50 border border-red-200 text-red-600 p-3 rounded-lg mb-6 text-sm">
+          <div role="alert" className="bg-red-50 border border-red-200 text-red-800 p-3.5 rounded-xl mb-5 text-sm font-medium">
             {error}
           </div>
         )}
 
-        <form onSubmit={handleEmailAuth} className="space-y-5">
+        {resetMessage && (
+          <div role="status" className="bg-emerald-50 border border-emerald-200 text-emerald-900 p-3.5 rounded-xl mb-5 text-sm font-medium flex items-start gap-2">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" aria-hidden="true" />
+            <span>{resetMessage}</span>
+          </div>
+        )}
+
+        <form onSubmit={handleEmailAuth} className="space-y-4">
           {isSignUp && (
             <div className="space-y-1">
-              <label className="text-sm font-semibold text-zinc-700">Full Name</label>
+              <label htmlFor="auth-name-input" className="text-sm font-semibold text-zinc-700">
+                Full Name
+              </label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-zinc-400">
-                  <User size={18} />
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-zinc-600">
+                  <User size={18} aria-hidden="true" />
                 </div>
                 <input
+                  id="auth-name-input"
                   required
                   type="text"
+                  autoComplete="name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="John Doe"
-                  className="w-full pl-10 pr-4 py-2.5 bg-zinc-50 border border-zinc-200 rounded-lg focus:outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900 transition-colors text-zinc-900 placeholder-zinc-400"
+                  placeholder="Alex Rivera"
+                  className="w-full pl-10 pr-4 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl focus:border-zinc-900 transition-colors text-zinc-900 placeholder-zinc-500"
                 />
               </div>
             </div>
           )}
 
           <div className="space-y-1">
-            <label className="text-sm font-semibold text-zinc-700">Email</label>
+            <label htmlFor="auth-email-input" className="text-sm font-semibold text-zinc-700">
+              Email
+            </label>
             <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-zinc-400">
-                <Mail size={18} />
+              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-zinc-600">
+                <Mail size={18} aria-hidden="true" />
               </div>
               <input
+                id="auth-email-input"
                 required
                 type="email"
+                autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="name@example.com"
-                className="w-full pl-10 pr-4 py-2.5 bg-zinc-50 border border-zinc-200 rounded-lg focus:outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900 transition-colors text-zinc-900 placeholder-zinc-400"
+                className="w-full pl-10 pr-4 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl focus:border-zinc-900 transition-colors text-zinc-900 placeholder-zinc-500"
               />
             </div>
           </div>
 
           <div className="space-y-1">
             <div className="flex justify-between items-center">
-              <label className="text-sm font-semibold text-zinc-700">Password</label>
+              <label htmlFor="auth-password-input" className="text-sm font-semibold text-zinc-700">
+                Password
+              </label>
               {!isSignUp && (
-                <button type="button" className="text-sm text-zinc-500 hover:text-zinc-900 font-medium">
-                  Forgot password?
+                <button
+                  type="button"
+                  disabled={resetLoading}
+                  onClick={handleForgotPassword}
+                  className="text-xs text-zinc-600 hover:text-zinc-900 font-semibold underline underline-offset-2 disabled:opacity-50"
+                >
+                  {resetLoading ? 'Sending...' : 'Forgot password?'}
                 </button>
               )}
             </div>
             <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-zinc-400">
-                <Lock size={18} />
+              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-zinc-600">
+                <Lock size={18} aria-hidden="true" />
               </div>
               <input
+                id="auth-password-input"
                 required
-                type={showPassword ? "text" : "password"}
+                minLength={isSignUp ? 6 : undefined}
+                type={showPassword ? 'text' : 'password'}
+                autoComplete={isSignUp ? 'new-password' : 'current-password'}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full pl-10 pr-10 py-2.5 bg-zinc-50 border border-zinc-200 rounded-lg focus:outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900 transition-colors text-zinc-900 placeholder-zinc-400"
+                className="w-full pl-10 pr-11 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl focus:border-zinc-900 transition-colors text-zinc-900"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute inset-y-0 right-0 pr-3 flex items-center text-zinc-400 hover:text-zinc-600 transition-colors"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                className="absolute inset-y-0 right-0 pr-3 flex items-center text-zinc-600 hover:text-zinc-800 transition-colors"
               >
-                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                {showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
               </button>
             </div>
+            {isSignUp && <p className="text-xs text-zinc-600">At least 6 characters.</p>}
           </div>
 
           {isSignUp && (
             <div className="space-y-1">
-              <label className="text-sm font-semibold text-zinc-700">Confirm Password</label>
+              <label htmlFor="auth-confirm-password-input" className="text-sm font-semibold text-zinc-700">
+                Confirm Password
+              </label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-zinc-400">
-                  <Lock size={18} />
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-zinc-600">
+                  <Lock size={18} aria-hidden="true" />
                 </div>
                 <input
+                  id="auth-confirm-password-input"
                   required
-                  type={showConfirmPassword ? "text" : "password"}
+                  type={showConfirmPassword ? 'text' : 'password'}
+                  autoComplete="new-password"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="w-full pl-10 pr-10 py-2.5 bg-zinc-50 border border-zinc-200 rounded-lg focus:outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900 transition-colors text-zinc-900 placeholder-zinc-400"
+                  className="w-full pl-10 pr-11 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl focus:border-zinc-900 transition-colors text-zinc-900"
                 />
                 <button
                   type="button"
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-zinc-400 hover:text-zinc-600 transition-colors"
+                  aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
+                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-zinc-600 hover:text-zinc-800 transition-colors"
                 >
-                  {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  {showConfirmPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
                 </button>
               </div>
             </div>
           )}
 
-          <div className="flex items-start pt-2">
-            <div className="flex items-center h-5">
-              <input
-                id="terms"
-                type="checkbox"
-                required
-                className="w-4 h-4 rounded border-zinc-300 text-zinc-900 focus:ring-zinc-900 cursor-pointer"
-              />
-            </div>
-            <label htmlFor="terms" className="ml-2 text-sm text-zinc-600">
-              I agree to the <a href="#" className="text-zinc-900 hover:underline font-medium">Terms of Service</a> and <a href="#" className="text-zinc-900 hover:underline font-medium">Privacy Policy</a>.
-            </label>
-          </div>
-
           <button
             type="submit"
             disabled={loading}
-            className="w-full mt-6 py-2.5 px-4 rounded-lg shadow-md text-sm font-bold text-white bg-zinc-900 hover:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-zinc-900 disabled:opacity-50 transition-colors"
+            className="w-full mt-2 py-2.5 px-4 rounded-xl shadow-sm text-sm font-bold text-white bg-zinc-900 hover:bg-zinc-800 disabled:opacity-50 transition-colors"
           >
-            {loading ? "Please wait..." : (isSignUp ? "Continue" : "Sign In")}
+            {loading ? 'Please wait...' : isSignUp ? 'Create Account' : 'Sign In'}
           </button>
         </form>
 
-        <div className="mt-8 relative">
+        <div className="mt-7 relative">
           <div className="absolute inset-0 flex items-center">
-            <div className="w-full border-t border-zinc-200"></div>
+            <div className="w-full border-t border-zinc-200" />
           </div>
           <div className="relative flex justify-center text-xs uppercase">
-            <span className="bg-white px-3 text-zinc-400 font-semibold tracking-wide">
-              OR {isSignUp ? "SIGN UP" : "CONTINUE"} WITH
+            <span className="bg-white px-3 text-zinc-600 font-semibold tracking-wide">
+              OR {isSignUp ? 'SIGN UP' : 'CONTINUE'} WITH
             </span>
           </div>
         </div>
 
         <button
+          type="button"
           onClick={handleGoogleSignIn}
           disabled={loading}
-          className="mt-6 w-full flex items-center justify-center gap-3 py-2.5 px-4 border border-zinc-200 rounded-lg text-sm font-semibold text-zinc-700 bg-zinc-50 hover:bg-zinc-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-zinc-900 transition-colors"
+          className="mt-5 w-full flex items-center justify-center gap-3 py-2.5 px-4 border border-zinc-200 rounded-xl text-sm font-semibold text-zinc-800 bg-zinc-50 hover:bg-zinc-100 transition-colors disabled:opacity-50"
         >
-          <svg className="w-5 h-5" viewBox="0 0 24 24">
+          <svg className="w-5 h-5" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />
             <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853" />
             <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05" />
@@ -216,18 +276,19 @@ export default function Auth() {
           Google
         </button>
 
-        <div className="mt-8 text-center">
-          <p className="text-sm text-zinc-500">
-            {isSignUp ? "Already have an account?" : "Don't have an account?"}{' '}
+        <div className="mt-7 text-center">
+          <p className="text-sm text-zinc-600">
+            {isSignUp ? 'Already have an account?' : "Don't have an account?"}{' '}
             <button
-              onClick={() => setIsSignUp(!isSignUp)}
+              type="button"
+              onClick={handleToggleMode}
               className="text-zinc-900 hover:underline font-bold transition-colors"
             >
-              {isSignUp ? "Sign In" : "Sign Up"}
+              {isSignUp ? 'Sign In' : 'Sign Up'}
             </button>
           </p>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

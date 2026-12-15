@@ -116,12 +116,36 @@ app.get('/api/books', async (req, res) => {
       },
       include: {
         owner: {
-          select: { username: true, neighborhood: true, firebase_uid: true }
+          select: { username: true, neighborhood: true, firebase_uid: true, latitude: true, longitude: true }
         }
       }
     });
 
-    res.json(books);
+    const userLat = lat ? parseFloat(lat as string) : null;
+    const userLng = lng ? parseFloat(lng as string) : null;
+    const hasCoords = userLat !== null && userLng !== null && !Number.isNaN(userLat) && !Number.isNaN(userLng);
+
+    const serializedBooks = books.map((book) => {
+      let distance_km: number | null = null;
+      if (hasCoords && book.owner?.latitude != null && book.owner?.longitude != null) {
+        const dLat = ((book.owner.latitude - userLat!) * Math.PI) / 180;
+        const dLng = ((book.owner.longitude - userLng!) * Math.PI) / 180;
+        const a =
+          Math.sin(dLat / 2) ** 2 +
+          Math.cos((userLat! * Math.PI) / 180) *
+            Math.cos((book.owner.latitude * Math.PI) / 180) *
+            Math.sin(dLng / 2) ** 2;
+        distance_km = Math.round(6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)) * 10) / 10;
+      }
+      const { latitude: _lat, longitude: _lng, ...safeOwner } = book.owner || {};
+      return {
+        ...book,
+        owner: safeOwner,
+        distance_km,
+      };
+    });
+
+    res.json(serializedBooks);
   } catch (error) {
     console.error(error);
     res.status(500).json({ error: 'Internal Server Error' });
@@ -179,7 +203,7 @@ app.get('/api/admin/books/pending', authenticateUser, requireAdmin, async (_req,
       where: { is_approved: false },
       include: {
         owner: {
-          select: { username: true, email: true }
+          select: { username: true, email: true, neighborhood: true }
         }
       },
       orderBy: { added_at: 'asc' }
@@ -218,6 +242,48 @@ app.delete('/api/admin/books/:id', authenticateUser, requireAdmin, async (req, r
   }
 });
 
+
+app.get('/api/requests', authenticateUser, async (req, res) => {
+  try {
+    const user = (req as any).user;
+    const dbUser = await prisma.user.findUnique({ where: { firebase_uid: user.uid } });
+    if (!dbUser) return res.status(404).json({ error: 'User not found' });
+
+    const [incoming, outgoing] = await Promise.all([
+      prisma.bookRequest.findMany({
+        where: { book: { owner_id: dbUser.user_id } },
+        include: {
+          book: { select: { book_id: true, title: true, author: true, cover_url: true, transaction_type: true, price: true, status: true } },
+          requester: { select: { username: true, neighborhood: true, firebase_uid: true } },
+        },
+        orderBy: { request_date: 'desc' },
+      }),
+      prisma.bookRequest.findMany({
+        where: { requester_id: dbUser.user_id },
+        include: {
+          book: {
+            select: {
+              book_id: true,
+              title: true,
+              author: true,
+              cover_url: true,
+              transaction_type: true,
+              price: true,
+              status: true,
+              owner: { select: { username: true, neighborhood: true, firebase_uid: true } },
+            },
+          },
+        },
+        orderBy: { request_date: 'desc' },
+      }),
+    ]);
+
+    res.json({ incoming, outgoing });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Internal Server Error' });
+  }
+});
 
 app.post('/api/requests', authenticateUser, async (req, res) => {
   try {

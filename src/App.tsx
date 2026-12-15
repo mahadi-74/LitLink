@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
-import { onAuthStateChanged, User } from 'firebase/auth'
-import { auth, isFirebaseConfigured } from './lib/firebase'
-import Dashboard from './pages/Dashboard'
-import Auth from './pages/Auth'
+import { useEffect, useState } from 'react';
+import { onAuthStateChanged, User } from 'firebase/auth';
+import { AlertTriangle, ArrowLeft } from 'lucide-react';
+import { auth, isFirebaseConfigured } from './lib/firebase';
+import Dashboard from './pages/Dashboard';
+import Auth from './pages/Auth';
 
 function App() {
   const [user, setUser] = useState<User | null>(null);
@@ -24,10 +25,9 @@ function App() {
     return () => unsubscribe();
   }, []);
 
-
   if (authLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+      <div className="min-h-screen flex items-center justify-center bg-zinc-50" role="status" aria-label="Loading LitLink">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
       </div>
     );
@@ -35,33 +35,43 @@ function App() {
 
   if (!isFirebaseConfigured) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 p-6">
-        <div className="max-w-md w-full bg-red-50 border-l-4 border-red-500 rounded-r-xl shadow-md p-8">
-          <h2 className="text-2xl font-bold text-red-700 mb-2">Firebase Missing</h2>
-          <p className="text-red-600 mb-4">
-            The application cannot start because Firebase environment variables are missing.
+      <div className="min-h-screen flex flex-col items-center justify-center bg-zinc-50 p-6">
+        <div className="max-w-md w-full bg-white border border-red-200 rounded-2xl shadow-sm p-8">
+          <div className="flex items-center gap-3 mb-3">
+            <div className="w-10 h-10 rounded-xl bg-red-50 text-red-600 flex items-center justify-center flex-shrink-0">
+              <AlertTriangle className="w-5 h-5" aria-hidden="true" />
+            </div>
+            <h1 className="text-xl font-bold text-zinc-900">Firebase Configuration Missing</h1>
+          </div>
+          <p className="text-sm text-zinc-600 mb-5 leading-relaxed">
+            LitLink cannot start until Firebase environment variables are configured locally.
           </p>
-          <ol className="list-decimal pl-5 text-sm text-gray-700 space-y-2">
-            <li>Copy <code className="bg-white px-1 rounded">.env.example</code> to <code className="bg-white px-1 rounded">.env</code></li>
-            <li>Fill in the <code className="bg-white px-1 rounded">VITE_FIREBASE_*</code> values</li>
+          <ol className="list-decimal pl-5 text-sm text-zinc-700 space-y-2">
+            <li>Copy <code className="bg-zinc-100 px-1.5 py-0.5 rounded text-xs"> .env.example</code> to <code className="bg-zinc-100 px-1.5 py-0.5 rounded text-xs">.env</code></li>
+            <li>Fill in the <code className="bg-zinc-100 px-1.5 py-0.5 rounded text-xs">VITE_FIREBASE_*</code> values</li>
             <li>Restart the development server</li>
           </ol>
         </div>
       </div>
-    )
+    );
   }
 
   if (showAuthPage && !user) {
     return (
-      <div className="relative">
-        <button 
-          onClick={() => setShowAuthPage(false)} 
-          className="absolute top-4 left-4 z-10 text-gray-600 bg-white px-4 py-2 border border-gray-200 rounded-full shadow-sm hover:bg-gray-50 transition font-medium text-sm flex items-center gap-2"
-        >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
-          Back
-        </button>
-        <Auth />
+      <div className="min-h-screen bg-zinc-50 flex flex-col">
+        <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-5">
+          <button
+            type="button"
+            onClick={() => setShowAuthPage(false)}
+            className="text-zinc-700 bg-white px-4 py-2 border border-zinc-200 rounded-full shadow-sm hover:bg-zinc-100 transition font-semibold text-sm inline-flex items-center gap-2"
+          >
+            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+            Back to library
+          </button>
+        </div>
+        <div className="flex-1 flex items-center justify-center">
+          <Auth />
+        </div>
       </div>
     );
   }
@@ -69,4 +79,4 @@ function App() {
   return <Dashboard onLoginClick={() => setShowAuthPage(true)} />;
 }
 
-export default App
+export default App;

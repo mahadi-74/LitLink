@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback, useMemo } from 'react';
+import { useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import { auth } from '../lib/firebase';
 import { apiFetch } from '../lib/api';
 import { formatCondition, formatRequestVerb, formatTransactionBadge } from '../lib/format';
@@ -64,6 +64,9 @@ export default function Dashboard({ user, onLoginClick }: DashboardProps) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [activeFeaturedIndex, setActiveFeaturedIndex] = useState(0);
   const [isCarouselPaused, setIsCarouselPaused] = useState(false);
+  const [activeBannerIndex, setActiveBannerIndex] = useState(0);
+  const [isBannerPaused, setIsBannerPaused] = useState(false);
+  const bannerTouchStartX = useRef<number | null>(null);
 
   // Live inline discovery filters on the Home page
   const [homeQuery, setHomeQuery] = useState('');
@@ -195,6 +198,20 @@ export default function Dashboard({ user, onLoginClick }: DashboardProps) {
     return () => clearInterval(intervalId);
   }, [currentTab, loading, books.length, isCarouselPaused]);
 
+  // Auto-advance hero editorial banners (pauses on hover/focus & prefers-reduced-motion)
+  useEffect(() => {
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced || isBannerPaused || currentTab !== 'home') {
+      return;
+    }
+    const intervalId = setInterval(() => {
+      setActiveBannerIndex((prev) => (prev + 1) % 3);
+    }, 7000);
+    return () => clearInterval(intervalId);
+  }, [currentTab, isBannerPaused]);
+
   const handleSignOut = () => {
     auth.signOut();
     if (currentTab === 'messages' || currentTab === 'journey' || currentTab === 'admin') {
@@ -259,6 +276,62 @@ export default function Dashboard({ user, onLoginClick }: DashboardProps) {
     { value: 'SELL', label: 'For Sale' },
     { value: 'GIVE', label: 'Giveaway' },
   ];
+
+  const heroBanners = [
+    {
+      id: 'shared-library',
+      title: 'Turn Your Network Into a Shared Library',
+      description:
+        'Books are meant to be shared, not stored. Knowledge grows when it moves. Browse admin-approved neighborhood copies and exchange locally in person.',
+      image: '/banners/hero-shared-library.jpg',
+      imageAlt: 'Sunlit community reading room table stacked with clothbound books',
+      primaryLabel: 'Explore Nearby Books',
+      onPrimary: () =>
+        document.getElementById('discover-books')?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+      secondaryLabel: 'List a Book',
+      onSecondary: handleAddBookClick,
+    },
+    {
+      id: 'share-shelf',
+      title: 'Give Finished Books a Second Life Nearby',
+      description:
+        'Share copies sitting idle on your shelf—lend for free, lend for a small fee, sell locally, or gift directly to neighbors with zero shipping waste.',
+      image: '/banners/hero-share-shelf.jpg',
+      imageAlt: 'Two neighbors exchanging a blue clothbound book across an oak table',
+      primaryLabel: 'List a Book',
+      onPrimary: handleAddBookClick,
+      secondaryLabel: 'How It Works',
+      onSecondary: () => scrollToSection('how-it-works'),
+    },
+    {
+      id: 'reading-journey',
+      title: 'Build Your Personal Reading Journey',
+      description:
+        'Set book goals by target date, track every completed read in one calm space, and keep physical books circulating across your community.',
+      image: '/banners/hero-reading-journey.jpg',
+      imageAlt: 'Sunlit reading desk with an open hardcover book, cobalt bookmark, and stacked books',
+      primaryLabel: user ? 'Open Reading Journey' : 'Start Your Journey',
+      onPrimary: () => {
+        if (user) navigateTab('journey');
+        else onLoginClick?.();
+      },
+      secondaryLabel: 'Browse Free Lends',
+      onSecondary: () => {
+        setHomeMode('FREE_LEND');
+        document.getElementById('discover-books')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      },
+    },
+  ];
+
+  const activeBanner = heroBanners[activeBannerIndex] || heroBanners[0];
+
+  const stepHeroBanner = (direction: 'left' | 'right') => {
+    setActiveBannerIndex((prev) =>
+      direction === 'left'
+        ? (prev - 1 + heroBanners.length) % heroBanners.length
+        : (prev + 1) % heroBanners.length
+    );
+  };
 
   const howItWorksSteps = [
     {
@@ -325,7 +398,7 @@ export default function Dashboard({ user, onLoginClick }: DashboardProps) {
               type="button"
               onClick={() => navigateTab('home')}
               aria-current={currentTab === 'home' ? 'page' : undefined}
-              className={`h-full inline-flex items-center text-[15px] transition-colors border-b-2 ${
+              className={`h-full inline-flex items-center text-sm transition-colors border-b-2 ${
                 currentTab === 'home'
                   ? 'border-blue-600 text-gray-900 font-semibold'
                   : 'border-transparent text-gray-600 hover:text-gray-900 font-medium'
@@ -337,7 +410,7 @@ export default function Dashboard({ user, onLoginClick }: DashboardProps) {
               type="button"
               onClick={() => navigateTab('search')}
               aria-current={currentTab === 'search' ? 'page' : undefined}
-              className={`h-full inline-flex items-center text-[15px] transition-colors border-b-2 ${
+              className={`h-full inline-flex items-center text-sm transition-colors border-b-2 ${
                 currentTab === 'search'
                   ? 'border-blue-600 text-gray-900 font-semibold'
                   : 'border-transparent text-gray-600 hover:text-gray-900 font-medium'
@@ -351,7 +424,7 @@ export default function Dashboard({ user, onLoginClick }: DashboardProps) {
                   type="button"
                   onClick={() => navigateTab('messages')}
                   aria-current={currentTab === 'messages' ? 'page' : undefined}
-                  className={`h-full inline-flex items-center text-[15px] transition-colors border-b-2 ${
+                  className={`h-full inline-flex items-center text-sm transition-colors border-b-2 ${
                     currentTab === 'messages'
                       ? 'border-blue-600 text-gray-900 font-semibold'
                       : 'border-transparent text-gray-600 hover:text-gray-900 font-medium'
@@ -363,7 +436,7 @@ export default function Dashboard({ user, onLoginClick }: DashboardProps) {
                   type="button"
                   onClick={() => navigateTab('journey')}
                   aria-current={currentTab === 'journey' ? 'page' : undefined}
-                  className={`h-full inline-flex items-center text-[15px] transition-colors border-b-2 ${
+                  className={`h-full inline-flex items-center text-sm transition-colors border-b-2 ${
                     currentTab === 'journey'
                       ? 'border-blue-600 text-gray-900 font-semibold'
                       : 'border-transparent text-gray-600 hover:text-gray-900 font-medium'
@@ -376,7 +449,7 @@ export default function Dashboard({ user, onLoginClick }: DashboardProps) {
                     type="button"
                     onClick={() => navigateTab('admin')}
                     aria-current={currentTab === 'admin' ? 'page' : undefined}
-                    className={`h-full inline-flex items-center text-[15px] transition-colors border-b-2 ${
+                    className={`h-full inline-flex items-center text-sm transition-colors border-b-2 ${
                       currentTab === 'admin'
                         ? 'border-blue-600 text-blue-700 font-semibold'
                         : 'border-transparent text-blue-600 hover:text-blue-700 font-medium'
@@ -390,14 +463,14 @@ export default function Dashboard({ user, onLoginClick }: DashboardProps) {
             <button
               type="button"
               onClick={() => scrollToSection('how-it-works')}
-              className="h-full inline-flex items-center text-[15px] text-gray-600 hover:text-gray-900 font-medium border-b-2 border-transparent transition-colors"
+              className="h-full inline-flex items-center text-sm text-gray-600 hover:text-gray-900 font-medium border-b-2 border-transparent transition-colors"
             >
               How It Works
             </button>
             <button
               type="button"
               onClick={() => scrollToSection('about-us')}
-              className="h-full inline-flex items-center text-[15px] text-gray-600 hover:text-gray-900 font-medium border-b-2 border-transparent transition-colors"
+              className="h-full inline-flex items-center text-sm text-gray-600 hover:text-gray-900 font-medium border-b-2 border-transparent transition-colors"
             >
               About Us
             </button>
@@ -611,86 +684,202 @@ export default function Dashboard({ user, onLoginClick }: DashboardProps) {
 
       {currentTab === 'home' ? (
         <main className="flex-1">
-          {/* Opening Search Hero Band — Compact so the Live Community Shelf starts above the fold */}
-          <section className="bg-gray-50 border-b border-gray-200 py-7 sm:py-9 px-4 sm:px-6">
-            <div className="max-w-4xl mx-auto text-center">
-              <h1 className="font-serif text-3xl sm:text-4xl lg:text-[2.75rem] font-bold text-gray-900 tracking-tight leading-[1.16] mb-3">
-                Turn Your Network Into a Shared Library
-              </h1>
-              <p className="text-base sm:text-lg text-gray-600 max-w-2xl mx-auto leading-relaxed mb-5 [text-wrap:pretty]">
-                <strong className="font-semibold text-gray-900">
-                  Books are meant to be shared, not stored. Knowledge grows when it moves.
-                </strong>{' '}
-                Browse approved neighborhood listings and exchange physical copies locally in person.
-              </p>
-
-              {/* Working Inline Discovery Search Bar */}
-              <form
-                onSubmit={handleHeroSearchSubmit}
-                className="max-w-2xl mx-auto flex flex-col sm:flex-row gap-2 bg-white p-2 rounded-xl border border-gray-300 shadow-resting focus-within:border-blue-600 focus-within:ring-2 focus-within:ring-blue-600/15 transition"
-                role="search"
-                aria-label="Search community books"
+          {/* Opening Editorial Hero Banner Carousel + Integrated Live Search Dock */}
+          <section className="bg-gray-50 border-b border-gray-200 pt-5 pb-6 sm:pt-6 sm:pb-7 px-4 sm:px-6">
+            <div className="max-w-6xl mx-auto">
+              {/* Rotating Editorial Banner Carousel */}
+              <div
+                role="region"
+                aria-roledescription="carousel"
+                aria-label="LitLink highlights"
+                className="relative rounded-xl overflow-hidden bg-gray-900 border border-gray-200 shadow-lift min-h-[268px] sm:min-h-[304px] lg:min-h-[316px] flex flex-col justify-between"
+                onMouseEnter={() => setIsBannerPaused(true)}
+                onMouseLeave={() => setIsBannerPaused(false)}
+                onFocusCapture={() => setIsBannerPaused(true)}
+                onBlurCapture={(e) => {
+                  if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+                    setIsBannerPaused(false);
+                  }
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'ArrowLeft') {
+                    e.preventDefault();
+                    stepHeroBanner('left');
+                  } else if (e.key === 'ArrowRight') {
+                    e.preventDefault();
+                    stepHeroBanner('right');
+                  }
+                }}
+                onTouchStart={(e) => {
+                  bannerTouchStartX.current = e.touches[0]?.clientX ?? null;
+                }}
+                onTouchEnd={(e) => {
+                  if (bannerTouchStartX.current === null) return;
+                  const delta = (e.changedTouches[0]?.clientX ?? bannerTouchStartX.current) - bannerTouchStartX.current;
+                  bannerTouchStartX.current = null;
+                  if (Math.abs(delta) > 40) {
+                    stepHeroBanner(delta > 0 ? 'left' : 'right');
+                  }
+                }}
               >
-                <label htmlFor="home-quick-search" className="sr-only">
-                  Search books by title, author, genre, or neighborhood
-                </label>
-                <div className="flex-1 flex items-center gap-2.5 px-3">
-                  <Search className="w-5 h-5 text-gray-500 flex-shrink-0" aria-hidden="true" />
-                  <input
-                    id="home-quick-search"
-                    type="text"
-                    value={homeQuery}
-                    onChange={(e) => setHomeQuery(e.target.value)}
-                    placeholder="Search books by title, author, genre, or neighborhood..."
-                    className="w-full py-2 bg-transparent text-[15px] text-gray-900 placeholder:text-gray-500 focus:outline-none focus-visible:ring-0 focus-visible:ring-offset-0"
+                {/* Pre-mounted crossfading editorial photography layers */}
+                {heroBanners.map((banner, idx) => (
+                  <img
+                    key={banner.id}
+                    src={banner.image}
+                    alt={banner.imageAlt}
+                    aria-hidden={idx !== activeBannerIndex}
+                    className={`absolute inset-0 w-full h-full object-cover object-right transition-opacity duration-500 ${
+                      idx === activeBannerIndex ? 'opacity-100' : 'opacity-0 pointer-events-none'
+                    }`}
                   />
-                  {homeQuery && (
-                    <button
-                      type="button"
-                      onClick={() => setHomeQuery('')}
-                      aria-label="Clear search query"
-                      className="p-1 text-gray-500 hover:text-gray-900 rounded"
-                    >
-                      <X className="w-4 h-4" aria-hidden="true" />
-                    </button>
-                  )}
-                </div>
-                <button
-                  type="submit"
-                  className="bg-blue-600 text-white font-semibold text-sm px-6 py-2.5 rounded-lg hover:bg-blue-700 active:scale-[0.98] transition shadow-resting flex-shrink-0"
-                >
-                  Search Books
-                </button>
-              </form>
+                ))}
 
-              {/* Instant Sharing-Mode Filter Pills + Advanced Radius Link */}
-              <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-                {modePills.map((pill) => {
-                  const isSelected = homeMode === pill.value;
-                  return (
+                {/* High-contrast scrim: full-width readability on mobile, left-to-right fade on desktop so sunlit books shine */}
+                <div
+                  className="absolute inset-0 bg-gray-950/75 sm:bg-transparent sm:bg-gradient-to-r sm:from-gray-950/92 sm:via-gray-950/62 sm:to-transparent"
+                  aria-hidden="true"
+                />
+
+                {/* Active Banner Content */}
+                <div className="relative z-10 p-6 sm:p-9 lg:px-11 lg:pt-10 lg:pb-5 max-w-2xl">
+                  <h1 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold text-white tracking-tight leading-[1.15]">
+                    {activeBanner.title}
+                  </h1>
+                  <p className="text-sm sm:text-base text-gray-100 mt-3 leading-relaxed max-w-xl [text-wrap:pretty]">
+                    {activeBanner.description}
+                  </p>
+                  <div className="mt-5 flex flex-wrap items-center gap-3">
                     <button
-                      key={pill.label}
                       type="button"
-                      onClick={() => setHomeMode(pill.value)}
-                      aria-pressed={isSelected}
-                      className={`px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition ${
-                        isSelected
-                          ? 'bg-blue-600 text-white shadow-resting'
-                          : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-100 hover:text-gray-900'
-                      }`}
+                      onClick={activeBanner.onPrimary}
+                      className="bg-blue-600 text-white font-semibold text-sm px-5 py-2.5 rounded-lg hover:bg-blue-500 active:scale-[0.98] transition shadow-resting"
                     >
-                      {pill.label}
+                      {activeBanner.primaryLabel}
                     </button>
-                  );
-                })}
-                <button
-                  type="button"
-                  onClick={() => navigateTab('search')}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 text-xs sm:text-sm font-semibold text-blue-700 hover:text-blue-800 hover:underline underline-offset-4"
+                    <button
+                      type="button"
+                      onClick={activeBanner.onSecondary}
+                      className="bg-gray-950/50 sm:bg-white/15 text-white border border-white/35 backdrop-blur-sm font-semibold text-sm px-4 py-2.5 rounded-lg hover:bg-white/25 active:scale-[0.98] transition"
+                    >
+                      {activeBanner.secondaryLabel}
+                    </button>
+                  </div>
+                </div>
+
+                {/* Bottom Carousel Indicator & Prev/Next Bar */}
+                <div className="relative z-10 px-6 sm:px-9 lg:px-11 pb-4 pt-2 flex items-center justify-between gap-4">
+                  <div className="flex items-center gap-2" role="tablist" aria-label="Choose a hero banner">
+                    {heroBanners.map((banner, idx) => {
+                      const isCurrent = idx === activeBannerIndex;
+                      return (
+                        <button
+                          key={`hero-dot-${banner.id}`}
+                          type="button"
+                          role="tab"
+                          aria-selected={isCurrent}
+                          aria-label={`Slide ${idx + 1}: ${banner.title}`}
+                          onClick={() => setActiveBannerIndex(idx)}
+                          className={`h-2 rounded-full transition-all duration-300 ${
+                            isCurrent ? 'w-8 bg-white' : 'w-2.5 bg-white/50 hover:bg-white/80'
+                          }`}
+                        />
+                      );
+                    })}
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-semibold text-white bg-gray-950/55 border border-white/15 backdrop-blur-sm px-2.5 py-1 rounded-lg tabular-nums">
+                      {activeBannerIndex + 1} / {heroBanners.length}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => stepHeroBanner('left')}
+                      aria-label="Previous hero banner"
+                      className="p-1.5 rounded-lg bg-gray-950/55 hover:bg-gray-950/80 text-white border border-white/20 backdrop-blur-sm transition"
+                    >
+                      <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => stepHeroBanner('right')}
+                      aria-label="Next hero banner"
+                      className="p-1.5 rounded-lg bg-gray-950/55 hover:bg-gray-950/80 text-white border border-white/20 backdrop-blur-sm transition"
+                    >
+                      <ChevronRight className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Integrated Live Search & Sharing-Mode Filter Dock (single flat surface, no nested bordered box) */}
+              <div className="mt-4 bg-white border border-gray-200 rounded-xl p-2.5 sm:p-3 shadow-resting flex flex-col lg:flex-row lg:items-center gap-3">
+                <form
+                  onSubmit={handleHeroSearchSubmit}
+                  className="flex-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 lg:pr-3 lg:border-r lg:border-gray-200"
+                  role="search"
+                  aria-label="Search community books"
                 >
-                  Distance &amp; price filters
-                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                </button>
+                  <label htmlFor="home-quick-search" className="sr-only">
+                    Search books by title, author, genre, or neighborhood
+                  </label>
+                  <div className="flex-1 flex items-center gap-2 px-2.5 py-1 rounded-lg bg-gray-50 focus-within:bg-white focus-within:ring-2 focus-within:ring-blue-600/20 transition">
+                    <Search className="w-4 h-4 text-gray-500 flex-shrink-0" aria-hidden="true" />
+                    <input
+                      id="home-quick-search"
+                      type="text"
+                      value={homeQuery}
+                      onChange={(e) => setHomeQuery(e.target.value)}
+                      placeholder="Search by title, author, genre, or neighborhood..."
+                      className="w-full py-1.5 bg-transparent text-sm sm:text-sm text-gray-900 placeholder:text-gray-500 focus:outline-none focus-visible:ring-0 focus-visible:ring-offset-0"
+                    />
+                    {homeQuery && (
+                      <button
+                        type="button"
+                        onClick={() => setHomeQuery('')}
+                        aria-label="Clear search query"
+                        className="p-1 text-gray-500 hover:text-gray-900 rounded"
+                      >
+                        <X className="w-4 h-4" aria-hidden="true" />
+                      </button>
+                    )}
+                  </div>
+                  <button
+                    type="submit"
+                    className="bg-blue-600 text-white font-semibold text-sm px-5 py-2.5 rounded-lg hover:bg-blue-700 active:scale-[0.98] transition shadow-resting flex-shrink-0"
+                  >
+                    Search Books
+                  </button>
+                </form>
+
+                <div className="flex flex-wrap items-center gap-1.5 lg:flex-shrink-0">
+                  {modePills.map((pill) => {
+                    const isSelected = homeMode === pill.value;
+                    return (
+                      <button
+                        key={pill.label}
+                        type="button"
+                        onClick={() => setHomeMode(pill.value)}
+                        aria-pressed={isSelected}
+                        className={`px-3 py-1.5 rounded-full text-xs font-semibold transition ${
+                          isSelected
+                            ? 'bg-blue-600 text-white shadow-resting'
+                            : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-100 hover:text-gray-900'
+                        }`}
+                      >
+                        {pill.label}
+                      </button>
+                    );
+                  })}
+                  <button
+                    type="button"
+                    onClick={() => navigateTab('search')}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-blue-700 hover:text-blue-800 hover:underline underline-offset-4"
+                  >
+                    More filters
+                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  </button>
+                </div>
               </div>
             </div>
           </section>
@@ -877,8 +1066,8 @@ export default function Dashboard({ user, onLoginClick }: DashboardProps) {
                     <h2 className="font-serif text-2xl font-bold text-gray-900 tracking-tight">
                       Featured Community Picks
                     </h2>
-                    <p className="text-sm text-gray-600 mt-1 tabular-nums">
-                      Pick {safeFeaturedIdx + 1} of {featuredBooks.length} · Approved neighborhood copies ready for local handoff
+                    <p className="text-sm text-gray-600 mt-1 tabular-nums [text-wrap:pretty]">
+                      Pick {safeFeaturedIdx + 1} of {featuredBooks.length} · Approved neighborhood copies ready for local&nbsp;handoff
                     </p>
                   </div>
                   {featuredBooks.length > 1 && (
@@ -1102,7 +1291,7 @@ export default function Dashboard({ user, onLoginClick }: DashboardProps) {
                 <h2 className="font-serif text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight mb-5">
                   Our Story &amp; Core Beliefs
                 </h2>
-                <blockquote className="font-serif text-xl sm:text-2xl font-bold text-gray-900 leading-snug mb-5">
+                <blockquote className="font-serif text-xl sm:text-2xl font-bold text-gray-900 leading-snug mb-5 [text-wrap:balance]">
                   &ldquo;Books are meant to be shared, not stored. Knowledge grows when it moves.&rdquo;
                 </blockquote>
                 <p className="text-base text-gray-600 leading-relaxed max-w-xl [text-wrap:pretty]">

@@ -61,7 +61,7 @@ export default function AdminPanel() {
   if (loading) {
     return (
       <div className="flex justify-center items-center py-20" role="status" aria-label="Loading pending approvals">
-        <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-indigo-600" />
+        <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600" />
       </div>
     );
   }
@@ -141,7 +141,7 @@ export default function AdminPanel() {
                     <span className="text-xs text-zinc-600">{formatSafeDate(book.added_at)}</span>
                   </div>
 
-                  <h2 className="text-lg font-bold text-zinc-900 mb-0.5 line-clamp-2">{book.title}</h2>
+                  <h2 className="font-serif text-lg font-bold text-gray-900 mb-0.5 line-clamp-2">{book.title}</h2>
                   <p className="text-sm text-zinc-600 mb-4">by {book.author}</p>
 
                   <dl className="space-y-1.5 text-sm">

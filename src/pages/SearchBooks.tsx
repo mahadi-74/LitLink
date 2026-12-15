@@ -129,7 +129,7 @@ export default function SearchBooks({
       <div className="bg-white p-6 sm:p-8 md:p-10 rounded-[2rem] shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-zinc-200/80 mb-10">
         <div className="flex flex-wrap justify-between items-center gap-3 mb-7">
           <div>
-            <h1 className="text-3xl font-extrabold text-zinc-900 tracking-tight">Search &amp; Discover</h1>
+            <h1 className="font-serif text-3xl font-bold text-gray-900 tracking-tight">Search &amp; Discover</h1>
             <p className="text-sm text-zinc-600 mt-1">
               Filter approved community books by title, genre, sharing mode, budget, and distance.
             </p>
@@ -156,7 +156,7 @@ export default function SearchBooks({
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:bg-white focus:border-indigo-600 transition-colors text-zinc-900"
+              className="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:bg-white focus:border-blue-600 transition-colors text-zinc-900"
               placeholder="e.g. The Great Gatsby"
             />
           </div>
@@ -170,7 +170,7 @@ export default function SearchBooks({
                 id="search-genre-select"
                 value={genre}
                 onChange={(e) => setGenre(e.target.value)}
-                className="w-full px-4 pr-10 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:bg-white focus:border-indigo-600 transition-colors appearance-none text-zinc-900"
+                className="w-full px-4 pr-10 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:bg-white focus:border-blue-600 transition-colors appearance-none text-zinc-900"
               >
                 <option value="">Any Genre</option>
                 {BOOK_GENRES.map((g) => (
@@ -192,7 +192,7 @@ export default function SearchBooks({
                 id="search-type-select"
                 value={transactionType}
                 onChange={(e) => setTransactionType(e.target.value)}
-                className="w-full px-4 pr-10 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:bg-white focus:border-indigo-600 transition-colors appearance-none text-zinc-900"
+                className="w-full px-4 pr-10 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:bg-white focus:border-blue-600 transition-colors appearance-none text-zinc-900"
               >
                 <option value="">Any Mode</option>
                 <option value="FREE_LEND">Free to Borrow</option>
@@ -215,7 +215,7 @@ export default function SearchBooks({
               step="0.01"
               value={maxPrice}
               onChange={(e) => setMaxPrice(e.target.value)}
-              className="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:bg-white focus:border-indigo-600 transition-colors text-zinc-900 tabular-nums"
+              className="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:bg-white focus:border-blue-600 transition-colors text-zinc-900 tabular-nums"
               placeholder="Any price"
             />
           </div>
@@ -229,7 +229,7 @@ export default function SearchBooks({
               type="text"
               value={locationAddress}
               onChange={(e) => setLocationAddress(e.target.value)}
-              className="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:bg-white focus:border-indigo-600 transition-colors text-zinc-900"
+              className="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:bg-white focus:border-blue-600 transition-colors text-zinc-900"
               placeholder="e.g. 10001, NY"
             />
           </div>
@@ -246,7 +246,7 @@ export default function SearchBooks({
               value={radius}
               disabled={!hasLocation}
               onChange={(e) => setRadius(e.target.value)}
-              className="w-full mt-3 accent-indigo-600 disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
+              className="w-full mt-3 accent-blue-600 disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
             />
             {!hasLocation && (
               <p className="text-xs text-zinc-600 mt-1">Enter a location to enable distance filtering.</p>
@@ -257,7 +257,7 @@ export default function SearchBooks({
             <button
               type="submit"
               disabled={loading}
-              className="px-8 py-3 bg-zinc-900 text-white font-bold rounded-xl shadow-resting hover:bg-zinc-800 active:scale-[0.98] transition disabled:opacity-50 inline-flex items-center gap-2"
+              className="px-8 py-3 bg-blue-600 text-white font-semibold rounded-lg shadow-resting hover:bg-blue-700 active:scale-[0.98] transition disabled:opacity-50 inline-flex items-center gap-2"
             >
               <Search className="w-4 h-4" aria-hidden="true" />
               <span>{loading ? 'Searching...' : 'Search Books'}</span>
@@ -280,7 +280,7 @@ export default function SearchBooks({
 
         {loading ? (
           <div className="flex justify-center py-16" role="status" aria-label="Searching books">
-            <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-indigo-600"></div>
+            <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600"></div>
           </div>
         ) : error ? (
           <div role="alert" className="bg-white rounded-2xl border border-red-200 p-10 text-center max-w-xl mx-auto">

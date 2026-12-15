@@ -37,7 +37,7 @@ export default function ConfirmDialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-900/45 backdrop-blur-sm animate-fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/45 backdrop-blur-sm animate-fade-in"
       role="dialog"
       aria-modal="true"
       aria-labelledby="confirm-dialog-title"
@@ -45,9 +45,9 @@ export default function ConfirmDialog({
         if (e.target === e.currentTarget && !loading) onCancel();
       }}
     >
-      <div className="bg-white rounded-2xl shadow-overlay border border-zinc-200 max-w-md w-full p-6 animate-scale-in">
+      <div className="bg-white rounded-xl shadow-overlay border border-gray-200 max-w-md w-full p-6 animate-scale-in">
         <div className="flex items-start justify-between gap-4 mb-3">
-          <h3 id="confirm-dialog-title" className="text-lg font-bold text-zinc-900">
+          <h3 id="confirm-dialog-title" className="font-serif text-lg font-bold text-gray-900">
             {title}
           </h3>
           <button
@@ -55,20 +55,20 @@ export default function ConfirmDialog({
             onClick={onCancel}
             disabled={loading}
             aria-label="Close dialog"
-            className="p-1 rounded-lg text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100 transition-colors"
+            className="p-1 rounded-lg text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-colors"
           >
             <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
 
-        <div className="text-sm text-zinc-600 leading-relaxed mb-6">{description}</div>
+        <div className="text-sm text-gray-600 leading-relaxed mb-6">{description}</div>
 
         <div className="flex justify-end gap-3">
           <button
             type="button"
             onClick={onCancel}
             disabled={loading}
-            className="px-4 py-2.5 rounded-xl text-sm font-semibold text-zinc-900 bg-white border border-zinc-200 hover:bg-zinc-100 active:scale-[0.98] transition disabled:opacity-50"
+            className="px-4 py-2.5 rounded-lg text-sm font-semibold text-gray-900 bg-white border border-gray-300 hover:bg-gray-50 active:scale-[0.98] transition disabled:opacity-50"
           >
             {cancelLabel}
           </button>
@@ -76,10 +76,10 @@ export default function ConfirmDialog({
             type="button"
             onClick={onConfirm}
             disabled={loading}
-            className={`px-5 py-2.5 rounded-xl text-sm font-semibold text-white active:scale-[0.98] transition disabled:opacity-50 ${
+            className={`px-5 py-2.5 rounded-lg text-sm font-semibold text-white active:scale-[0.98] transition disabled:opacity-50 ${
               variant === 'danger'
                 ? 'bg-red-600 hover:bg-red-700'
-                : 'bg-zinc-900 hover:bg-zinc-800'
+                : 'bg-blue-600 hover:bg-blue-700'
             }`}
           >
             {loading ? 'Processing...' : confirmLabel}

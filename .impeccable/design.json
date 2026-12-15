@@ -1,102 +1,102 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-15T21:05:00Z",
+  "generatedAt": "2026-12-15T22:20:00Z",
   "title": "Design System: LitLink",
   "extensions": {
     "colorMeta": {
-      "charcoal-ink": {
+      "library-cobalt": {
         "role": "primary",
-        "displayName": "Charcoal Ink",
-        "canonical": "#18181b",
-        "tonalRamp": ["#09090b", "#18181b", "#27272a", "#3f3f46", "#52525b", "#71717a", "#a1a1aa", "#e4e4e7"]
+        "displayName": "Library Cobalt",
+        "canonical": "#2563eb",
+        "tonalRamp": ["#172554", "#1e3a8a", "#1e40af", "#1d4ed8", "#2563eb", "#3b82f6", "#93c5fd", "#eff6ff"]
       },
-      "charcoal-hover": {
+      "cobalt-deep": {
         "role": "primary",
-        "displayName": "Charcoal Hover",
-        "canonical": "#27272a",
-        "tonalRamp": ["#111113", "#1d1d20", "#27272a", "#3c3c42", "#55555e", "#777781", "#a9a9b2", "#e8e8ec"]
+        "displayName": "Cobalt Deep",
+        "canonical": "#1d4ed8",
+        "tonalRamp": ["#172554", "#1e3a8a", "#1d4ed8", "#2563eb", "#3b82f6", "#60a5fa", "#bfdbfe", "#eff6ff"]
       },
-      "bookmark-indigo": {
+      "cobalt-wash": {
         "role": "primary",
-        "displayName": "Bookmark Indigo",
-        "canonical": "#4f46e5",
-        "tonalRamp": ["#1e1b4b", "#312e81", "#3730a3", "#4338ca", "#4f46e5", "#6366f1", "#a5b4fc", "#eef2ff"]
+        "displayName": "Cobalt Wash",
+        "canonical": "#eff6ff",
+        "tonalRamp": ["#1e3a8a", "#1d4ed8", "#2563eb", "#3b82f6", "#60a5fa", "#bfdbfe", "#dbeafe", "#eff6ff"]
       },
-      "bookmark-wash": {
-        "role": "primary",
-        "displayName": "Bookmark Wash",
-        "canonical": "#eef2ff",
-        "tonalRamp": ["#1e1b4b", "#312e81", "#4338ca", "#6366f1", "#818cf8", "#c7d2fe", "#e0e7ff", "#eef2ff"]
-      },
-      "paper-tint": {
+      "catalog-white": {
         "role": "neutral",
-        "displayName": "Paper Tint",
-        "canonical": "#fafafa",
-        "tonalRamp": ["#18181b", "#3f3f46", "#52525b", "#71717a", "#a1a1aa", "#d4d4d8", "#f4f4f5", "#fafafa"]
-      },
-      "crisp-leaf": {
-        "role": "neutral",
-        "displayName": "Crisp Leaf",
+        "displayName": "Catalog White",
         "canonical": "#ffffff",
-        "tonalRamp": ["#18181b", "#3f3f46", "#52525b", "#71717a", "#a1a1aa", "#e4e4e7", "#f4f4f5", "#ffffff"]
+        "tonalRamp": ["#111827", "#374151", "#4b5563", "#6b7280", "#9ca3af", "#d1d5db", "#f3f4f6", "#ffffff"]
       },
-      "soft-folio": {
+      "shelf-tint": {
         "role": "neutral",
-        "displayName": "Soft Folio",
-        "canonical": "#f4f4f5",
-        "tonalRamp": ["#18181b", "#27272a", "#52525b", "#71717a", "#a1a1aa", "#d4d4d8", "#e4e4e7", "#f4f4f5"]
+        "displayName": "Shelf Tint",
+        "canonical": "#f9fafb",
+        "tonalRamp": ["#111827", "#1f2937", "#374151", "#4b5563", "#6b7280", "#d1d5db", "#f3f4f6", "#f9fafb"]
       },
-      "ledger-hairline": {
+      "cover-well": {
         "role": "neutral",
-        "displayName": "Ledger Hairline",
-        "canonical": "#e4e4e7",
-        "tonalRamp": ["#18181b", "#27272a", "#3f3f46", "#71717a", "#a1a1aa", "#d4d4d8", "#e4e4e7", "#f4f4f5"]
+        "displayName": "Cover Well",
+        "canonical": "#f3f4f6",
+        "tonalRamp": ["#111827", "#1f2937", "#374151", "#4b5563", "#6b7280", "#9ca3af", "#e5e7eb", "#f3f4f6"]
       },
-      "slate-ash": {
+      "catalog-ink": {
         "role": "neutral",
-        "displayName": "Slate Ash",
-        "canonical": "#52525b",
-        "tonalRamp": ["#18181b", "#27272a", "#3f3f46", "#52525b", "#71717a", "#a1a1aa", "#d4d4d8", "#f4f4f5"]
+        "displayName": "Catalog Ink",
+        "canonical": "#111827",
+        "tonalRamp": ["#030712", "#111827", "#1f2937", "#374151", "#4b5563", "#6b7280", "#9ca3af", "#e5e7eb"]
       },
-      "stone-caption": {
+      "reading-slate": {
         "role": "neutral",
-        "displayName": "Stone Caption",
-        "canonical": "#71717a",
-        "tonalRamp": ["#18181b", "#27272a", "#3f3f46", "#52525b", "#71717a", "#a1a1aa", "#d4d4d8", "#f4f4f5"]
+        "displayName": "Reading Slate",
+        "canonical": "#4b5563",
+        "tonalRamp": ["#111827", "#1f2937", "#374151", "#4b5563", "#6b7280", "#9ca3af", "#d1d5db", "#f3f4f6"]
       },
-      "meadow-emerald": {
+      "catalog-rule": {
+        "role": "neutral",
+        "displayName": "Catalog Rule",
+        "canonical": "#e5e7eb",
+        "tonalRamp": ["#111827", "#1f2937", "#374151", "#6b7280", "#9ca3af", "#d1d5db", "#e5e7eb", "#f9fafb"]
+      },
+      "input-edge": {
+        "role": "neutral",
+        "displayName": "Input Edge",
+        "canonical": "#d1d5db",
+        "tonalRamp": ["#111827", "#374151", "#4b5563", "#6b7280", "#9ca3af", "#d1d5db", "#e5e7eb", "#f9fafb"]
+      },
+      "available-emerald": {
         "role": "semantic",
-        "displayName": "Meadow Emerald",
-        "canonical": "#059669",
+        "displayName": "Available Emerald",
+        "canonical": "#047857",
         "tonalRamp": ["#022c22", "#064e3b", "#065f46", "#047857", "#059669", "#10b981", "#6ee7b7", "#ecfdf5"]
       },
-      "meadow-tint": {
+      "available-tint": {
         "role": "semantic",
-        "displayName": "Meadow Tint",
+        "displayName": "Available Tint",
         "canonical": "#ecfdf5",
-        "tonalRamp": ["#022c22", "#065f46", "#059669", "#10b981", "#34d399", "#a7f3d0", "#d1fae5", "#ecfdf5"]
+        "tonalRamp": ["#022c22", "#065f46", "#047857", "#10b981", "#34d399", "#a7f3d0", "#d1fae5", "#ecfdf5"]
       },
-      "ochre-amber": {
+      "pending-amber": {
         "role": "semantic",
-        "displayName": "Ochre Amber",
+        "displayName": "Pending Amber",
         "canonical": "#b45309",
         "tonalRamp": ["#451a03", "#78350f", "#92400e", "#b45309", "#d97706", "#f59e0b", "#fcd34d", "#fffbeb"]
       },
-      "ochre-tint": {
+      "pending-tint": {
         "role": "semantic",
-        "displayName": "Ochre Tint",
+        "displayName": "Pending Tint",
         "canonical": "#fffbeb",
         "tonalRamp": ["#451a03", "#92400e", "#b45309", "#d97706", "#f59e0b", "#fde68a", "#fef3c7", "#fffbeb"]
       },
-      "crimson-alert": {
+      "alert-crimson": {
         "role": "semantic",
-        "displayName": "Crimson Alert",
+        "displayName": "Alert Crimson",
         "canonical": "#dc2626",
         "tonalRamp": ["#450a0a", "#7f1d1d", "#991b1b", "#b91c1c", "#dc2626", "#ef4444", "#fca5a5", "#fef2f2"]
       },
-      "crimson-tint": {
+      "alert-tint": {
         "role": "semantic",
-        "displayName": "Crimson Tint",
+        "displayName": "Alert Tint",
         "canonical": "#fef2f2",
         "tonalRamp": ["#450a0a", "#991b1b", "#dc2626", "#ef4444", "#f87171", "#fecaca", "#fee2e2", "#fef2f2"]
       }
@@ -104,57 +104,57 @@
     "typographyMeta": {
       "display": {
         "displayName": "Display",
-        "purpose": "Reserved strictly for the Home hero headline with balanced line wrapping."
+        "purpose": "Reserved for the Home opening headline in Merriweather Bold."
       },
       "headline": {
         "displayName": "Headline",
-        "purpose": "Page titles and major section headings such as Search & Discover and How It Works."
+        "purpose": "Major section and page headings in Merriweather Bold."
       },
       "title": {
         "displayName": "Title",
-        "purpose": "Book card titles, modal headers, conversation peer names, and Reading Journey goal titles."
+        "purpose": "Book card titles and dialog headers in Merriweather Bold."
       },
       "body": {
         "displayName": "Body",
-        "purpose": "Explanatory copy, chat messages, dialog copy, and About Us editorial paragraphs."
+        "purpose": "Search inputs, editorial copy, chat messages, and step descriptions in Source Sans 3."
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Form labels, transaction badges, condition metadata, tabular prices/dates, and button labels."
+        "purpose": "Sharing-mode badges, filter pills, tabular prices/distances, and buttons in Source Sans 3."
       }
     },
     "shadows": [
       {
-        "name": "resting-hairline",
-        "value": "0 1px 2px rgba(24, 24, 27, 0.05)",
-        "purpose": "Sticky top bar, resting secondary buttons, and inbound chat bubbles."
+        "name": "resting",
+        "value": "0 1px 2px rgba(17, 24, 39, 0.05)",
+        "purpose": "Sticky header, resting book cards, search bar, and buttons."
       },
       {
-        "name": "interactive-lift",
-        "value": "0 8px 24px -6px rgba(24, 24, 27, 0.08)",
-        "purpose": "Hover elevation on book cards and workflow step cards."
+        "name": "lift",
+        "value": "0 10px 24px -8px rgba(17, 24, 39, 0.12)",
+        "purpose": "Hover elevation on BookCard."
       },
       {
-        "name": "floating-overlay",
-        "value": "0 20px 40px -12px rgba(24, 24, 27, 0.18)",
-        "purpose": "Notifications dropdown, dialogs, profile/add-book modals, and floating toasts."
+        "name": "overlay",
+        "value": "0 20px 40px -12px rgba(17, 24, 39, 0.20)",
+        "purpose": "Modals, confirmation dialogs, dropdowns, mobile drawer, and toasts."
       }
     ],
     "motion": [
       {
         "name": "fade-in",
-        "value": "0.5s ease-out",
-        "purpose": "Gentle opacity reveal for page views and loaded lists."
+        "value": "0.35s ease-out",
+        "purpose": "Clean opacity reveal for dialogs and view changes."
       },
       {
         "name": "slide-up",
-        "value": "0.6s cubic-bezier(0.16, 1, 0.3, 1)",
-        "purpose": "Smooth upward entrance for book cards (stagger capped at 320ms) and dialogs."
+        "value": "0.45s cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Smooth upward entrance for cards and reading goals."
       },
       {
         "name": "scale-in",
-        "value": "0.4s cubic-bezier(0.16, 1, 0.3, 1)",
-        "purpose": "Crisp scale entrance for modals and popovers; disabled under prefers-reduced-motion."
+        "value": "0.3s cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Crisp scale entrance for modals and toasts; disabled under prefers-reduced-motion."
       }
     ],
     "breakpoints": [
@@ -166,121 +166,106 @@
   },
   "components": [
     {
-      "name": "Primary Pill Button",
+      "name": "Primary Cobalt Button",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "High-contrast page-level call to action for Search Nearby Books, Sign In, and List a Book.",
-      "html": "<button type=\"button\" class=\"ds-btn-primary\">Search Nearby Books</button>",
-      "css": ".ds-btn-primary { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 600; line-height: 1.3; background: #18181b; color: #ffffff; border: 1px solid transparent; border-radius: 9999px; padding: 12px 24px; cursor: pointer; transition: background-color 150ms ease, transform 120ms ease; } .ds-btn-primary:hover { background: #27272a; } .ds-btn-primary:active { transform: scale(0.98); } .ds-btn-primary:focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }"
+      "description": "Primary Library Cobalt action for Search Books, Borrow/Buy/Claim, and Sign In.",
+      "html": "<button type=\"button\" class=\"ds-btn-primary\">Search Books</button>",
+      "css": ".ds-btn-primary { font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 14px; font-weight: 600; background: #2563eb; color: #ffffff; border: 1px solid transparent; border-radius: 8px; padding: 10px 20px; box-shadow: 0 1px 2px rgba(17, 24, 39, 0.05); cursor: pointer; transition: background-color 150ms ease, transform 120ms ease; } .ds-btn-primary:hover { background: #1d4ed8; } .ds-btn-primary:active { transform: scale(0.98); } .ds-btn-primary:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }"
     },
     {
-      "name": "Secondary Pill Button",
+      "name": "Secondary Outlined Button",
       "kind": "button",
       "refersTo": "button-secondary",
-      "description": "Calm crisp-white companion action paired beside Primary Pill buttons.",
-      "html": "<button type=\"button\" class=\"ds-btn-secondary\">List a Book</button>",
-      "css": ".ds-btn-secondary { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 600; line-height: 1.3; background: #ffffff; color: #18181b; border: 1px solid #e4e4e7; border-radius: 9999px; padding: 12px 24px; box-shadow: 0 1px 2px rgba(24, 24, 27, 0.05); cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease, transform 120ms ease; } .ds-btn-secondary:hover { background: #f4f4f5; border-color: #d4d4d8; } .ds-btn-secondary:active { transform: scale(0.98); } .ds-btn-secondary:focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }"
+      "description": "Clean white bordered companion action for Message, Cancel, and Reset.",
+      "html": "<button type=\"button\" class=\"ds-btn-secondary\">Message</button>",
+      "css": ".ds-btn-secondary { font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 14px; font-weight: 600; background: #ffffff; color: #111827; border: 1px solid #d1d5db; border-radius: 8px; padding: 10px 16px; box-shadow: 0 1px 2px rgba(17, 24, 39, 0.05); cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease, transform 120ms ease; } .ds-btn-secondary:hover { background: #f9fafb; border-color: #9ca3af; } .ds-btn-secondary:active { transform: scale(0.98); } .ds-btn-secondary:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }"
     },
     {
       "name": "Book Card",
       "kind": "card",
       "refersTo": "card-book",
-      "description": "Signature community listing card always pairing cover art with title, author, sharing mode, proximity, and Borrow/Message actions.",
-      "html": "<article class=\"ds-book-card\"><div class=\"ds-book-cover\"><div class=\"ds-book-cover-icon\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z\"/><path d=\"M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z\"/></svg></div><span class=\"ds-book-cover-caption\">Hardcover Edition</span></div><div class=\"ds-book-body\"><div class=\"ds-book-meta\"><span class=\"ds-book-badge\">Free Lend</span><span class=\"ds-book-dist\">1.4 km away</span></div><h3 class=\"ds-book-title\">The Left Hand of Darkness</h3><p class=\"ds-book-author\">by Ursula K. Le Guin · Good</p><div class=\"ds-book-actions\"><button type=\"button\" class=\"ds-card-btn-primary\">Borrow</button><button type=\"button\" class=\"ds-card-btn-secondary\">Message</button></div></div></article>",
-      "css": ".ds-book-card { font-family: 'Plus Jakarta Sans', sans-serif; width: 296px; background: #ffffff; border: 1px solid #e4e4e7; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; transition: box-shadow 200ms ease, border-color 200ms ease; } .ds-book-card:hover { border-color: #d4d4d8; box-shadow: 0 8px 24px -6px rgba(24, 24, 27, 0.08); } .ds-book-cover { height: 144px; background: #f4f4f5; border-bottom: 1px solid #e4e4e7; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; } .ds-book-cover-icon { width: 42px; height: 42px; border-radius: 12px; background: #ffffff; border: 1px solid #e4e4e7; color: #52525b; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 2px rgba(24, 24, 27, 0.05); } .ds-book-cover-caption { font-size: 12px; font-weight: 600; color: #52525b; } .ds-book-body { padding: 18px; display: flex; flex-direction: column; gap: 8px; } .ds-book-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .ds-book-badge { font-size: 11px; font-weight: 600; background: #eef2ff; color: #4f46e5; padding: 3px 10px; border-radius: 9999px; } .ds-book-dist { font-size: 12px; font-weight: 500; color: #52525b; font-variant-numeric: tabular-nums; } .ds-book-title { margin: 2px 0 0; font-size: 16px; font-weight: 700; line-height: 1.35; color: #18181b; } .ds-book-author { margin: 0 0 8px; font-size: 13px; color: #52525b; } .ds-book-actions { display: flex; gap: 8px; } .ds-card-btn-primary { flex: 1; font-family: inherit; font-size: 13px; font-weight: 600; background: #18181b; color: #ffffff; border: 1px solid transparent; border-radius: 12px; padding: 10px 14px; cursor: pointer; transition: background-color 150ms ease; } .ds-card-btn-primary:hover { background: #27272a; } .ds-card-btn-primary:focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; } .ds-card-btn-secondary { font-family: inherit; font-size: 13px; font-weight: 600; background: #ffffff; color: #18181b; border: 1px solid #e4e4e7; border-radius: 12px; padding: 10px 14px; cursor: pointer; transition: background-color 150ms ease; } .ds-card-btn-secondary:hover { background: #f4f4f5; } .ds-card-btn-secondary:focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }"
+      "description": "Signature library catalog tile pairing uncropped cover art, Cobalt Wash mode badge, Merriweather title, and Borrow/Message actions.",
+      "html": "<article class=\"ds-book-card\"><div class=\"ds-cover\"><div class=\"ds-cover-mark\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z\"/><path d=\"M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z\"/></svg></div><span class=\"ds-cover-note\">Hardcover Edition</span></div><div class=\"ds-card-body\"><div class=\"ds-meta-top\"><span class=\"ds-badge\">Free Lend</span><span class=\"ds-genre\">Software Engineering</span></div><h3 class=\"ds-title\">Design Patterns</h3><p class=\"ds-author\">by Erich Gamma et al.</p><div class=\"ds-specs\"><div><span>Owner</span><strong>Sirajul Islam</strong></div><div><span>Neighborhood</span><strong>Azimpur, Dhaka</strong></div><div><span>Condition</span><strong>Good</strong></div></div><div class=\"ds-actions\"><button type=\"button\" class=\"ds-act-primary\">Borrow</button><button type=\"button\" class=\"ds-act-secondary\">Message</button></div></div></article>",
+      "css": ".ds-book-card { font-family: 'Source Sans 3', system-ui, sans-serif; width: 300px; background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 2px rgba(17, 24, 39, 0.05); transition: box-shadow 200ms ease, border-color 200ms ease; } .ds-book-card:hover { border-color: #d1d5db; box-shadow: 0 10px 24px -8px rgba(17, 24, 39, 0.12); } .ds-cover { height: 152px; background: #f3f4f6; border-bottom: 1px solid #e5e7eb; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; } .ds-cover-mark { width: 40px; height: 40px; border-radius: 8px; background: #ffffff; border: 1px solid #e5e7eb; color: #2563eb; display: grid; place-items: center; } .ds-cover-note { font-size: 12px; font-weight: 600; color: #4b5563; } .ds-card-body { padding: 16px; display: flex; flex-direction: column; gap: 6px; } .ds-meta-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; } .ds-badge { font-size: 12px; font-weight: 600; background: #eff6ff; color: #1d4ed8; padding: 2px 10px; border-radius: 9999px; } .ds-genre { font-size: 12px; font-weight: 500; color: #4b5563; } .ds-title { margin: 2px 0 0; font-family: 'Merriweather', Georgia, serif; font-size: 16px; font-weight: 700; color: #111827; line-height: 1.35; } .ds-author { margin: 0; font-size: 14px; color: #4b5563; } .ds-specs { margin: 10px 0; padding-top: 10px; border-top: 1px solid #e5e7eb; display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #4b5563; } .ds-specs div { display: flex; justify-content: space-between; } .ds-specs strong { color: #111827; font-weight: 600; } .ds-actions { display: flex; gap: 8px; margin-top: 6px; } .ds-act-primary { flex: 1; font-family: inherit; font-size: 14px; font-weight: 600; background: #2563eb; color: #ffffff; border: none; border-radius: 8px; padding: 9px 14px; cursor: pointer; } .ds-act-primary:hover { background: #1d4ed8; } .ds-act-primary:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; } .ds-act-secondary { font-family: inherit; font-size: 14px; font-weight: 600; background: #ffffff; color: #111827; border: 1px solid #d1d5db; border-radius: 8px; padding: 9px 14px; cursor: pointer; } .ds-act-secondary:hover { background: #f9fafb; } .ds-act-secondary:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }"
     },
     {
-      "name": "Transaction & Status Chips",
+      "name": "Sharing Mode & Status Pills",
       "kind": "chip",
       "refersTo": "badge-pill",
-      "description": "Human-readable pill badges communicating transaction mode, moderation approval, and request status.",
-      "html": "<div class=\"ds-chip-row\"><span class=\"ds-chip ds-chip-indigo\">Free Lend</span><span class=\"ds-chip ds-chip-emerald\">Available</span><span class=\"ds-chip ds-chip-amber\">Pending Approval</span><span class=\"ds-chip ds-chip-crimson\">Rejected</span></div>",
-      "css": ".ds-chip-row { font-family: 'Plus Jakarta Sans', sans-serif; display: flex; flex-wrap: wrap; gap: 8px; } .ds-chip { font-size: 12px; font-weight: 600; line-height: 1.3; padding: 4px 10px; border-radius: 9999px; display: inline-flex; align-items: center; } .ds-chip-indigo { background: #eef2ff; color: #4f46e5; } .ds-chip-emerald { background: #ecfdf5; color: #059669; } .ds-chip-amber { background: #fffbeb; color: #b45309; } .ds-chip-crimson { background: #fef2f2; color: #dc2626; }"
+      "description": "Consistent sharing-mode filter pills and semantic availability badges.",
+      "html": "<div class=\"ds-pill-row\"><span class=\"ds-pill ds-pill-cobalt\">Free Lend</span><span class=\"ds-pill ds-pill-emerald\">Available</span><span class=\"ds-pill ds-pill-amber\">Pending Approval</span><span class=\"ds-pill ds-pill-red\">Rejected</span></div>",
+      "css": ".ds-pill-row { font-family: 'Source Sans 3', system-ui, sans-serif; display: flex; flex-wrap: wrap; gap: 8px; } .ds-pill { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 9999px; } .ds-pill-cobalt { background: #eff6ff; color: #1d4ed8; } .ds-pill-emerald { background: #ecfdf5; color: #047857; } .ds-pill-amber { background: #fffbeb; color: #b45309; } .ds-pill-red { background: #fef2f2; color: #dc2626; }"
     },
     {
-      "name": "Form Input & Custom Select",
+      "name": "Inline Hero Search Bar",
       "kind": "input",
       "refersTo": "input-field",
-      "description": "Paper-tint text input and custom-chevron select menu stepping to Crisp Leaf with Bookmark Indigo focus.",
-      "html": "<div class=\"ds-field-group\"><div class=\"ds-field\"><label class=\"ds-label\" for=\"ds-title\">Title or Keyword</label><input id=\"ds-title\" class=\"ds-input\" type=\"text\" placeholder=\"e.g. The Great Gatsby\" /></div><div class=\"ds-field\"><label class=\"ds-label\" for=\"ds-genre\">Genre</label><div class=\"ds-select-wrap\"><select id=\"ds-genre\" class=\"ds-select\"><option>Any Genre</option><option>Literary Fiction</option><option>Science &amp; Tech</option></select><svg class=\"ds-chevron\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m6 9 6 6 6-6\"/></svg></div></div></div>",
-      "css": ".ds-field-group { font-family: 'Plus Jakarta Sans', sans-serif; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; max-width: 480px; } .ds-field { display: flex; flex-direction: column; gap: 6px; } .ds-label { font-size: 13px; font-weight: 600; color: #18181b; } .ds-input, .ds-select { font-family: inherit; font-size: 14px; color: #18181b; background: #fafafa; border: 1px solid #e4e4e7; border-radius: 12px; padding: 10px 14px; transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease; } .ds-input::placeholder { color: #71717a; } .ds-input:hover, .ds-select:hover { border-color: #d4d4d8; } .ds-input:focus-visible, .ds-select:focus-visible { outline: none; background: #ffffff; border-color: #4f46e5; box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #4f46e5; } .ds-select-wrap { position: relative; } .ds-select { width: 100%; appearance: none; padding-right: 36px; cursor: pointer; } .ds-chevron { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: #52525b; pointer-events: none; }"
+      "description": "Working opening-viewport book search bar paired with a Library Cobalt submit button.",
+      "html": "<div class=\"ds-search-bar\"><svg class=\"ds-search-ico\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/></svg><input class=\"ds-search-in\" type=\"text\" placeholder=\"Search books by title, author, genre, or neighborhood...\" /><button type=\"button\" class=\"ds-search-go\">Search Books</button></div>",
+      "css": ".ds-search-bar { font-family: 'Source Sans 3', system-ui, sans-serif; display: flex; align-items: center; gap: 8px; max-width: 540px; background: #ffffff; border: 1px solid #d1d5db; border-radius: 12px; padding: 6px 6px 6px 14px; box-shadow: 0 1px 2px rgba(17, 24, 39, 0.05); } .ds-search-bar:focus-within { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15); } .ds-search-ico { color: #6b7280; flex-shrink: 0; } .ds-search-in { flex: 1; border: none; outline: none; font-family: inherit; font-size: 15px; color: #111827; background: transparent; padding: 8px 4px; } .ds-search-in::placeholder { color: #6b7280; } .ds-search-go { font-family: inherit; font-size: 14px; font-weight: 600; background: #2563eb; color: #ffffff; border: none; border-radius: 8px; padding: 9px 18px; cursor: pointer; } .ds-search-go:hover { background: #1d4ed8; }"
     },
     {
-      "name": "Sticky Top Navigation",
+      "name": "Library Top Navigation",
       "kind": "nav",
       "refersTo": "nav-header",
-      "description": "Translucent daylight header pairing clickable LitLink emblem, active-marked links, and always-accessible Sign In.",
-      "html": "<header class=\"ds-nav\"><a href=\"#\" class=\"ds-brand\"><span class=\"ds-brand-mark\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z\"/><path d=\"M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z\"/></svg></span><span class=\"ds-brand-name\">LitLink</span></a><nav class=\"ds-nav-links\"><a href=\"#\" class=\"ds-nav-link ds-nav-active\" aria-current=\"page\">Home</a><a href=\"#\" class=\"ds-nav-link\">Search &amp; Discover</a><a href=\"#\" class=\"ds-nav-link\">About Us</a></nav><button type=\"button\" class=\"ds-nav-cta\">Sign In</button></header>",
-      "css": ".ds-nav { font-family: 'Plus Jakarta Sans', sans-serif; display: flex; align-items: center; justify-content: space-between; gap: 16px; background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(12px); border: 1px solid #e4e4e7; border-radius: 14px; padding: 12px 20px; box-shadow: 0 1px 2px rgba(24, 24, 27, 0.05); } .ds-brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: #18181b; border-radius: 8px; } .ds-brand:focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; } .ds-brand-mark { width: 32px; height: 32px; border-radius: 8px; background: #18181b; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; } .ds-brand-name { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; } .ds-nav-links { display: flex; align-items: center; gap: 20px; } .ds-nav-link { font-size: 14px; font-weight: 500; color: #52525b; text-decoration: none; border-radius: 6px; transition: color 150ms ease; } .ds-nav-link:hover { color: #18181b; } .ds-nav-link:focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; } .ds-nav-active { font-weight: 700; color: #18181b; } .ds-nav-cta { font-family: inherit; font-size: 13px; font-weight: 600; background: #18181b; color: #ffffff; border: none; border-radius: 9999px; padding: 8px 18px; cursor: pointer; transition: background-color 150ms ease; } .ds-nav-cta:hover { background: #27272a; } .ds-nav-cta:focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }"
+      "description": "68px white sticky header with Cobalt emblem, bottom-underlined active tab, and Cobalt Sign In button.",
+      "html": "<header class=\"ds-nav\"><a href=\"#\" class=\"ds-brand\"><span class=\"ds-mark\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z\"/><path d=\"M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z\"/></svg></span><span class=\"ds-name\">LitLink</span></a><nav class=\"ds-links\"><a href=\"#\" class=\"ds-link ds-active\" aria-current=\"page\">Home</a><a href=\"#\" class=\"ds-link\">Search &amp; Discover</a><a href=\"#\" class=\"ds-link\">How It Works</a><a href=\"#\" class=\"ds-link\">About Us</a></nav><button type=\"button\" class=\"ds-signin\">Sign In</button></header>",
+      "css": ".ds-nav { font-family: 'Source Sans 3', system-ui, sans-serif; height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 16px; background: #ffffff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 0 20px; box-shadow: 0 1px 2px rgba(17, 24, 39, 0.05); } .ds-brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: #111827; } .ds-mark { width: 32px; height: 32px; border-radius: 8px; background: #2563eb; color: #ffffff; display: grid; place-items: center; } .ds-name { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; } .ds-links { display: flex; align-items: center; gap: 22px; height: 100%; } .ds-link { height: 100%; display: inline-flex; align-items: center; font-size: 15px; font-weight: 500; color: #4b5563; text-decoration: none; border-bottom: 2px solid transparent; } .ds-link:hover { color: #111827; } .ds-active { color: #111827; font-weight: 600; border-bottom-color: #2563eb; } .ds-signin { font-family: inherit; font-size: 14px; font-weight: 600; background: #2563eb; color: #ffffff; border: none; border-radius: 8px; padding: 8px 18px; cursor: pointer; } .ds-signin:hover { background: #1d4ed8; }"
     },
     {
-      "name": "Confirmation Dialog",
+      "name": "Offline Handoff Confirmation Dialog",
       "kind": "custom",
       "refersTo": "dialog-surface",
-      "description": "Accessible pre-exchange confirmation explaining offline in-person pickup and settlement before sending a request.",
-      "html": "<div class=\"ds-dialog\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"ds-dlg-title\"><h4 id=\"ds-dlg-title\" class=\"ds-dialog-title\">Confirm borrow request</h4><p class=\"ds-dialog-body\">Requesting notifies the owner to approve your borrow. Book pickup and return happen offline in person through LitLink chat.</p><div class=\"ds-dialog-actions\"><button type=\"button\" class=\"ds-dlg-cancel\">Cancel</button><button type=\"button\" class=\"ds-dlg-confirm\">Send Request</button></div></div>",
-      "css": ".ds-dialog { font-family: 'Plus Jakarta Sans', sans-serif; max-width: 400px; background: #ffffff; border: 1px solid #e4e4e7; border-radius: 16px; padding: 24px; box-shadow: 0 20px 40px -12px rgba(24, 24, 27, 0.18); } .ds-dialog-title { margin: 0 0 8px; font-size: 18px; font-weight: 700; color: #18181b; } .ds-dialog-body { margin: 0 0 20px; font-size: 14px; line-height: 1.6; color: #52525b; } .ds-dialog-actions { display: flex; justify-content: flex-end; gap: 10px; } .ds-dlg-cancel { font-family: inherit; font-size: 13px; font-weight: 600; background: #ffffff; color: #18181b; border: 1px solid #e4e4e7; border-radius: 12px; padding: 9px 16px; cursor: pointer; } .ds-dlg-cancel:hover { background: #f4f4f5; } .ds-dlg-cancel:focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; } .ds-dlg-confirm { font-family: inherit; font-size: 13px; font-weight: 600; background: #18181b; color: #ffffff; border: 1px solid transparent; border-radius: 12px; padding: 9px 16px; cursor: pointer; } .ds-dlg-confirm:hover { background: #27272a; } .ds-dlg-confirm:focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }"
-    },
-    {
-      "name": "Actionable Toast",
-      "kind": "custom",
-      "refersTo": "toast-surface",
-      "description": "High-contrast floating confirmation bar offering an immediate follow-up link such as Message owner.",
-      "html": "<div class=\"ds-toast\" role=\"status\" aria-live=\"polite\"><span class=\"ds-toast-text\">Request sent! The owner will review it shortly.</span><button type=\"button\" class=\"ds-toast-action\">Message owner</button></div>",
-      "css": ".ds-toast { font-family: 'Plus Jakarta Sans', sans-serif; display: inline-flex; align-items: center; gap: 14px; background: #18181b; color: #ffffff; border-radius: 12px; padding: 12px 16px; box-shadow: 0 20px 40px -12px rgba(24, 24, 27, 0.28); } .ds-toast-text { font-size: 13px; font-weight: 500; line-height: 1.4; } .ds-toast-action { font-family: inherit; font-size: 12px; font-weight: 700; color: #a5b4fc; background: transparent; border: none; padding: 4px 6px; border-radius: 6px; cursor: pointer; white-space: nowrap; } .ds-toast-action:hover { color: #ffffff; } .ds-toast-action:focus-visible { outline: 2px solid #a5b4fc; outline-offset: 2px; }"
+      "description": "Accessible confirmation explaining offline in-person pickup and settlement before sending a borrow or buy request.",
+      "html": "<div class=\"ds-dlg\" role=\"dialog\" aria-modal=\"true\"><h4 class=\"ds-dlg-title\">Confirm Borrow Request</h4><p class=\"ds-dlg-body\">Book handoffs and any borrow or sale fees happen offline in person—LitLink never charges you online.</p><div class=\"ds-dlg-acts\"><button type=\"button\" class=\"ds-dlg-cancel\">Cancel</button><button type=\"button\" class=\"ds-dlg-ok\">Send Borrow Request</button></div></div>",
+      "css": ".ds-dlg { font-family: 'Source Sans 3', system-ui, sans-serif; max-width: 400px; background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 24px; box-shadow: 0 20px 40px -12px rgba(17, 24, 39, 0.20); } .ds-dlg-title { margin: 0 0 8px; font-family: 'Merriweather', Georgia, serif; font-size: 18px; font-weight: 700; color: #111827; } .ds-dlg-body { margin: 0 0 20px; font-size: 14px; line-height: 1.6; color: #4b5563; } .ds-dlg-acts { display: flex; justify-content: flex-end; gap: 10px; } .ds-dlg-cancel { font-family: inherit; font-size: 14px; font-weight: 600; background: #ffffff; color: #111827; border: 1px solid #d1d5db; border-radius: 8px; padding: 9px 16px; cursor: pointer; } .ds-dlg-cancel:hover { background: #f9fafb; } .ds-dlg-ok { font-family: inherit; font-size: 14px; font-weight: 600; background: #2563eb; color: #ffffff; border: none; border-radius: 8px; padding: 9px 16px; cursor: pointer; } .ds-dlg-ok:hover { background: #1d4ed8; }"
     }
   ],
   "narrative": {
-    "northStar": "The Neighborhood Reading Room",
-    "overview": "LitLink looks and feels like a sunlit neighborhood reading room where the books themselves supply the visual richness and the furniture stays calm, honest, and easy to navigate. Crisp paper surfaces, deep charcoal ink, and fine ledger borders frame every listing so cover photography, titles, authors, and local distance stand out immediately without competing against decorative chrome.\n\nA single bookmark-indigo spark marks focus states, active navigation highlights, and featured editorial emphasis—never turning the app into a noisy promotional storefront. Because physical book exchanges and any lending or sale fees happen offline in person between neighbors, the interface prioritizes clarity, verification, and low-friction human coordination over e-commerce urgency. LitLink explicitly rejects noisy marketplace banners, neon gradients, dark-mode SaaS glow, fake social proof badges, and cluttered classified-ad density.",
+    "northStar": "The Modern Neighborhood Library Catalog",
+    "overview": "LitLink sits alongside trusted book-discovery platforms like **Libby / OverDrive**, **Bookshop.org**, and **StoryGraph**: bright, immediately scannable, and designed around real physical books rather than decorative startup chrome. Alternating bands of crisp Catalog White (`#ffffff`) and cool Shelf Tint (`#f9fafb`) separate discovery search, the live community shelf, curated picks, and editorial explanations without heavy boxes or visual fatigue.\n\nClassic `Merriweather` serif headings lend bookish credibility to titles and section headers, while `Source Sans 3` keeps search controls, filter pills, lending terms, and chat threads effortless to scan on desktop and mobile. Library Cobalt Blue (`#2563eb`) clearly marks every primary borrow, search, and sign-in action, while book covers supply the organic color across the catalog. LitLink rejects sterile monochrome SaaS templates, cluttered classified-ad density, fake metrics, and online shopping-cart language because every exchange and fee happens offline in person.",
     "keyCharacteristics": [
-      "Paper-and-ink daylight palette where book covers carry color and UI surfaces remain neutral.",
-      "Hairline borders and quiet tonal stepping carry layout hierarchy instead of heavy drop shadows.",
-      "Tactile pill buttons for page-level actions paired with calm, structured rectangular cards and controls.",
-      "Plain-language status cues that reflect real database states (moderation approval, availability, offline handoff, and return confirmation)."
+      "Daylight Catalog White and Shelf Tint alternating bands where book covers stand out cleanly.",
+      "`Merriweather` serif display and book titles paired with `Source Sans 3` UI clarity.",
+      "Single unmistakable Library Cobalt (`#2563eb`) action voice across search, borrow/buy/claim, and active filter states.",
+      "Hairline-divided editorial sections (`How LitLink Works` and `Our Story & Core Beliefs`) instead of repetitive icon-card grids or nested boxes."
     ],
     "rules": [
       {
-        "name": "The Cover-Carries-Color Rule",
-        "body": "Keep UI chrome strictly in Paper Tint, Crisp Leaf, Charcoal Ink, and Ledger Hairline so community book covers remain the dominant chromatic focal point on every grid and carousel. Limit Bookmark Indigo to at most one hero phrase, keyboard focus indicators, and small semantic badges per viewport.",
+        "name": "The Unified Action Voice Rule",
+        "body": "Reserve Library Cobalt (`#2563eb`) for primary actions, active navigation/filter states, and sharing-mode badges; keep secondary actions (`Message`, `Cancel`, `Reset`) in Catalog White (`#ffffff`) framed by Input Edge (`#d1d5db`) so the primary call to action is never ambiguous.",
         "section": "colors"
       },
       {
-        "name": "The Slate Floor Rule",
-        "body": "Never set readable helper text, timestamps, step labels, or captions lighter than Slate Ash (`#52525b`) on light surfaces, or lighter than `#d4d4d8` on the dark Charcoal Ink footer. Every piece of real user information must pass `4.5:1` contrast without squinting.",
+        "name": "The Reading-Slate Floor Rule",
+        "body": "Never set readable body copy, metadata labels, or timestamps lighter than Reading Slate (`#4b5563`) on light surfaces, or lighter than `#d1d5db` on the dark Catalog Ink footer.",
         "section": "colors"
       },
       {
         "name": "The Balanced Heading Rule",
-        "body": "Apply `text-wrap: balance` to all `h1`, `h2`, and `h3` elements and `text-wrap: pretty` to multi-line marketing or empty-state paragraphs so mobile and desktop lines break evenly without single-word orphans.",
-        "section": "typography"
-      },
-      {
-        "name": "The Strict Outline Rule",
-        "body": "Maintain sequential heading hierarchy (`h1 → h2 → h3`) on every screen; never skip heading levels or add decorative pill kickers above major section titles.",
+        "body": "Apply `text-wrap: balance` to all `h1`, `h2`, and `h3` elements and `text-wrap: pretty` to multi-line descriptions so desktop and mobile copy breaks cleanly without single-word stragglers.",
         "section": "typography"
       },
       {
         "name": "The Flat-Interior Rule",
-        "body": "Never nest bordered or shadowed cards inside another bordered card. When a card contains multiple sub-items (such as About Us pillars or Exchange request rows), separate them with hairline dividers (`1px solid #e4e4e7`) and generous padding instead of inner boxes.",
+        "body": "Never nest bordered cards inside another bordered card; separate sub-items (such as `Our Story` pillars or `ProfileModal` exchange rows) with `1px` `Catalog Rule` hairline dividers.",
         "section": "elevation"
       }
     ],
     "dos": [
-      "Do always display book title and author below every cover well in `BookCard`, even when a high-resolution cover photo is loaded.",
-      "Do give the primary transaction verb (`Borrow`, `Buy`, `Claim`) the solid Charcoal Ink (`#18181b`) fill and keep secondary `Message` actions in Crisp Leaf (`#ffffff`) with a `1px` Ledger Hairline (`#e4e4e7`) border.",
-      "Do translate every backend enum (`FREE_LEND`, `PAID_LEND`, `NEW`, `PENDING`) through shared plain-language formatters before rendering it in the UI.",
-      "Do show explicit error cards with a `Retry` button whenever an API request fails, rather than silently rendering an empty catalog state.",
-      "Do confirm borrow, buy, and claim requests through an accessible `ConfirmDialog` that reminds both neighbors that exchanges and payments happen offline in person.",
-      "Do keep keyboard focus rings visible (`2px` Bookmark Indigo `#4f46e5` with `2px` offset) and honor `prefers-reduced-motion: reduce` across carousels and animations."
+      "Do keep the opening hero compact so the top row of `Available in your community` book cards and their `Borrow` / `Message` CTAs appear cleanly inside the `1440×900` first viewport.",
+      "Do keep sharing-mode terminology identical across hero filter pills and `BookCard` badges (`Free Lend`, `Paid Lend · $X`, `For Sale · $X`, `Giveaway`).",
+      "Do provide a subtle pulse placeholder + fade-in on `onLoad` and a clean open-book fallback on `onError` for every user-uploaded book cover.",
+      "Do confirm borrow, buy, and claim requests through an accessible `ConfirmDialog` explaining offline in-person handoff and settlement.",
+      "Do theme scrollbars, selection highlights, carets, underline offsets, and focus rings from the Library Cobalt & Slate palette."
     ],
     "donts": [
-      "Don't add noisy marketplace banners, multi-hue neon gradients, glowing shadows, or dark-mode SaaS hero treatments that fight the quiet daylight reading-room palette.",
-      "Don't nest bordered cards inside another bordered card; use `1px solid #e4e4e7` hairline dividers inside single-surface panels instead.",
-      "Don't render raw technical errors (`Firebase: Error`, `Unexpected token '<'`, `.env` notices) or browser-native `window.alert()` / `window.confirm()` popups.",
-      "Don't strip native `<select>` arrows with `appearance-none` unless a crisp right-aligned `ChevronDown` icon is rendered inside the control.",
-      "Don't invent phantom footer links (`Pricing`, `Careers`, `FAQ`), fake user metrics, testimonials, or language implying online checkout or automated payment processing.",
-      "Don't use raw Unicode emojis for product workflow steps or UI chrome; use consistent monochrome `lucide-react` stroke icons instead."
+      "Don't place eyebrow/kicker pills above headings or build 6-box repetitive icon-card grids for prose steps.",
+      "Don't nest bordered cards inside another bordered card; use `1px solid #e5e7eb` hairline dividers instead.",
+      "Don't reintroduce old `zinc-*` or `indigo-*` tokens or `Plus Jakarta Sans` alongside the new `Merriweather` + `Source Sans 3` Library Cobalt system.",
+      "Don't display `\"Not set\"` for missing neighborhoods on cards; use `\"Coordinate via chat\"` consistently.",
+      "Don't invent phantom links (`Pricing`, `Careers`, `FAQ`), fake user metrics, testimonials, or online-checkout promises."
     ]
   }
 }

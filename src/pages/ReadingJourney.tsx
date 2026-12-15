@@ -74,7 +74,7 @@ export default function ReadingJourney() {
               min="1"
               value={newGoal.target_books}
               onChange={(e) => setNewGoal({ ...newGoal, target_books: e.target.value })}
-              className="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:bg-white focus:border-indigo-600 transition-colors text-zinc-900 tabular-nums"
+              className="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:bg-white focus:border-blue-600 transition-colors text-zinc-900 tabular-nums"
               placeholder="e.g. 12"
             />
           </div>
@@ -89,14 +89,14 @@ export default function ReadingJourney() {
               min={todayISO}
               value={newGoal.end_date}
               onChange={(e) => setNewGoal({ ...newGoal, end_date: e.target.value })}
-              className="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:bg-white focus:border-indigo-600 transition-colors text-zinc-900"
+              className="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:bg-white focus:border-blue-600 transition-colors text-zinc-900"
             />
           </div>
           <div className="flex items-end">
             <button
               type="submit"
               disabled={submitting}
-              className="bg-zinc-900 text-white font-bold py-3 px-7 rounded-xl shadow-resting hover:bg-zinc-800 active:scale-[0.98] transition h-[50px] w-full sm:w-auto disabled:opacity-50"
+              className="bg-blue-600 text-white font-semibold py-3 px-7 rounded-lg shadow-resting hover:bg-blue-700 active:scale-[0.98] transition h-[50px] w-full sm:w-auto disabled:opacity-50"
             >
               {submitting ? 'Saving...' : 'Set Goal'}
             </button>
@@ -179,7 +179,7 @@ export default function ReadingJourney() {
                   >
                     <div
                       className={`h-3.5 rounded-full transition-all duration-700 ease-out ${
-                        progress >= 100 ? 'bg-emerald-600' : 'bg-zinc-900'
+                        progress >= 100 ? 'bg-emerald-600' : 'bg-blue-600'
                       }`}
                       style={{ width: `${progress}%` }}
                     />

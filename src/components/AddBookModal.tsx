@@ -164,7 +164,7 @@ export default function AddBookModal({ isOpen, onClose, onSuccess }: AddBookModa
     >
       <div className="bg-white rounded-2xl shadow-overlay border border-zinc-200 w-full max-w-lg overflow-hidden transform transition-all animate-scale-in max-h-[90vh] flex flex-col">
         <div className="px-6 sm:px-8 py-5 border-b border-zinc-200/80 flex justify-between items-center bg-zinc-50">
-          <h2 id="add-book-modal-title" className="text-xl font-extrabold text-zinc-900 tracking-tight">
+          <h2 id="add-book-modal-title" className="font-serif text-xl font-bold text-gray-900 tracking-tight">
             List a Book
           </h2>
           <button
@@ -211,7 +211,7 @@ export default function AddBookModal({ isOpen, onClose, onSuccess }: AddBookModa
                   onDrop={handleDrop}
                   className={`flex flex-col items-center justify-center w-full h-32 border-2 border-dashed rounded-xl cursor-pointer transition-colors ${
                     isDragging
-                      ? 'border-indigo-500 bg-indigo-50'
+                      ? 'border-blue-500 bg-blue-50'
                       : 'border-zinc-200 bg-zinc-50 hover:bg-zinc-100 hover:border-zinc-300'
                   }`}
                 >
@@ -238,7 +238,7 @@ export default function AddBookModal({ isOpen, onClose, onSuccess }: AddBookModa
                 name="title"
                 value={formData.title}
                 onChange={handleChange}
-                className="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:bg-white focus:border-indigo-600 transition-colors text-zinc-900"
+                className="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:bg-white focus:border-blue-600 transition-colors text-zinc-900"
                 placeholder="e.g. The Great Gatsby"
               />
             </div>
@@ -254,7 +254,7 @@ export default function AddBookModal({ isOpen, onClose, onSuccess }: AddBookModa
                 name="author"
                 value={formData.author}
                 onChange={handleChange}
-                className="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:bg-white focus:border-indigo-600 transition-colors text-zinc-900"
+                className="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:bg-white focus:border-blue-600 transition-colors text-zinc-900"
                 placeholder="e.g. F. Scott Fitzgerald"
               />
             </div>
@@ -270,7 +270,7 @@ export default function AddBookModal({ isOpen, onClose, onSuccess }: AddBookModa
                     name="genre"
                     value={formData.genre}
                     onChange={handleChange}
-                    className="w-full px-4 pr-10 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:bg-white focus:border-indigo-600 transition-colors appearance-none text-zinc-900"
+                    className="w-full px-4 pr-10 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:bg-white focus:border-blue-600 transition-colors appearance-none text-zinc-900"
                   >
                     {BOOK_GENRES.map((genre) => (
                       <option key={genre} value={genre}>
@@ -292,7 +292,7 @@ export default function AddBookModal({ isOpen, onClose, onSuccess }: AddBookModa
                     name="condition"
                     value={formData.condition}
                     onChange={handleChange}
-                    className="w-full px-4 pr-10 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:bg-white focus:border-indigo-600 transition-colors appearance-none text-zinc-900"
+                    className="w-full px-4 pr-10 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:bg-white focus:border-blue-600 transition-colors appearance-none text-zinc-900"
                   >
                     <option value="NEW">New</option>
                     <option value="GOOD">Good</option>
@@ -314,7 +314,7 @@ export default function AddBookModal({ isOpen, onClose, onSuccess }: AddBookModa
                 name="isbn"
                 value={formData.isbn}
                 onChange={handleChange}
-                className="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:bg-white focus:border-indigo-600 transition-colors text-zinc-900"
+                className="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:bg-white focus:border-blue-600 transition-colors text-zinc-900"
                 placeholder="e.g. 978-0-7432-7356-5"
               />
             </div>
@@ -329,7 +329,7 @@ export default function AddBookModal({ isOpen, onClose, onSuccess }: AddBookModa
                   name="transaction_type"
                   value={formData.transaction_type}
                   onChange={handleChange}
-                  className="w-full px-4 pr-10 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:bg-white focus:border-indigo-600 transition-colors appearance-none text-zinc-900"
+                  className="w-full px-4 pr-10 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:bg-white focus:border-blue-600 transition-colors appearance-none text-zinc-900"
                 >
                   <option value="FREE_LEND">Free to Borrow</option>
                   <option value="PAID_LEND">Paid to Borrow</option>
@@ -354,7 +354,7 @@ export default function AddBookModal({ isOpen, onClose, onSuccess }: AddBookModa
                   name="price"
                   value={formData.price}
                   onChange={handleChange}
-                  className="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:bg-white focus:border-indigo-600 transition-colors text-zinc-900 tabular-nums"
+                  className="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:bg-white focus:border-blue-600 transition-colors text-zinc-900 tabular-nums"
                   placeholder="e.g. 5.00"
                 />
                 <p className="text-xs text-zinc-600 mt-1.5">
@@ -364,7 +364,7 @@ export default function AddBookModal({ isOpen, onClose, onSuccess }: AddBookModa
             )}
 
             <div className="flex items-start gap-2.5 p-3.5 rounded-xl bg-zinc-50 border border-zinc-200/80 text-xs text-zinc-600">
-              <ShieldCheck className="w-4 h-4 text-indigo-600 flex-shrink-0 mt-0.5" aria-hidden="true" />
+              <ShieldCheck className="w-4 h-4 text-blue-600 flex-shrink-0 mt-0.5" aria-hidden="true" />
               <p>
                 New listings are reviewed by an admin before appearing publicly. You can track approval status anytime in <strong>My Profile</strong>.
               </p>

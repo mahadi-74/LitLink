@@ -15,23 +15,23 @@ export const BOOK_GENRES = [
 export function formatTransactionType(type?: string): string {
   switch (type) {
     case 'FREE_LEND':
-      return 'Free Borrow';
+      return 'Free Lend';
     case 'PAID_LEND':
-      return 'Paid Borrow';
+      return 'Paid Lend';
     case 'SELL':
       return 'For Sale';
     case 'GIVE':
-      return 'Free Gift';
+      return 'Giveaway';
     default:
-      return type || 'Free Borrow';
+      return type || 'Free Lend';
   }
 }
 
 export function formatTransactionBadge(type?: string, price?: number | null): string {
-  if (type === 'PAID_LEND') return `$${price ?? 0} to borrow`;
-  if (type === 'SELL') return `$${price ?? 0} to buy`;
-  if (type === 'GIVE') return 'Free Gift';
-  return 'Free Borrow';
+  if (type === 'PAID_LEND') return `Paid Lend · $${price ?? 0}`;
+  if (type === 'SELL') return `For Sale · $${price ?? 0}`;
+  if (type === 'GIVE') return 'Giveaway';
+  return 'Free Lend';
 }
 
 export function formatRequestVerb(type?: string): string {

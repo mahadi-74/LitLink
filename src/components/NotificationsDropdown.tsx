@@ -93,16 +93,16 @@ export function NotificationsDropdown({ onOpenExchanges, onRequestUpdated }: Not
   const getIcon = (type: string) => {
     switch (type) {
       case 'MESSAGE':
-        return <MessageCircle className="h-5 w-5 text-indigo-600" aria-hidden="true" />;
+        return <MessageCircle className="h-5 w-5 text-blue-600" aria-hidden="true" />;
       case 'BOOK_REQUEST':
       case 'REQUEST_APPROVED':
       case 'REQUEST_REJECTED':
       case 'BOOK_RECEIVED':
       case 'RETURN_REMINDER':
       case 'RETURNED':
-        return <BookOpen className="h-5 w-5 text-indigo-600" aria-hidden="true" />;
+        return <BookOpen className="h-5 w-5 text-blue-600" aria-hidden="true" />;
       default:
-        return <Bell className="h-5 w-5 text-zinc-600" aria-hidden="true" />;
+        return <Bell className="h-5 w-5 text-gray-600" aria-hidden="true" />;
     }
   };
 
@@ -114,20 +114,20 @@ export function NotificationsDropdown({ onOpenExchanges, onRequestUpdated }: Not
         aria-label={unreadCount > 0 ? `Notifications (${unreadCount} unread)` : 'Notifications'}
         aria-expanded={isOpen}
         aria-haspopup="true"
-        className="relative p-2 rounded-lg text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100 transition-colors"
+        className="relative p-2 rounded-lg text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-colors"
       >
         <Bell className="h-5 w-5" aria-hidden="true" />
         {unreadCount > 0 && (
-          <span className="absolute -top-0.5 -right-0.5 inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-xs font-bold leading-none text-white bg-indigo-600 rounded-full tabular-nums">
+          <span className="absolute -top-0.5 -right-0.5 inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-xs font-bold leading-none text-white bg-blue-600 rounded-full tabular-nums">
             {unreadCount}
           </span>
         )}
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-[calc(100vw-2rem)] sm:w-96 max-w-sm bg-white rounded-2xl shadow-overlay overflow-hidden z-50 border border-zinc-200">
-          <div className="flex justify-between items-center px-4 py-3 bg-zinc-50 border-b border-zinc-100">
-            <h3 className="font-bold text-zinc-900 text-sm">Notifications</h3>
+        <div className="absolute right-0 mt-2 w-[calc(100vw-2rem)] sm:w-96 max-w-sm bg-white rounded-xl shadow-overlay overflow-hidden z-50 border border-gray-200">
+          <div className="flex justify-between items-center px-4 py-3 bg-gray-50 border-b border-gray-200">
+            <h3 className="font-bold text-gray-900 text-sm">Notifications</h3>
             <div className="flex items-center gap-3">
               {onOpenExchanges && (
                 <button
@@ -136,7 +136,7 @@ export function NotificationsDropdown({ onOpenExchanges, onRequestUpdated }: Not
                     setIsOpen(false);
                     onOpenExchanges();
                   }}
-                  className="text-xs text-zinc-700 hover:text-zinc-900 font-semibold underline underline-offset-2"
+                  className="text-xs text-gray-700 hover:text-gray-900 font-semibold underline underline-offset-2"
                 >
                   Exchanges
                 </button>
@@ -145,7 +145,7 @@ export function NotificationsDropdown({ onOpenExchanges, onRequestUpdated }: Not
                 <button
                   type="button"
                   onClick={() => handleMarkRead('all')}
-                  className="text-xs text-indigo-700 hover:text-indigo-900 font-semibold"
+                  className="text-xs text-blue-700 hover:text-blue-900 font-semibold"
                 >
                   Mark all read
                 </button>
@@ -178,7 +178,7 @@ export function NotificationsDropdown({ onOpenExchanges, onRequestUpdated }: Not
                   return (
                     <div
                       key={notification.id}
-                      className={`p-4 flex gap-3 hover:bg-zinc-50 transition-colors ${!notification.is_read ? 'bg-indigo-50/40' : ''}`}
+                      className={`p-4 flex gap-3 hover:bg-gray-50 transition-colors ${!notification.is_read ? 'bg-blue-50/40' : ''}`}
                     >
                       <div className="flex-shrink-0 mt-0.5">{getIcon(notification.type)}</div>
                       <div className="flex-1 min-w-0">
@@ -223,7 +223,7 @@ export function NotificationsDropdown({ onOpenExchanges, onRequestUpdated }: Not
                           <button
                             type="button"
                             onClick={(e) => handleMarkRead(notification.id, e)}
-                            className="p-2 rounded-lg text-zinc-600 hover:text-indigo-700 hover:bg-zinc-100 transition-colors"
+                            className="p-2 rounded-lg text-gray-600 hover:text-blue-700 hover:bg-gray-100 transition-colors"
                             aria-label="Mark notification as read"
                             title="Mark as read"
                           >

@@ -34,7 +34,7 @@ export default function Toast({ toast, onDismiss }: ToastProps) {
         className={`flex items-start gap-3 p-3.5 rounded-xl shadow-overlay border ${
           isError
             ? 'bg-red-50 border-red-200 text-red-900'
-            : 'bg-zinc-900 border-zinc-800 text-white'
+            : 'bg-gray-900 border-gray-800 text-white'
         }`}
       >
         {isError ? (
@@ -52,7 +52,7 @@ export default function Toast({ toast, onDismiss }: ToastProps) {
                 onDismiss();
               }}
               className={`mt-2 text-xs font-bold underline underline-offset-4 ${
-                isError ? 'text-red-800 hover:text-red-950' : 'text-indigo-300 hover:text-white'
+                isError ? 'text-red-800 hover:text-red-950' : 'text-blue-300 hover:text-white'
               }`}
             >
               {toast.actionLabel}
@@ -64,7 +64,7 @@ export default function Toast({ toast, onDismiss }: ToastProps) {
           onClick={onDismiss}
           aria-label="Dismiss notification"
           className={`p-1 rounded-lg transition-colors ${
-            isError ? 'text-red-700 hover:bg-red-100' : 'text-zinc-300 hover:text-white hover:bg-zinc-800'
+            isError ? 'text-red-700 hover:bg-red-100' : 'text-gray-300 hover:text-white hover:bg-gray-800'
           }`}
         >
           <X className="w-4 h-4" aria-hidden="true" />

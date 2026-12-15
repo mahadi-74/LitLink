@@ -10,6 +10,7 @@ import { X, CheckCircle2, AlertCircle, RotateCcw, MessageCircle, BookOpen } from
 
 interface ProfileModalProps {
   isOpen: boolean;
+  initialTab?: 'books' | 'exchanges';
   onClose: () => void;
   onSuccess: () => void;
   userProfile?: any;
@@ -19,6 +20,7 @@ interface ProfileModalProps {
 
 export default function ProfileModal({
   isOpen,
+  initialTab = 'books',
   onClose,
   onSuccess,
   userProfile,
@@ -28,7 +30,11 @@ export default function ProfileModal({
   const [address, setAddress] = useState('');
   const [loading, setLoading] = useState(false);
   const [statusMessage, setStatusMessage] = useState<{ type: 'success' | 'warning' | 'error'; text: string } | null>(null);
-  const [activeSection, setActiveSection] = useState<'books' | 'exchanges'>('books');
+  const [activeSection, setActiveSection] = useState<'books' | 'exchanges'>(initialTab);
+
+  useEffect(() => {
+    if (isOpen) setActiveSection(initialTab);
+  }, [isOpen, initialTab]);
 
   const [requestsData, setRequestsData] = useState<{ incoming: any[]; outgoing: any[] }>({ incoming: [], outgoing: [] });
   const [requestsLoading, setRequestsLoading] = useState(false);
@@ -145,7 +151,7 @@ export default function ProfileModal({
     >
       <div className="bg-white rounded-2xl border border-zinc-200 max-w-2xl w-full p-6 sm:p-8 shadow-overlay max-h-[90vh] overflow-y-auto animate-scale-in">
         <div className="flex justify-between items-center mb-6">
-          <h2 id="profile-modal-title" className="text-2xl font-bold text-zinc-900 tracking-tight">
+          <h2 id="profile-modal-title" className="font-serif text-2xl font-bold text-gray-900 tracking-tight">
             My Profile &amp; Exchanges
           </h2>
           <button
@@ -159,7 +165,7 @@ export default function ProfileModal({
         </div>
 
         <div className="mb-6 pb-6 border-b border-zinc-200 flex items-center gap-4">
-          <div className="w-14 h-14 bg-zinc-900 text-white rounded-full flex items-center justify-center text-xl font-bold shadow-resting flex-shrink-0">
+          <div className="w-14 h-14 bg-blue-600 text-white rounded-full flex items-center justify-center text-xl font-bold shadow-resting flex-shrink-0">
             {userProfile?.username?.charAt(0).toUpperCase() || 'U'}
           </div>
           <div className="min-w-0">
@@ -179,13 +185,13 @@ export default function ProfileModal({
               type="text"
               value={address}
               onChange={(e) => setAddress(e.target.value)}
-              className="flex-1 px-4 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl focus:bg-white focus:border-indigo-600 transition-colors text-zinc-900"
+              className="flex-1 px-4 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl focus:bg-white focus:border-blue-600 transition-colors text-zinc-900"
               placeholder="e.g. 10001, New York"
             />
             <button
               type="submit"
               disabled={loading}
-              className="px-6 py-2.5 rounded-xl font-bold text-white bg-zinc-900 hover:bg-zinc-800 active:scale-[0.98] disabled:opacity-50 shadow-resting transition"
+              className="px-6 py-2.5 rounded-xl font-bold text-white bg-blue-600 hover:bg-blue-700 active:scale-[0.98] disabled:opacity-50 shadow-resting transition"
             >
               {loading ? 'Saving...' : 'Save Location'}
             </button>
@@ -243,7 +249,7 @@ export default function ProfileModal({
           >
             <span>Exchanges &amp; Requests</span>
             {actionableIncomingCount > 0 && (
-              <span className="px-2 py-0.5 text-xs font-bold rounded-full bg-indigo-600 text-white tabular-nums">
+              <span className="px-2 py-0.5 text-xs font-bold rounded-full bg-blue-600 text-white tabular-nums">
                 {actionableIncomingCount}
               </span>
             )}
@@ -346,7 +352,7 @@ export default function ProfileModal({
                                 req.status === 'PENDING'
                                   ? 'bg-amber-50 text-amber-700'
                                   : req.status === 'APPROVED'
-                                    ? 'bg-indigo-50 text-indigo-600'
+                                    ? 'bg-blue-50 text-blue-700'
                                     : req.status === 'RETURNED'
                                       ? 'bg-emerald-50 text-emerald-700'
                                       : 'bg-red-50 text-red-600'
@@ -435,7 +441,7 @@ export default function ProfileModal({
                                 req.status === 'PENDING'
                                   ? 'bg-amber-50 text-amber-700'
                                   : req.status === 'APPROVED'
-                                    ? 'bg-indigo-50 text-indigo-600'
+                                    ? 'bg-blue-50 text-blue-700'
                                     : req.status === 'RETURNED'
                                       ? 'bg-emerald-50 text-emerald-700'
                                       : 'bg-red-50 text-red-600'

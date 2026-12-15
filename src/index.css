@@ -4,34 +4,55 @@
 
 @layer base {
   :root {
-    --color-charcoal-ink: #18181b;
-    --color-charcoal-hover: #27272a;
-    --color-bookmark-indigo: #4f46e5;
-    --color-bookmark-wash: #eef2ff;
-    --color-paper-tint: #fafafa;
-    --color-crisp-leaf: #ffffff;
-    --color-soft-folio: #f4f4f5;
-    --color-ledger-hairline: #e4e4e7;
-    --color-slate-ash: #52525b;
-    --color-stone-caption: #71717a;
-    --color-meadow-emerald: #059669;
-    --color-meadow-tint: #ecfdf5;
-    --color-ochre-amber: #b45309;
-    --color-ochre-tint: #fffbeb;
-    --color-crimson-alert: #dc2626;
-    --color-crimson-tint: #fef2f2;
-    --shadow-resting: 0 1px 2px rgba(24, 24, 27, 0.05);
-    --shadow-lift: 0 8px 24px -6px rgba(24, 24, 27, 0.08);
-    --shadow-overlay: 0 20px 40px -12px rgba(24, 24, 27, 0.18);
+    --color-library-cobalt: #2563eb;
+    --color-cobalt-deep: #1d4ed8;
+    --color-cobalt-wash: #eff6ff;
+    --color-catalog-white: #ffffff;
+    --color-shelf-tint: #f9fafb;
+    --color-cover-well: #f3f4f6;
+    --color-catalog-ink: #111827;
+    --color-reading-slate: #4b5563;
+    --color-catalog-rule: #e5e7eb;
+    --color-input-edge: #d1d5db;
+    --color-available-emerald: #047857;
+    --color-available-tint: #ecfdf5;
+    --color-pending-amber: #b45309;
+    --color-pending-tint: #fffbeb;
+    --color-alert-crimson: #dc2626;
+    --color-alert-tint: #fef2f2;
+    --shadow-resting: 0 1px 2px rgba(17, 24, 39, 0.05);
+    --shadow-lift: 0 10px 24px -8px rgba(17, 24, 39, 0.12);
+    --shadow-overlay: 0 20px 40px -12px rgba(17, 24, 39, 0.20);
   }
 
   html {
     scroll-behavior: smooth;
+    scrollbar-color: var(--color-input-edge) var(--color-shelf-tint);
+    scrollbar-width: thin;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--color-shelf-tint);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-input-edge);
+    border-radius: 9999px;
+    border: 2px solid var(--color-shelf-tint);
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-reading-slate);
   }
 
   body {
-    @apply bg-zinc-50 text-zinc-900 font-sans antialiased selection:bg-zinc-900 selection:text-white;
-    caret-color: var(--color-bookmark-indigo);
+    @apply bg-white text-gray-900 font-sans antialiased selection:bg-blue-600 selection:text-white;
+    caret-color: var(--color-library-cobalt);
   }
 
   h1,
@@ -41,11 +62,16 @@
   }
 
   a,
+  button {
+    text-underline-offset: 4px;
+  }
+
+  a,
   button,
   input,
   select,
   textarea {
-    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2;
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2;
   }
 }
 

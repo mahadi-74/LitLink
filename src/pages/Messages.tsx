@@ -219,7 +219,7 @@ export default function Messages({ user, targetUserUid, targetUserName, onLoginC
                     <div className="flex items-center gap-3">
                       <div
                         className={`w-10 h-10 rounded-full flex items-center justify-center font-bold flex-shrink-0 ${
-                          isActive ? 'bg-zinc-800 text-white' : 'bg-indigo-100 text-indigo-700'
+                          isActive ? 'bg-blue-600 text-white' : 'bg-blue-50 text-blue-700'
                         }`}
                       >
                         <UserIcon className="w-5 h-5" aria-hidden="true" />
@@ -254,7 +254,7 @@ export default function Messages({ user, targetUserUid, targetUserName, onLoginC
                 >
                   <ArrowLeft className="w-5 h-5" aria-hidden="true" />
                 </button>
-                <div className="w-9 h-9 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center flex-shrink-0">
+                <div className="w-9 h-9 rounded-full bg-blue-50 text-blue-700 flex items-center justify-center flex-shrink-0">
                   <UserIcon className="w-4 h-4" aria-hidden="true" />
                 </div>
                 <div className="min-w-0">
@@ -309,13 +309,13 @@ export default function Messages({ user, targetUserUid, targetUserName, onLoginC
                   value={newMessage}
                   onChange={(e) => setNewMessage(e.target.value)}
                   placeholder="Write a message..."
-                  className="flex-1 px-4 py-2.5 bg-zinc-50 border border-zinc-200 rounded-full focus:bg-white focus:border-indigo-600 transition-colors text-sm text-zinc-900"
+                  className="flex-1 px-4 py-2.5 bg-zinc-50 border border-zinc-200 rounded-full focus:bg-white focus:border-blue-600 transition-colors text-sm text-zinc-900"
                 />
                 <button
                   type="submit"
                   disabled={!newMessage.trim() || sending}
                   aria-label="Send message"
-                  className="bg-zinc-900 text-white p-3 rounded-full hover:bg-zinc-800 active:scale-[0.98] transition disabled:opacity-50 flex-shrink-0"
+                  className="bg-blue-600 text-white p-3 rounded-full hover:bg-blue-700 active:scale-[0.98] transition disabled:opacity-50 flex-shrink-0"
                 >
                   <Send className="w-4 h-4" aria-hidden="true" />
                 </button>

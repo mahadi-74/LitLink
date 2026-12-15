@@ -55,7 +55,8 @@ Unlike unstructured social-media book groups or generic used-book classifieds, L
 
 - **Name:** `LitLink` (`LitLink: Localized Community Book Sharing`).
 - **Core motto & voice:** *"Books are meant to be shared, not stored. Knowledge grows when it moves."* — warm, community-minded, direct, and grounded in three pillars: **Save Money**, **Reduce Waste**, and **Grow Together**.
-- **Existing brand assets:** Uses the `LitLink` wordmark paired with an open-book icon (`lucide-react` `BookOpen`); no custom standalone SVG/PNG logo asset exists in the repo yet.
+- **Existing brand assets:** Uses the `LitLink` wordmark paired with an open-book icon (`lucide-react` `BookOpen`) and custom SVG favicon (`public/favicon.svg`).
+- **Visual craft benchmark (standing preference):** Clean, trustworthy modern library & book discovery catalog sitting alongside **Libby / OverDrive**, **Bookshop.org**, and **StoryGraph**—crisp white and cool daylight surfaces, classic serif display paired with clear humanist sans-serif UI, and library cobalt blue (`#2563eb`) primary actions without decorative SaaS gimmicks.
 
 ## Evidence on Hand
 

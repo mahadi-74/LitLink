@@ -93,15 +93,15 @@ export default function Auth() {
   return (
     <main className="w-full flex flex-col items-center justify-center p-6 font-sans text-zinc-600 animate-fade-in">
       <div className="flex items-center gap-2.5 mb-6">
-        <div className="bg-zinc-900 text-white p-2 rounded-lg">
+        <div className="bg-blue-600 text-white p-2 rounded-lg shadow-resting">
           <BookOpen className="h-5 w-5" aria-hidden="true" />
         </div>
-        <span className="text-2xl font-extrabold tracking-tight text-zinc-900">LitLink</span>
+        <span className="text-2xl font-bold tracking-tight text-gray-900">LitLink</span>
       </div>
 
-      <div className="w-full max-w-[440px] bg-white p-7 sm:p-9 rounded-2xl shadow-resting border border-zinc-200">
+      <div className="w-full max-w-[440px] bg-white p-7 sm:p-9 rounded-xl shadow-resting border border-gray-200">
         <div className="mb-7 text-center">
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-zinc-900 mb-2 tracking-tight">
+          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-gray-900 mb-2 tracking-tight">
             {isSignUp ? 'Create an account' : 'Welcome back'}
           </h1>
           <p className="text-sm text-zinc-600">
@@ -244,7 +244,7 @@ export default function Auth() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full mt-2 py-2.5 px-4 rounded-xl shadow-sm text-sm font-bold text-white bg-zinc-900 hover:bg-zinc-800 disabled:opacity-50 transition-colors"
+            className="w-full mt-2 py-2.5 px-4 rounded-lg shadow-resting text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 active:scale-[0.98] disabled:opacity-50 transition"
           >
             {loading ? 'Please wait...' : isSignUp ? 'Create Account' : 'Sign In'}
           </button>
@@ -282,7 +282,7 @@ export default function Auth() {
             <button
               type="button"
               onClick={handleToggleMode}
-              className="text-zinc-900 hover:underline font-bold transition-colors"
+              className="text-blue-700 hover:underline font-semibold transition-colors"
             >
               {isSignUp ? 'Sign In' : 'Sign Up'}
             </button>

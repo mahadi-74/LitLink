@@ -395,31 +395,25 @@ export default function Dashboard({ user, onLoginClick }: DashboardProps) {
       {/* Sticky Single-Row Library Header */}
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-gray-200 shadow-resting">
         <div className="max-w-6xl mx-auto h-[68px] flex justify-between items-center px-4 sm:px-6 gap-4">
-          <button
-            type="button"
-            onClick={() => navigateTab('home')}
-            className="flex items-center gap-2.5 text-left rounded-lg flex-shrink-0"
+          <a
+            href="#home"
+            onClick={(e) => {
+              e.preventDefault();
+              navigateTab('home');
+            }}
+            aria-current={currentTab === 'home' ? 'page' : undefined}
             aria-label="LitLink Home"
+            className="flex items-center gap-2.5 text-left rounded-lg flex-shrink-0 group cursor-pointer"
           >
-            <div className="bg-blue-600 text-white p-1.5 rounded-lg shadow-resting">
+            <div className="bg-blue-600 text-white p-1.5 rounded-lg shadow-resting group-hover:bg-blue-700 transition-colors">
               <BookOpen className="h-5 w-5" aria-hidden="true" />
             </div>
-            <span className="text-xl font-bold tracking-tight text-gray-900">LitLink</span>
-          </button>
+            <span className="text-xl font-bold tracking-tight text-gray-900 group-hover:text-blue-700 transition-colors">
+              LitLink
+            </span>
+          </a>
 
           <nav className="hidden md:flex items-center gap-6 lg:gap-7 h-full" aria-label="Main navigation">
-            <button
-              type="button"
-              onClick={() => navigateTab('home')}
-              aria-current={currentTab === 'home' ? 'page' : undefined}
-              className={`h-full inline-flex items-center text-sm transition-colors border-b-2 ${
-                currentTab === 'home'
-                  ? 'border-blue-600 text-gray-900 font-semibold'
-                  : 'border-transparent text-gray-600 hover:text-gray-900 font-medium'
-              }`}
-            >
-              Home
-            </button>
             <button
               type="button"
               onClick={() => navigateTab('search')}
@@ -572,15 +566,6 @@ export default function Dashboard({ user, onLoginClick }: DashboardProps) {
             aria-label="Mobile navigation"
             className="md:hidden absolute top-full left-0 right-0 bg-white border-b border-gray-200 shadow-overlay py-4 px-5 flex flex-col gap-2.5 z-50"
           >
-            <button
-              type="button"
-              onClick={() => navigateTab('home')}
-              className={`text-base font-semibold text-left py-1.5 ${
-                currentTab === 'home' ? 'text-blue-700' : 'text-gray-700'
-              }`}
-            >
-              Home
-            </button>
             <button
               type="button"
               onClick={() => navigateTab('search')}

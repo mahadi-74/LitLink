@@ -43,6 +43,7 @@ interface UploadedPhoto {
 
 type FieldErrors = Partial<Record<'title' | 'author' | 'isbn' | 'price' | 'cover', string>>;
 
+const MIN_IMAGES = 1;
 const MAX_IMAGES = 5;
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const ALLOWED_IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
@@ -107,6 +108,7 @@ export default function AddBookModal({ isOpen, onClose, onSuccess }: AddBookModa
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const coverDropzoneRef = useRef<HTMLLabelElement>(null);
   const titleInputRef = useRef<HTMLInputElement>(null);
   const authorInputRef = useRef<HTMLInputElement>(null);
   const isbnInputRef = useRef<HTMLInputElement>(null);
@@ -168,7 +170,6 @@ export default function AddBookModal({ isOpen, onClose, onSuccess }: AddBookModa
     const remaining = MAX_IMAGES - photos.length;
     if (remaining <= 0) {
       const msg = `You can upload up to ${MAX_IMAGES} photos per listing.`;
-      setError(msg);
       setFieldErrors((prev) => ({ ...prev, cover: msg }));
       resetFileInput();
       return;
@@ -221,7 +222,6 @@ export default function AddBookModal({ isOpen, onClose, onSuccess }: AddBookModa
       }
       if (warnings.length > 0) {
         const msg = warnings.join(' ');
-        setError(msg);
         setFieldErrors((prev) => ({ ...prev, cover: msg }));
       }
     } finally {
@@ -285,6 +285,9 @@ export default function AddBookModal({ isOpen, onClose, onSuccess }: AddBookModa
         errors.price = 'Enter an amount of at least ৳1.';
       }
     }
+    if (photos.length < MIN_IMAGES) {
+      errors.cover = 'Please upload at least 1 photo of the book.';
+    }
     return errors;
   };
 
@@ -293,6 +296,10 @@ export default function AddBookModal({ isOpen, onClose, onSuccess }: AddBookModa
     else if (errors.author) authorInputRef.current?.focus();
     else if (errors.isbn) isbnInputRef.current?.focus();
     else if (errors.price) priceInputRef.current?.focus();
+    else if (errors.cover) {
+      coverDropzoneRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      fileInputRef.current?.focus();
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -317,7 +324,7 @@ export default function AddBookModal({ isOpen, onClose, onSuccess }: AddBookModa
         const imgBbApiKey = import.meta.env.VITE_IMGBB_API_KEY;
         if (!imgBbApiKey) {
           throw new Error(
-            'Cover image upload is temporarily unavailable. You can still submit your book without photos.'
+            'Photo upload is temporarily unavailable. Please try again later.'
           );
         }
 
@@ -350,6 +357,10 @@ export default function AddBookModal({ isOpen, onClose, onSuccess }: AddBookModa
         }
       }
 
+      if (uploadedUrls.length < MIN_IMAGES) {
+        throw new Error('Please upload at least 1 photo of the book.');
+      }
+
       setUploadProgress(null);
       const submittedTitle = formData.title.trim();
       const submittedAuthor = formData.author.trim();
@@ -366,7 +377,7 @@ export default function AddBookModal({ isOpen, onClose, onSuccess }: AddBookModa
           isbn: submittedIsbn || null,
           transaction_type: formData.transaction_type,
           price: submittedPrice,
-          cover_url: uploadedUrls[0] ?? null,
+          cover_url: uploadedUrls[0],
           cover_urls: uploadedUrls,
         }),
       });
@@ -476,7 +487,7 @@ export default function AddBookModal({ isOpen, onClose, onSuccess }: AddBookModa
                     htmlFor="book-cover-input"
                     className="text-sm font-semibold text-gray-900"
                   >
-                    Photos
+                    Photos <span className="text-red-600" aria-hidden="true">*</span>
                   </label>
                   <span className="text-xs font-medium text-gray-600 tabular-nums">
                     {photos.length} / {MAX_IMAGES}
@@ -488,6 +499,10 @@ export default function AddBookModal({ isOpen, onClose, onSuccess }: AddBookModa
                   id="book-cover-input"
                   type="file"
                   multiple
+                  required
+                  aria-required="true"
+                  aria-invalid={Boolean(fieldErrors.cover)}
+                  aria-describedby={fieldErrors.cover ? 'book-cover-error' : undefined}
                   className="sr-only"
                   accept="image/png,image/jpeg,image/webp"
                   disabled={loading || compressingImage || photos.length >= MAX_IMAGES}
@@ -582,6 +597,7 @@ export default function AddBookModal({ isOpen, onClose, onSuccess }: AddBookModa
                   </div>
                 ) : (
                   <label
+                    ref={coverDropzoneRef}
                     htmlFor="book-cover-input"
                     onDragOver={handleDragOver}
                     onDragLeave={handleDragLeave}
@@ -616,6 +632,12 @@ export default function AddBookModal({ isOpen, onClose, onSuccess }: AddBookModa
                     <p className="text-xs text-gray-600 mt-1.5">PNG, JPG, WEBP · max 5 MB</p>
                     <p className="text-xs text-gray-600">Auto-resized to WebP</p>
                   </label>
+                )}
+
+                {fieldErrors.cover && (
+                  <p id="book-cover-error" role="alert" className="text-xs font-medium text-red-700 mt-1.5">
+                    {fieldErrors.cover}
+                  </p>
                 )}
               </div>
 

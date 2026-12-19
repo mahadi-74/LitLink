@@ -36,7 +36,7 @@ Unlike unstructured social-media book groups or generic used-book classifieds, L
 - **Confirmed capabilities:**
   - Public browsing and featured showcase of approved available books (`Dashboard`).
   - Advanced search by title/keyword, genre, transaction type (`FREE_LEND`, `PAID_LEND`, `SELL`, `GIVE`), max price (`৳` BDT), and distance radius (`km`) via Haversine calculation (`SearchBooks`).
-  - Book listing with cover upload (`ImgBB`), condition (`NEW`, `GOOD`, `FAIR`, `POOR`), optional ISBN, and transaction mode/price (`AddBookModal`).
+  - Book listing with 1–5 required compressed WebP photos (`ImgBB`), condition (`NEW`, `GOOD`, `FAIR`, `POOR`), optional ISBN, and transaction mode/price (`AddBookModal`).
   - Admin moderation queue (`AdminPanel`) where every new book starts as `is_approved = false` until approved or rejected/deleted.
   - Transactional request lifecycle (`PENDING` → `APPROVED` / `REJECTED` → `RETURNED`) synchronized with book status and in-app notifications (`NotificationsDropdown`).
   - Real-time 1-to-1 chat threads stored in Firestore (`Messages`).

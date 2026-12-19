@@ -154,6 +154,7 @@ app.get('/api/books', async (req, res) => {
 
 const VALID_CONDITIONS = new Set(['NEW', 'GOOD', 'FAIR', 'POOR']);
 const VALID_TRANSACTION_TYPES = new Set(['FREE_LEND', 'PAID_LEND', 'SELL', 'GIVE']);
+const MIN_COVER_IMAGES = 1;
 const MAX_COVER_IMAGES = 5;
 
 app.post('/api/books', authenticateUser, async (req, res) => {
@@ -217,7 +218,10 @@ app.post('/api/books', authenticateUser, async (req, res) => {
       }
     }
 
-    const safeCoverUrl: string | null = safeCoverUrls[0] ?? null;
+    if (safeCoverUrls.length < MIN_COVER_IMAGES) {
+      return res.status(400).json({ error: 'Please upload at least 1 photo of the book.' });
+    }
+    const safeCoverUrl = safeCoverUrls[0];
 
     const dbUser = await prisma.user.findUnique({ where: { firebase_uid: user.uid } });
     if (!dbUser) return res.status(404).json({ error: 'User not found' });

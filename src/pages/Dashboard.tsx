@@ -183,12 +183,21 @@ export default function Dashboard({ user, onLoginClick }: DashboardProps) {
     syncAndFetch();
   }, [syncUserProfile, fetchBooks]);
 
-  // Auto-advance curated featured spotlight (pauses on hover/focus & prefers-reduced-motion)
+  const anyModalOpen = isAddModalOpen || isProfileModalOpen || Boolean(pendingRequestBook);
+
+  // Auto-advance curated featured spotlight (pauses on hover/focus, open modal, & prefers-reduced-motion)
   useEffect(() => {
     const prefersReduced =
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced || isCarouselPaused || currentTab !== 'home' || loading || books.length <= 1) {
+    if (
+      prefersReduced ||
+      isCarouselPaused ||
+      anyModalOpen ||
+      currentTab !== 'home' ||
+      loading ||
+      books.length <= 1
+    ) {
       return;
     }
     const numFeatured = Math.min(6, books.length);
@@ -196,21 +205,21 @@ export default function Dashboard({ user, onLoginClick }: DashboardProps) {
       setActiveFeaturedIndex((prev) => (prev + 1) % numFeatured);
     }, 6500);
     return () => clearInterval(intervalId);
-  }, [currentTab, loading, books.length, isCarouselPaused]);
+  }, [currentTab, loading, books.length, isCarouselPaused, anyModalOpen]);
 
-  // Auto-advance hero editorial banners (pauses on hover/focus & prefers-reduced-motion)
+  // Auto-advance hero editorial banners (pauses on hover/focus, open modal, & prefers-reduced-motion)
   useEffect(() => {
     const prefersReduced =
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced || isBannerPaused || currentTab !== 'home') {
+    if (prefersReduced || isBannerPaused || anyModalOpen || currentTab !== 'home') {
       return;
     }
     const intervalId = setInterval(() => {
       setActiveBannerIndex((prev) => (prev + 1) % 3);
     }, 7000);
     return () => clearInterval(intervalId);
-  }, [currentTab, isBannerPaused]);
+  }, [currentTab, isBannerPaused, anyModalOpen]);
 
   const handleSignOut = () => {
     auth.signOut();
@@ -226,6 +235,11 @@ export default function Dashboard({ user, onLoginClick }: DashboardProps) {
     }
     setIsAddModalOpen(true);
   };
+
+  const handleCloseAddModal = useCallback(() => setIsAddModalOpen(false), []);
+  const handleCloseProfileModal = useCallback(() => setIsProfileModalOpen(false), []);
+  const handleCancelRequest = useCallback(() => setPendingRequestBook(null), []);
+  const handleDismissToast = useCallback(() => setToast(null), []);
 
   const scrollToSection = (sectionId: string) => {
     setCurrentTab('home');
@@ -1408,12 +1422,12 @@ export default function Dashboard({ user, onLoginClick }: DashboardProps) {
         }
         loading={Boolean(requestingId)}
         onConfirm={confirmBookRequest}
-        onCancel={() => setPendingRequestBook(null)}
+        onCancel={handleCancelRequest}
       />
 
       <AddBookModal
         isOpen={isAddModalOpen}
-        onClose={() => setIsAddModalOpen(false)}
+        onClose={handleCloseAddModal}
         onSuccess={(message) => {
           fetchBooks();
           syncUserProfile();
@@ -1429,7 +1443,7 @@ export default function Dashboard({ user, onLoginClick }: DashboardProps) {
       <ProfileModal
         isOpen={isProfileModalOpen}
         initialTab={profileInitialTab}
-        onClose={() => setIsProfileModalOpen(false)}
+        onClose={handleCloseProfileModal}
         userProfile={userProfile}
         onSuccess={() => {
           syncUserProfile();
@@ -1439,7 +1453,7 @@ export default function Dashboard({ user, onLoginClick }: DashboardProps) {
         onMessageUser={handleMessageOwner}
       />
 
-      <Toast toast={toast} onDismiss={() => setToast(null)} />
+      <Toast toast={toast} onDismiss={handleDismissToast} />
     </div>
   );
 }

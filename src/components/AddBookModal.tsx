@@ -114,6 +114,11 @@ export default function AddBookModal({ isOpen, onClose, onSuccess }: AddBookModa
   const isbnInputRef = useRef<HTMLInputElement>(null);
   const priceInputRef = useRef<HTMLInputElement>(null);
   const previouslyFocusedRef = useRef<HTMLElement | null>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+  const loadingRef = useRef(loading);
+  loadingRef.current = loading;
+  const backdropMouseDownRef = useRef(false);
 
   const needsPrice =
     formData.transaction_type === 'PAID_LEND' || formData.transaction_type === 'SELL';
@@ -131,7 +136,7 @@ export default function AddBookModal({ isOpen, onClose, onSuccess }: AddBookModa
     }, 30);
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !loading) onClose();
+      if (e.key === 'Escape' && !loadingRef.current) onCloseRef.current();
     };
     document.addEventListener('keydown', onKeyDown);
 
@@ -141,7 +146,7 @@ export default function AddBookModal({ isOpen, onClose, onSuccess }: AddBookModa
       document.body.style.overflow = prevOverflow;
       previouslyFocusedRef.current?.focus?.();
     };
-  }, [isOpen, loading, onClose]);
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -436,8 +441,14 @@ export default function AddBookModal({ isOpen, onClose, onSuccess }: AddBookModa
       aria-modal="true"
       aria-labelledby="add-book-modal-title"
       aria-describedby="add-book-modal-subtitle"
+      onMouseDown={(e) => {
+        backdropMouseDownRef.current = e.target === e.currentTarget;
+      }}
       onClick={(e) => {
-        if (e.target === e.currentTarget && !loading) onClose();
+        if (backdropMouseDownRef.current && e.target === e.currentTarget && !loading) {
+          onClose();
+        }
+        backdropMouseDownRef.current = false;
       }}
     >
       <div className="bg-white rounded-t-2xl sm:rounded-xl shadow-overlay border border-gray-200 w-full max-w-2xl max-h-[94vh] flex flex-col overflow-hidden animate-scale-in">
@@ -466,7 +477,7 @@ export default function AddBookModal({ isOpen, onClose, onSuccess }: AddBookModa
         </div>
 
         {/* Scrollable Form Body + Pinned Footer */}
-        <form onSubmit={handleSubmit} noValidate className="flex flex-col flex-1 min-h-0">
+        <form onSubmit={handleSubmit} noValidate autoComplete="off" className="flex flex-col flex-1 min-h-0">
           <div className="p-5 sm:p-6 overflow-y-auto flex-1 space-y-4">
             {error && (
               <div
@@ -656,6 +667,7 @@ export default function AddBookModal({ isOpen, onClose, onSuccess }: AddBookModa
                     required
                     type="text"
                     name="title"
+                    autoComplete="off"
                     value={formData.title}
                     onChange={handleChange}
                     aria-invalid={Boolean(fieldErrors.title)}
@@ -683,6 +695,7 @@ export default function AddBookModal({ isOpen, onClose, onSuccess }: AddBookModa
                     required
                     type="text"
                     name="author"
+                    autoComplete="off"
                     value={formData.author}
                     onChange={handleChange}
                     aria-invalid={Boolean(fieldErrors.author)}
@@ -741,6 +754,7 @@ export default function AddBookModal({ isOpen, onClose, onSuccess }: AddBookModa
                       id="book-isbn-input"
                       type="text"
                       name="isbn"
+                      autoComplete="off"
                       value={formData.isbn}
                       onChange={handleChange}
                       aria-invalid={Boolean(fieldErrors.isbn)}
@@ -852,6 +866,8 @@ export default function AddBookModal({ isOpen, onClose, onSuccess }: AddBookModa
                         step="1"
                         inputMode="numeric"
                         name="price"
+                        autoComplete="off"
+                        onWheel={(e) => e.currentTarget.blur()}
                         value={formData.price}
                         onChange={handleChange}
                         aria-invalid={Boolean(fieldErrors.price)}

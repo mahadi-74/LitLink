@@ -15,6 +15,7 @@ export interface BookItem {
   is_approved?: boolean;
   price?: number | null;
   cover_url?: string | null;
+  cover_urls?: string[];
   added_at?: string;
   distance_km?: number | null;
   owner?: {
@@ -44,7 +45,14 @@ export default function BookCard({
   const actionLabel = formatRequestVerb(book.transaction_type);
   const [imgError, setImgError] = useState(false);
   const [imgLoaded, setImgLoaded] = useState(false);
-  const showCover = Boolean(book.cover_url && !imgError);
+  const allPhotos =
+    Array.isArray(book.cover_urls) && book.cover_urls.length > 0
+      ? book.cover_urls
+      : book.cover_url
+        ? [book.cover_url]
+        : [];
+  const primaryPhoto = allPhotos[0] ?? null;
+  const showCover = Boolean(primaryPhoto && !imgError);
 
   return (
     <article className="bg-white rounded-xl border border-gray-200 shadow-resting hover:shadow-lift hover:border-gray-300 overflow-hidden transition-all duration-200 flex flex-col h-full">
@@ -54,7 +62,7 @@ export default function BookCard({
             <div className="absolute inset-3 rounded-lg bg-gray-200/70 animate-pulse" aria-hidden="true" />
           )}
           <img
-            src={book.cover_url!}
+            src={primaryPhoto!}
             alt={`Cover of ${book.title} by ${book.author}`}
             className={`relative z-10 max-w-full max-h-full object-contain drop-shadow-sm transition-opacity duration-300 ${
               imgLoaded ? 'opacity-100' : 'opacity-0'
@@ -62,6 +70,11 @@ export default function BookCard({
             onLoad={() => setImgLoaded(true)}
             onError={() => setImgError(true)}
           />
+          {allPhotos.length > 1 && (
+            <span className="absolute bottom-2 right-2 z-20 px-2 py-0.5 rounded-full bg-gray-900/75 text-white text-xs font-semibold tabular-nums backdrop-blur-sm">
+              {allPhotos.length} photos
+            </span>
+          )}
         </div>
       ) : (
         <div className={`${compact ? 'h-40' : 'h-44'} bg-gray-100 flex flex-col items-center justify-center p-4 text-center border-b border-gray-200/80`}>

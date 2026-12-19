@@ -206,7 +206,7 @@ export default function SearchBooks({
 
           <div>
             <label htmlFor="search-max-price-input" className="block text-sm font-semibold text-zinc-700 mb-1.5">
-              Max Price ($)
+              Max Price (৳)
             </label>
             <input
               id="search-max-price-input"

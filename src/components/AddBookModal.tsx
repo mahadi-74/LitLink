@@ -7,6 +7,7 @@ import {
   BookOpen,
   ChevronDown,
   Image as ImageIcon,
+  Plus,
   ShieldCheck,
   Upload,
   X,
@@ -31,8 +32,18 @@ interface FormState {
   price: string;
 }
 
+interface UploadedPhoto {
+  id: string;
+  file: File;
+  preview: string;
+  originalSize: number;
+  compressedSize: number;
+  format: 'webp' | 'jpeg' | 'original';
+}
+
 type FieldErrors = Partial<Record<'title' | 'author' | 'isbn' | 'price' | 'cover', string>>;
 
+const MAX_IMAGES = 5;
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const ALLOWED_IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
 
@@ -72,20 +83,26 @@ function isValidIsbn(raw: string): boolean {
   return /^(?:\d{9}[\dXx]|\d{13})$/.test(cleaned);
 }
 
+function readAsDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      if (typeof reader.result === 'string') resolve(reader.result);
+      else reject(new Error('Could not read image preview.'));
+    };
+    reader.onerror = () => reject(new Error('Could not read image preview.'));
+    reader.readAsDataURL(file);
+  });
+}
+
 export default function AddBookModal({ isOpen, onClose, onSuccess }: AddBookModalProps) {
   const [formData, setFormData] = useState<FormState>(INITIAL_FORM);
-  const [imageFile, setImageFile] = useState<File | null>(null);
-  const [imagePreview, setImagePreview] = useState<string | null>(null);
-  const [imageStats, setImageStats] = useState<{
-    originalSize: number;
-    compressedSize: number;
-    format: 'webp' | 'jpeg' | 'original';
-  } | null>(null);
+  const [photos, setPhotos] = useState<UploadedPhoto[]>([]);
   const [compressingImage, setCompressingImage] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
 
   const [loading, setLoading] = useState(false);
-  const [submitStage, setSubmitStage] = useState<'idle' | 'uploading' | 'saving'>('idle');
+  const [uploadProgress, setUploadProgress] = useState<{ current: number; total: number } | null>(null);
   const [error, setError] = useState('');
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
 
@@ -141,81 +158,88 @@ export default function AddBookModal({ isOpen, onClose, onSuccess }: AddBookModa
     }
   };
 
-  const processFile = async (file: File) => {
+  const processFiles = async (fileList: FileList | File[]) => {
+    const incoming = Array.from(fileList);
+    if (incoming.length === 0) return;
+
     setError('');
     clearFieldError('cover');
 
-    if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
-      const msg = 'Please select an image file (PNG, JPG, or WEBP).';
+    const remaining = MAX_IMAGES - photos.length;
+    if (remaining <= 0) {
+      const msg = `You can upload up to ${MAX_IMAGES} photos per listing.`;
       setError(msg);
       setFieldErrors((prev) => ({ ...prev, cover: msg }));
       resetFileInput();
       return;
     }
 
-    if (file.size > MAX_IMAGE_BYTES) {
-      const msg = 'Cover image must be 5 MB or smaller.';
-      setError(msg);
-      setFieldErrors((prev) => ({ ...prev, cover: msg }));
-      resetFileInput();
-      return;
+    const slice = incoming.slice(0, remaining);
+    const warnings: string[] = [];
+
+    if (incoming.length > remaining) {
+      warnings.push(
+        `You can upload up to ${MAX_IMAGES} photos. Only the first ${remaining} ${remaining === 1 ? 'photo was' : 'photos were'} added.`
+      );
     }
 
     setCompressingImage(true);
     try {
-      const result = await compressCoverImage(file, {
-        maxWidth: 800,
-        maxHeight: 1200,
-        quality: 0.82,
-      });
+      const added: UploadedPhoto[] = [];
 
-      setImageFile(result.file);
-      setImageStats({
-        originalSize: result.originalSize,
-        compressedSize: result.compressedSize,
-        format: result.format,
-      });
-
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        if (typeof reader.result === 'string') {
-          setImagePreview(reader.result);
+      for (const file of slice) {
+        if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+          warnings.push(`"${file.name}" skipped — use PNG, JPG, or WEBP.`);
+          continue;
         }
-      };
-      reader.onerror = () => {
-        const msg = 'Could not read that image file. Please try another cover photo.';
+        if (file.size > MAX_IMAGE_BYTES) {
+          warnings.push(`"${file.name}" skipped — must be 5 MB or smaller.`);
+          continue;
+        }
+        try {
+          const result = await compressCoverImage(file, {
+            maxWidth: 800,
+            maxHeight: 1200,
+            quality: 0.82,
+          });
+          const preview = await readAsDataUrl(result.file);
+          added.push({
+            id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+            file: result.file,
+            preview,
+            originalSize: result.originalSize,
+            compressedSize: result.compressedSize,
+            format: result.format,
+          });
+        } catch {
+          warnings.push(`Could not process "${file.name}". Please try another image.`);
+        }
+      }
+
+      if (added.length > 0) {
+        setPhotos((prev) => [...prev, ...added].slice(0, MAX_IMAGES));
+      }
+      if (warnings.length > 0) {
+        const msg = warnings.join(' ');
         setError(msg);
         setFieldErrors((prev) => ({ ...prev, cover: msg }));
-        setImageFile(null);
-        setImagePreview(null);
-        setImageStats(null);
-        resetFileInput();
-      };
-      reader.readAsDataURL(result.file);
-    } catch {
-      const msg = 'Could not process that image file. Please try another cover photo.';
-      setError(msg);
-      setFieldErrors((prev) => ({ ...prev, cover: msg }));
-      setImageFile(null);
-      setImagePreview(null);
-      setImageStats(null);
-      resetFileInput();
+      }
     } finally {
       setCompressingImage(false);
+      resetFileInput();
     }
   };
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      processFile(file);
+    if (e.target.files && e.target.files.length > 0) {
+      void processFiles(e.target.files);
     }
   };
 
   const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    if (!loading) setIsDragging(true);
+    if (!loading && !compressingImage) setIsDragging(true);
   };
 
   const handleDragLeave = (e: React.DragEvent) => {
@@ -228,17 +252,14 @@ export default function AddBookModal({ isOpen, onClose, onSuccess }: AddBookModa
     e.preventDefault();
     e.stopPropagation();
     setIsDragging(false);
-    if (loading) return;
-    const dropped = e.dataTransfer.files?.[0];
-    if (dropped) {
-      processFile(dropped);
+    if (loading || compressingImage) return;
+    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+      void processFiles(e.dataTransfer.files);
     }
   };
 
-  const clearImage = () => {
-    setImageFile(null);
-    setImagePreview(null);
-    setImageStats(null);
+  const removePhoto = (id: string) => {
+    setPhotos((prev) => prev.filter((p) => p.id !== id));
     clearFieldError('cover');
     resetFileInput();
   };
@@ -260,8 +281,8 @@ export default function AddBookModal({ isOpen, onClose, onSuccess }: AddBookModa
     }
     if (needsPrice) {
       const numericPrice = Number(formData.price);
-      if (!formData.price.trim() || !Number.isFinite(numericPrice) || numericPrice < 0.01) {
-        errors.price = 'Enter an amount of at least $0.01.';
+      if (!formData.price.trim() || !Number.isFinite(numericPrice) || numericPrice < 1) {
+        errors.price = 'Enter an amount of at least ৳1.';
       }
     }
     return errors;
@@ -276,7 +297,7 @@ export default function AddBookModal({ isOpen, onClose, onSuccess }: AddBookModa
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (loading) return;
+    if (loading || compressingImage) return;
 
     setError('');
     const errors = validateForm();
@@ -290,44 +311,46 @@ export default function AddBookModal({ isOpen, onClose, onSuccess }: AddBookModa
     setLoading(true);
 
     try {
-      let cover_url: string | null = null;
+      const uploadedUrls: string[] = [];
 
-      if (imageFile) {
+      if (photos.length > 0) {
         const imgBbApiKey = import.meta.env.VITE_IMGBB_API_KEY;
         if (!imgBbApiKey) {
           throw new Error(
-            'Cover image upload is temporarily unavailable. You can still submit your book without a cover photo.'
+            'Cover image upload is temporarily unavailable. You can still submit your book without photos.'
           );
         }
 
-        setSubmitStage('uploading');
-        const imgData = new FormData();
-        imgData.append('image', imageFile);
+        for (let i = 0; i < photos.length; i++) {
+          setUploadProgress({ current: i + 1, total: photos.length });
+          const imgData = new FormData();
+          imgData.append('image', photos[i].file);
 
-        const uploadRes = await fetch(`https://api.imgbb.com/1/upload?key=${imgBbApiKey}`, {
-          method: 'POST',
-          body: imgData,
-        });
+          const uploadRes = await fetch(`https://api.imgbb.com/1/upload?key=${imgBbApiKey}`, {
+            method: 'POST',
+            body: imgData,
+          });
 
-        let uploadData: any = null;
-        try {
-          uploadData = await uploadRes.json();
-        } catch {
-          throw new Error(
-            'Could not upload your cover photo. Please try a different image or submit without one.'
-          );
-        }
+          let uploadData: any = null;
+          try {
+            uploadData = await uploadRes.json();
+          } catch {
+            throw new Error(
+              `Could not upload photo ${i + 1}. Please try a different image or remove it.`
+            );
+          }
 
-        if (uploadRes.ok && uploadData?.success && uploadData?.data?.url) {
-          cover_url = uploadData.data.url;
-        } else {
-          throw new Error(
-            'Could not upload your cover photo. Please try a different image or submit without one.'
-          );
+          if (uploadRes.ok && uploadData?.success && uploadData?.data?.url) {
+            uploadedUrls.push(uploadData.data.url);
+          } else {
+            throw new Error(
+              `Could not upload photo ${i + 1}. Please try a different image or remove it.`
+            );
+          }
         }
       }
 
-      setSubmitStage('saving');
+      setUploadProgress(null);
       const submittedTitle = formData.title.trim();
       const submittedAuthor = formData.author.trim();
       const submittedIsbn = formData.isbn.trim();
@@ -343,13 +366,15 @@ export default function AddBookModal({ isOpen, onClose, onSuccess }: AddBookModa
           isbn: submittedIsbn || null,
           transaction_type: formData.transaction_type,
           price: submittedPrice,
-          cover_url,
+          cover_url: uploadedUrls[0] ?? null,
+          cover_urls: uploadedUrls,
         }),
       });
 
       setFormData(INITIAL_FORM);
       setFieldErrors({});
-      clearImage();
+      setPhotos([]);
+      resetFileInput();
       onClose();
       onSuccess(
         `"${submittedTitle}" was submitted for admin approval. You can check its status in My Profile.`
@@ -358,7 +383,7 @@ export default function AddBookModal({ isOpen, onClose, onSuccess }: AddBookModa
       setError(err?.message || 'Could not add your book. Please try again.');
     } finally {
       setLoading(false);
-      setSubmitStage('idle');
+      setUploadProgress(null);
     }
   };
 
@@ -390,6 +415,8 @@ export default function AddBookModal({ isOpen, onClose, onSuccess }: AddBookModa
         ? 'border-red-500 focus:border-red-600 focus-visible:ring-red-600'
         : 'border-gray-300 hover:border-gray-400 focus:border-blue-600'
     }`;
+
+  const primaryPhoto = photos[0] ?? null;
 
   return (
     <div
@@ -440,27 +467,30 @@ export default function AddBookModal({ isOpen, onClose, onSuccess }: AddBookModa
               </div>
             )}
 
-            {/* Section 1: Cover + Core Book Details */}
+            {/* Section 1: Photos (1–5) + Core Book Details */}
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-5 items-start">
-              {/* Upright Cover Dropzone */}
+              {/* Left Column: Multi-Photo Uploader (up to 5 WebP photos) */}
               <div className="sm:col-span-4">
                 <div className="flex items-baseline justify-between mb-1.5">
                   <label
                     htmlFor="book-cover-input"
                     className="text-sm font-semibold text-gray-900"
                   >
-                    Cover photo
+                    Photos
                   </label>
-                  <span className="text-xs text-gray-600">Optional</span>
+                  <span className="text-xs font-medium text-gray-600 tabular-nums">
+                    {photos.length} / {MAX_IMAGES}
+                  </span>
                 </div>
 
                 <input
                   ref={fileInputRef}
                   id="book-cover-input"
                   type="file"
+                  multiple
                   className="sr-only"
                   accept="image/png,image/jpeg,image/webp"
-                  disabled={loading || compressingImage}
+                  disabled={loading || compressingImage || photos.length >= MAX_IMAGES}
                   onChange={handleImageChange}
                 />
 
@@ -470,53 +500,85 @@ export default function AddBookModal({ isOpen, onClose, onSuccess }: AddBookModa
                       className="animate-spin h-6 w-6 border-2 border-blue-200 border-t-blue-600 rounded-full mb-2.5"
                       aria-hidden="true"
                     />
-                    <p className="text-xs font-semibold text-gray-900">Optimizing cover...</p>
+                    <p className="text-xs font-semibold text-gray-900">Optimizing photos...</p>
                     <p className="text-xs text-gray-600 mt-1">Resizing &amp; converting to WebP</p>
                   </div>
-                ) : imagePreview ? (
-                  <div className="space-y-1.5">
-                    <div className="relative w-full h-40 sm:h-[192px] bg-gray-100 rounded-lg overflow-hidden border border-gray-200 flex items-center justify-center p-2">
+                ) : primaryPhoto ? (
+                  <div className="space-y-2">
+                    {/* Primary cover preview */}
+                    <div className="relative w-full h-36 sm:h-[146px] bg-gray-100 rounded-lg overflow-hidden border border-gray-200 flex items-center justify-center p-2">
                       <img
-                        src={imagePreview}
-                        alt="Selected book cover preview"
+                        src={primaryPhoto.preview}
+                        alt="Main book cover preview"
                         className="max-w-full max-h-full object-contain drop-shadow-sm"
                       />
+                      <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-gray-900/75 text-white text-xs font-semibold">
+                        Cover
+                      </span>
                       <button
                         type="button"
-                        onClick={clearImage}
+                        onClick={() => removePhoto(primaryPhoto.id)}
                         disabled={loading}
                         aria-label="Remove cover photo"
-                        className="absolute top-2 right-2 bg-white text-gray-700 hover:text-gray-900 p-1.5 rounded-full shadow-resting border border-gray-300 hover:bg-gray-50 transition-colors disabled:opacity-50"
+                        className="absolute top-2 right-2 bg-white text-gray-700 hover:text-gray-900 p-1 rounded-full shadow-resting border border-gray-300 hover:bg-gray-50 transition-colors disabled:opacity-50"
                       >
                         <X className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>
                     </div>
-                    <div className="flex items-center justify-between gap-2 text-xs">
-                      <span
-                        className="truncate text-gray-600 tabular-nums"
-                        title={
-                          imageStats && imageStats.compressedSize < imageStats.originalSize
-                            ? `Compressed from ${formatFileSize(imageStats.originalSize)} to ${formatFileSize(imageStats.compressedSize)} (${imageStats.format.toUpperCase()})`
-                            : imageFile
-                              ? `${imageFile.name} (${formatFileSize(imageFile.size)})`
-                              : undefined
-                        }
-                      >
-                        {imageStats
-                          ? `${formatFileSize(imageStats.compressedSize)}${
-                              imageStats.format === 'webp' ? ' WebP' : ''
-                            }`
-                          : imageFile
-                            ? formatFileSize(imageFile.size)
-                            : 'Selected'}
-                      </span>
-                      <label
-                        htmlFor="book-cover-input"
-                        className="font-semibold text-blue-700 hover:text-blue-800 hover:underline cursor-pointer flex-shrink-0"
-                      >
-                        Replace photo
-                      </label>
+
+                    {/* Thumbnail strip + Add tile (slots 2–5) */}
+                    <div className="grid grid-cols-5 gap-1.5">
+                      {photos.map((photo, idx) => (
+                        <div
+                          key={photo.id}
+                          className={`relative aspect-square rounded-md overflow-hidden border bg-gray-100 ${
+                            idx === 0 ? 'border-blue-600 ring-1 ring-blue-600' : 'border-gray-200'
+                          }`}
+                          title={`${formatFileSize(photo.compressedSize)}${photo.format === 'webp' ? ' WebP' : ''}`}
+                        >
+                          <img
+                            src={photo.preview}
+                            alt={`Book photo ${idx + 1}`}
+                            className="w-full h-full object-cover"
+                          />
+                          {idx > 0 && (
+                            <button
+                              type="button"
+                              onClick={() => removePhoto(photo.id)}
+                              disabled={loading}
+                              aria-label={`Remove photo ${idx + 1}`}
+                              className="absolute top-0.5 right-0.5 bg-white/95 text-gray-800 hover:text-red-600 p-0.5 rounded-full border border-gray-300 leading-none"
+                            >
+                              <X className="w-2.5 h-2.5" aria-hidden="true" />
+                            </button>
+                          )}
+                        </div>
+                      ))}
+
+                      {photos.length < MAX_IMAGES && (
+                        <label
+                          htmlFor="book-cover-input"
+                          onDragOver={handleDragOver}
+                          onDragLeave={handleDragLeave}
+                          onDrop={handleDrop}
+                          aria-label="Add more photos"
+                          className={`aspect-square rounded-md border border-dashed flex items-center justify-center cursor-pointer transition-colors ${
+                            isDragging
+                              ? 'border-blue-600 bg-blue-50 text-blue-700'
+                              : 'border-gray-300 bg-gray-50 hover:bg-gray-100 text-gray-600 hover:text-gray-900'
+                          }`}
+                        >
+                          <Plus className="w-4 h-4" aria-hidden="true" />
+                        </label>
+                      )}
                     </div>
+
+                    <p className="text-xs text-gray-600 tabular-nums">
+                      {formatFileSize(
+                        photos.reduce((sum, p) => sum + p.compressedSize, 0)
+                      )}{' '}
+                      total · WebP
+                    </p>
                   </div>
                 ) : (
                   <label
@@ -546,7 +608,7 @@ export default function AddBookModal({ isOpen, onClose, onSuccess }: AddBookModa
                       )}
                     </div>
                     <p className="text-xs font-semibold text-gray-900 leading-snug">
-                      {isDragging ? 'Drop cover photo' : 'Upload cover photo'}
+                      {isDragging ? 'Drop photos here' : 'Upload 1–5 photos'}
                     </p>
                     <p className="text-xs text-gray-600 mt-1 leading-snug">
                       Drag &amp; drop or browse
@@ -676,7 +738,6 @@ export default function AddBookModal({ isOpen, onClose, onSuccess }: AddBookModa
 
             {/* Section 2: Hairline-Separated Condition & Sharing Terms */}
             <div className="pt-5 border-t border-gray-200 space-y-4">
-              {/* Condition Segmented Selector */}
               <fieldset>
                 <legend className="text-sm font-semibold text-gray-900 mb-2">
                   Condition
@@ -705,7 +766,6 @@ export default function AddBookModal({ isOpen, onClose, onSuccess }: AddBookModa
                 </div>
               </fieldset>
 
-              {/* Sharing Mode Selector (aligned 1:1 with Home & BookCard terminology) */}
               <fieldset>
                 <legend className="text-sm font-semibold text-gray-900 mb-2">
                   Sharing mode
@@ -741,7 +801,7 @@ export default function AddBookModal({ isOpen, onClose, onSuccess }: AddBookModa
                 </div>
               </fieldset>
 
-              {/* Conditional Borrow Fee / Sale Price + Offline Notice */}
+              {/* Conditional Borrow Fee / Sale Price (BDT ৳) + Offline Notice */}
               {needsPrice && (
                 <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-4 items-end">
                   <div className="sm:col-span-5">
@@ -750,8 +810,8 @@ export default function AddBookModal({ isOpen, onClose, onSuccess }: AddBookModa
                       className="block text-sm font-semibold text-gray-900 mb-1.5"
                     >
                       {formData.transaction_type === 'PAID_LEND'
-                        ? 'Borrow fee (USD)'
-                        : 'Sale price (USD)'}{' '}
+                        ? 'Borrow fee (BDT)'
+                        : 'Sale price (BDT)'}{' '}
                       <span className="text-red-600" aria-hidden="true">*</span>
                     </label>
                     <div className="relative">
@@ -759,16 +819,16 @@ export default function AddBookModal({ isOpen, onClose, onSuccess }: AddBookModa
                         className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-gray-600 pointer-events-none"
                         aria-hidden="true"
                       >
-                        $
+                        ৳
                       </span>
                       <input
                         ref={priceInputRef}
                         id="book-price-input"
                         required
                         type="number"
-                        min="0.01"
-                        step="0.01"
-                        inputMode="decimal"
+                        min="1"
+                        step="1"
+                        inputMode="numeric"
                         name="price"
                         value={formData.price}
                         onChange={handleChange}
@@ -776,8 +836,8 @@ export default function AddBookModal({ isOpen, onClose, onSuccess }: AddBookModa
                         aria-describedby={
                           fieldErrors.price ? 'book-price-error' : 'book-price-help'
                         }
-                        className={`${fieldClass(Boolean(fieldErrors.price))} pl-7 tabular-nums`}
-                        placeholder="5.00"
+                        className={`${fieldClass(Boolean(fieldErrors.price))} pl-8 tabular-nums`}
+                        placeholder="100"
                       />
                     </div>
                   </div>
@@ -831,7 +891,9 @@ export default function AddBookModal({ isOpen, onClose, onSuccess }: AddBookModa
                     aria-hidden="true"
                   />
                   <span>
-                    {submitStage === 'uploading' ? 'Uploading cover...' : 'Saving listing...'}
+                    {uploadProgress
+                      ? `Uploading ${uploadProgress.current}/${uploadProgress.total}...`
+                      : 'Saving listing...'}
                   </span>
                 </>
               ) : (

@@ -134,7 +134,7 @@ A clean, high-contrast library daylight palette grounded in white and slate neut
 ### Primary
 - **Library Cobalt** (`#2563eb`): Primary interactive fills (`Search Books`, `Borrow`, `Buy`, `Claim`, `Sign In`, active mode pills), brand emblem fill, keyboard focus rings (`2px` offset ring), input caret, and active nav underline.
 - **Cobalt Deep** (`#1d4ed8`): Hover state on Library Cobalt buttons, high-contrast badge text on Cobalt Wash, and secondary text links (`+ List a Book`, `Distance & price filters`).
-- **Cobalt Wash** (`#eff6ff`): Soft blue wash backing sharing-mode badges (`Free Lend`, `Paid Lend · $X`, `For Sale · $X`, `Giveaway`), numbered workflow badges, and icon circles.
+- **Cobalt Wash** (`#eff6ff`): Soft blue wash backing sharing-mode badges (`Free Lend`, `Paid Lend · ৳X`, `For Sale · ৳X`, `Giveaway`), numbered workflow badges, and icon circles.
 
 ### Neutral
 - **Catalog White** (`#ffffff`): Primary page canvas, sticky top bar (`95%` translucent white over backdrop blur), book cards, modal sheets, and secondary button fills.
@@ -209,7 +209,7 @@ Crisp `8px` rectangular actions with tactile press compression (`active:scale-[0
 
 ### Book Card (Signature Component)
 Structured `12px` catalog tile unifying cover art, verified sharing terms, and instant borrow/chat actions.
-- **Anatomy:** `176px` `Cover Well` (`#f3f4f6`) with shimmer-to-fade cover image or open-book fallback; `16px` body padding; top row pairing a Cobalt Wash transaction badge (`Free Lend`, `Paid Lend · $X`, `For Sale · $X`, `Giveaway`) with genre; `Merriweather` bold title and `Source Sans 3` author; hairline-separated `Owner`, `Neighborhood` (falling back to `Coordinate via chat`), `Condition`, and optional `Distance`; full-width `Borrow`/`Buy`/`Claim` (Library Cobalt) + `Message` (white bordered) button row.
+- **Anatomy:** `176px` `Cover Well` (`#f3f4f6`) with shimmer-to-fade cover image or open-book fallback; `16px` body padding; top row pairing a Cobalt Wash transaction badge (`Free Lend`, `Paid Lend · ৳X`, `For Sale · ৳X`, `Giveaway`) with genre; `Merriweather` bold title and `Source Sans 3` author; hairline-separated `Owner`, `Neighborhood` (falling back to `Coordinate via chat`), `Condition`, and optional `Distance`; full-width `Borrow`/`Buy`/`Claim` (Library Cobalt) + `Message` (white bordered) button row.
 
 ### Inline Hero Search & Filter Pills
 Working discovery bar right in the opening fold (`rounded-xl`, white surface, `#d1d5db` border, blue focus halo) combining live keyword filtering with one-click sharing-mode pills (`All Books`, `Free Lend`, `Paid Lend`, `For Sale`, `Giveaway`) and a link to full km-radius search.
@@ -225,7 +225,7 @@ Single flat `12px` white spotlight card (`md:grid-cols-12`) pairing a large uncr
 
 ### Do:
 - **Do** keep the opening hero compact so the top row of `Available in your community` book cards and their `Borrow` / `Message` CTAs appear cleanly inside the `1440×900` first viewport.
-- **Do** keep sharing-mode terminology identical across hero filter pills and `BookCard` badges (`Free Lend`, `Paid Lend · $X`, `For Sale · $X`, `Giveaway`).
+- **Do** keep sharing-mode terminology identical across hero filter pills and `BookCard` badges (`Free Lend`, `Paid Lend · ৳X`, `For Sale · ৳X`, `Giveaway`).
 - **Do** provide a subtle pulse placeholder + fade-in on `onLoad` and a clean open-book fallback on `onError` for every user-uploaded book cover.
 - **Do** confirm borrow, buy, and claim requests through an accessible `ConfirmDialog` explaining offline in-person handoff and settlement.
 - **Do** theme scrollbars, selection highlights, carets, underline offsets, and focus rings from the Library Cobalt & Slate palette.

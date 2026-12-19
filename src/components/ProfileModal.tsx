@@ -280,7 +280,7 @@ export default function ProfileModal({
                       <h4 className="font-bold text-zinc-900 truncate">{book.title}</h4>
                       <p className="text-xs text-zinc-600 mt-0.5 truncate">
                         {book.author} · {formatTransactionType(book.transaction_type)}
-                        {book.price ? ` ($${book.price})` : ''}
+                        {book.price ? ` (৳${book.price})` : ''}
                       </p>
                     </div>
                   </div>

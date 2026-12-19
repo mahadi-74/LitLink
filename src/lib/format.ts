@@ -28,8 +28,8 @@ export function formatTransactionType(type?: string): string {
 }
 
 export function formatTransactionBadge(type?: string, price?: number | null): string {
-  if (type === 'PAID_LEND') return `Paid Lend · $${price ?? 0}`;
-  if (type === 'SELL') return `For Sale · $${price ?? 0}`;
+  if (type === 'PAID_LEND') return `Paid Lend · ৳${price ?? 0}`;
+  if (type === 'SELL') return `For Sale · ৳${price ?? 0}`;
   if (type === 'GIVE') return 'Giveaway';
   return 'Free Lend';
 }

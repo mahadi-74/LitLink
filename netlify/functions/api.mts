@@ -154,11 +154,12 @@ app.get('/api/books', async (req, res) => {
 
 const VALID_CONDITIONS = new Set(['NEW', 'GOOD', 'FAIR', 'POOR']);
 const VALID_TRANSACTION_TYPES = new Set(['FREE_LEND', 'PAID_LEND', 'SELL', 'GIVE']);
+const MAX_COVER_IMAGES = 5;
 
 app.post('/api/books', authenticateUser, async (req, res) => {
   try {
     const user = (req as any).user;
-    const { title, author, isbn, genre, condition, transaction_type, price, cover_url } = req.body ?? {};
+    const { title, author, isbn, genre, condition, transaction_type, price, cover_url, cover_urls } = req.body ?? {};
 
     const cleanTitle = typeof title === 'string' ? title.trim() : '';
     const cleanAuthor = typeof author === 'string' ? author.trim() : '';
@@ -186,20 +187,37 @@ app.post('/api/books', authenticateUser, async (req, res) => {
     let parsedPrice: number | null = null;
     if (txType === 'PAID_LEND' || txType === 'SELL') {
       const n = Number(price);
-      if (price === '' || price === null || price === undefined || !Number.isFinite(n) || n < 0.01) {
-        return res.status(400).json({ error: 'Please enter a valid price of at least $0.01.' });
+      if (price === '' || price === null || price === undefined || !Number.isFinite(n) || n < 1) {
+        return res.status(400).json({ error: 'Please enter a valid amount of at least ৳1.' });
       }
       parsedPrice = Math.round(n * 100) / 100;
     }
 
-    let safeCoverUrl: string | null = null;
-    if (cover_url) {
+    let safeCoverUrls: string[] = [];
+    if (Array.isArray(cover_urls)) {
+      if (cover_urls.length > MAX_COVER_IMAGES) {
+        return res.status(400).json({ error: `You can upload up to ${MAX_COVER_IMAGES} photos.` });
+      }
+      for (const u of cover_urls) {
+        if (typeof u === 'string' && /^https?:\/\//i.test(u.trim())) {
+          safeCoverUrls.push(u.trim());
+        } else {
+          return res.status(400).json({ error: 'Invalid cover image URL.' });
+        }
+      }
+    } else if (cover_urls !== undefined && cover_urls !== null) {
+      return res.status(400).json({ error: 'cover_urls must be an array of URLs.' });
+    }
+
+    if (safeCoverUrls.length === 0 && cover_url) {
       if (typeof cover_url === 'string' && /^https?:\/\//i.test(cover_url.trim())) {
-        safeCoverUrl = cover_url.trim();
+        safeCoverUrls = [cover_url.trim()];
       } else {
         return res.status(400).json({ error: 'Invalid cover image URL.' });
       }
     }
+
+    const safeCoverUrl: string | null = safeCoverUrls[0] ?? null;
 
     const dbUser = await prisma.user.findUnique({ where: { firebase_uid: user.uid } });
     if (!dbUser) return res.status(404).json({ error: 'User not found' });
@@ -215,6 +233,7 @@ app.post('/api/books', authenticateUser, async (req, res) => {
         transaction_type: txType as any,
         price: parsedPrice,
         cover_url: safeCoverUrl,
+        cover_urls: safeCoverUrls,
       }
     });
 

@@ -29,13 +29,13 @@ Unlike unstructured social-media book groups or generic used-book classifieds, L
 - Used in desktop and mobile web browsers (`React 18` + `Vite` SPA backed by `Netlify Functions` / Express REST API, `PostgreSQL` via `Prisma ORM`, `Firebase Authentication`, and `Firebase Firestore`).
 - Users authenticate with Email/Password or Google Sign-In, save a neighborhood address geocoded through OpenStreetMap Nominatim for radius matching, upload cover photos via ImgBB, and message owners in real time.
 - Physical book exchanges and any paid-lend or sale payments happen **offline in person** between owner and requester.
-- Currency and example locations remain global/USD (`$`, e.g. `10001, New York`).
+- Currency is Bangladeshi Taka (**BDT**, symbol **`৳`**), matching local neighborhood exchanges in Bangladesh (e.g. Dhaka).
 
 ## Capabilities and Constraints
 
 - **Confirmed capabilities:**
   - Public browsing and featured showcase of approved available books (`Dashboard`).
-  - Advanced search by title/keyword, genre, transaction type (`FREE_LEND`, `PAID_LEND`, `SELL`, `GIVE`), max price (`$`), and distance radius (`km`) via Haversine calculation (`SearchBooks`).
+  - Advanced search by title/keyword, genre, transaction type (`FREE_LEND`, `PAID_LEND`, `SELL`, `GIVE`), max price (`৳` BDT), and distance radius (`km`) via Haversine calculation (`SearchBooks`).
   - Book listing with cover upload (`ImgBB`), condition (`NEW`, `GOOD`, `FAIR`, `POOR`), optional ISBN, and transaction mode/price (`AddBookModal`).
   - Admin moderation queue (`AdminPanel`) where every new book starts as `is_approved = false` until approved or rejected/deleted.
   - Transactional request lifecycle (`PENDING` → `APPROVED` / `REJECTED` → `RETURNED`) synchronized with book status and in-app notifications (`NotificationsDropdown`).
@@ -44,7 +44,7 @@ Unlike unstructured social-media book groups or generic used-book classifieds, L
 - **Durable constraints:**
   - **Offline handoff & settlement only:** No built-in online payment gateway; never claim or imply online checkout, escrow, or automated billing.
   - **Mandatory admin moderation:** New listings must remain hidden from public discovery until approved by an Admin.
-  - **Global/USD conventions:** Keep `$` currency formatting and global address placeholders unless explicitly changed later.
+  - **BDT (`৳`) currency conventions:** Format all borrow fees, sale prices, and max-price filters in Bangladeshi Taka (`৳`, BDT).
   - **Honest scope (no phantom features):** Never add invented testimonials, fake metrics, pricing tiers, or unwired claims; existing placeholder UI links (`Footer` Pricing/Careers/FAQ/Newsletter and `Auth` Terms/Privacy/Forgot password) are unwired placeholders and must not be treated as real capabilities.
 - **Explicitly undecided / not yet built:**
   - Owner edit/delete book management inside `ProfileModal`.

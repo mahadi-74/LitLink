@@ -83,6 +83,7 @@ model Book {
   is_approved     Boolean         @default(false)
   price           Float?
   cover_url       String?
+  cover_urls      String[]        @default([])
   added_at        DateTime        @default(now())
   book_requests   BookRequest[]
 }

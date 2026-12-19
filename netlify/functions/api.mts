@@ -152,10 +152,54 @@ app.get('/api/books', async (req, res) => {
   }
 });
 
+const VALID_CONDITIONS = new Set(['NEW', 'GOOD', 'FAIR', 'POOR']);
+const VALID_TRANSACTION_TYPES = new Set(['FREE_LEND', 'PAID_LEND', 'SELL', 'GIVE']);
+
 app.post('/api/books', authenticateUser, async (req, res) => {
   try {
     const user = (req as any).user;
-    const { title, author, isbn, genre, condition, transaction_type, price, cover_url } = req.body;
+    const { title, author, isbn, genre, condition, transaction_type, price, cover_url } = req.body ?? {};
+
+    const cleanTitle = typeof title === 'string' ? title.trim() : '';
+    const cleanAuthor = typeof author === 'string' ? author.trim() : '';
+    const cleanGenre = typeof genre === 'string' ? genre.trim() : '';
+    const cleanIsbn = typeof isbn === 'string' && isbn.trim() ? isbn.trim() : null;
+    const txType = typeof transaction_type === 'string' && transaction_type ? transaction_type : 'FREE_LEND';
+    const cond = typeof condition === 'string' && condition ? condition : 'NEW';
+
+    if (!cleanTitle) {
+      return res.status(400).json({ error: 'Book title is required.' });
+    }
+    if (!cleanAuthor) {
+      return res.status(400).json({ error: 'Author name is required.' });
+    }
+    if (!cleanGenre) {
+      return res.status(400).json({ error: 'Genre is required.' });
+    }
+    if (!VALID_CONDITIONS.has(cond)) {
+      return res.status(400).json({ error: 'Invalid book condition.' });
+    }
+    if (!VALID_TRANSACTION_TYPES.has(txType)) {
+      return res.status(400).json({ error: 'Invalid sharing mode.' });
+    }
+
+    let parsedPrice: number | null = null;
+    if (txType === 'PAID_LEND' || txType === 'SELL') {
+      const n = Number(price);
+      if (price === '' || price === null || price === undefined || !Number.isFinite(n) || n < 0.01) {
+        return res.status(400).json({ error: 'Please enter a valid price of at least $0.01.' });
+      }
+      parsedPrice = Math.round(n * 100) / 100;
+    }
+
+    let safeCoverUrl: string | null = null;
+    if (cover_url) {
+      if (typeof cover_url === 'string' && /^https?:\/\//i.test(cover_url.trim())) {
+        safeCoverUrl = cover_url.trim();
+      } else {
+        return res.status(400).json({ error: 'Invalid cover image URL.' });
+      }
+    }
 
     const dbUser = await prisma.user.findUnique({ where: { firebase_uid: user.uid } });
     if (!dbUser) return res.status(404).json({ error: 'User not found' });
@@ -163,14 +207,14 @@ app.post('/api/books', authenticateUser, async (req, res) => {
     const newBook = await prisma.book.create({
       data: {
         owner_id: dbUser.user_id,
-        title,
-        author,
-        isbn,
-        genre,
-        condition,
-        transaction_type: transaction_type || 'FREE_LEND',
-        price: price ? parseFloat(price) : null,
-        cover_url: cover_url || null,
+        title: cleanTitle,
+        author: cleanAuthor,
+        isbn: cleanIsbn,
+        genre: cleanGenre,
+        condition: cond as any,
+        transaction_type: txType as any,
+        price: parsedPrice,
+        cover_url: safeCoverUrl,
       }
     });
 

@@ -125,7 +125,7 @@ export function NotificationsDropdown({ onOpenExchanges, onRequestUpdated }: Not
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-[calc(100vw-2rem)] sm:w-96 max-w-sm bg-white rounded-xl shadow-overlay overflow-hidden z-50 border border-gray-200">
+        <div className="fixed left-4 right-4 top-[72px] sm:absolute sm:left-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-96 sm:max-w-sm bg-white rounded-xl shadow-overlay overflow-hidden z-50 border border-gray-200">
           <div className="flex justify-between items-center px-4 py-3 bg-gray-50 border-b border-gray-200">
             <h3 className="font-bold text-gray-900 text-sm">Notifications</h3>
             <div className="flex items-center gap-3">
@@ -167,11 +167,11 @@ export function NotificationsDropdown({ onOpenExchanges, onRequestUpdated }: Not
 
           <div className="max-h-96 overflow-y-auto">
             {notifications.length === 0 && !error ? (
-              <div className="p-6 text-center text-zinc-600 text-sm">
+              <div className="p-6 text-center text-gray-600 text-sm">
                 No notifications yet.
               </div>
             ) : (
-              <div className="divide-y divide-zinc-100">
+              <div className="divide-y divide-gray-200/80">
                 {notifications.map((notification) => {
                   const resolved = resolvedIds[notification.id];
                   const isBookRequest = notification.type === 'BOOK_REQUEST';
@@ -182,10 +182,10 @@ export function NotificationsDropdown({ onOpenExchanges, onRequestUpdated }: Not
                     >
                       <div className="flex-shrink-0 mt-0.5">{getIcon(notification.type)}</div>
                       <div className="flex-1 min-w-0">
-                        <p className={`text-sm ${!notification.is_read ? 'font-bold text-zinc-900' : 'font-semibold text-zinc-800'}`}>
+                        <p className={`text-sm ${!notification.is_read ? 'font-bold text-gray-900' : 'font-semibold text-gray-900'}`}>
                           {notification.title}
                         </p>
-                        <p className="text-sm text-zinc-600 mt-1 leading-snug">{notification.message}</p>
+                        <p className="text-sm text-gray-600 mt-1 leading-snug">{notification.message}</p>
 
                         {isBookRequest && !resolved && notification.reference_id && (
                           <div className="flex flex-wrap gap-2 mt-3">
@@ -193,7 +193,7 @@ export function NotificationsDropdown({ onOpenExchanges, onRequestUpdated }: Not
                               type="button"
                               disabled={actionLoading === notification.id}
                               onClick={(e) => handleRequestAction(notification, 'APPROVED', e)}
-                              className="bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold py-1.5 px-3 rounded-lg transition-colors disabled:opacity-50"
+                              className="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold py-2 px-3 rounded-lg shadow-resting active:scale-[0.98] transition disabled:opacity-50"
                             >
                               {actionLoading === notification.id ? 'Saving...' : 'Approve'}
                             </button>
@@ -201,7 +201,7 @@ export function NotificationsDropdown({ onOpenExchanges, onRequestUpdated }: Not
                               type="button"
                               disabled={actionLoading === notification.id}
                               onClick={(e) => handleRequestAction(notification, 'REJECTED', e)}
-                              className="bg-white hover:bg-zinc-100 text-zinc-800 border border-zinc-200 text-xs font-semibold py-1.5 px-3 rounded-lg transition-colors disabled:opacity-50"
+                              className="bg-white hover:bg-gray-50 text-gray-900 border border-gray-300 text-xs font-semibold py-2 px-3 rounded-lg shadow-resting transition-colors disabled:opacity-50"
                             >
                               Reject
                             </button>
@@ -214,7 +214,7 @@ export function NotificationsDropdown({ onOpenExchanges, onRequestUpdated }: Not
                           </p>
                         )}
 
-                        <p className="text-xs text-zinc-600 mt-2">
+                        <p className="text-xs text-gray-600 mt-2">
                           {new Date(notification.created_at).toLocaleString()}
                         </p>
                       </div>
@@ -233,7 +233,7 @@ export function NotificationsDropdown({ onOpenExchanges, onRequestUpdated }: Not
                         <button
                           type="button"
                           onClick={(e) => handleDelete(notification.id, e)}
-                          className="p-2 rounded-lg text-zinc-600 hover:text-red-600 hover:bg-red-50 transition-colors"
+                          className="p-2 rounded-lg text-gray-600 hover:text-red-600 hover:bg-red-50 transition-colors"
                           aria-label="Delete notification"
                           title="Delete"
                         >

@@ -63,7 +63,7 @@ export default function Toast({ toast, onDismiss }: ToastProps) {
           type="button"
           onClick={onDismiss}
           aria-label="Dismiss notification"
-          className={`p-1 rounded-lg transition-colors ${
+          className={`p-1.5 rounded-lg transition-colors ${
             isError ? 'text-red-700 hover:bg-red-100' : 'text-gray-300 hover:text-white hover:bg-gray-800'
           }`}
         >

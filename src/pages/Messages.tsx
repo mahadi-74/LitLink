@@ -153,18 +153,18 @@ export default function Messages({ user, targetUserUid, targetUserName, onLoginC
 
   if (!user) {
     return (
-      <main className="max-w-xl mx-auto py-16 px-4 text-center">
-        <div className="bg-white rounded-2xl border border-zinc-200/80 p-10 shadow-sm">
-          <MessageSquare className="w-10 h-10 text-zinc-700 mx-auto mb-4" aria-hidden="true" />
-          <h1 className="text-2xl font-bold text-zinc-900 mb-2">Sign in to view messages</h1>
-          <p className="text-sm text-zinc-600 mb-6">
+      <main className="w-full max-w-xl mx-auto py-16 px-4 text-center">
+        <div className="bg-white rounded-xl border border-gray-200 p-10 shadow-resting">
+          <MessageSquare className="w-10 h-10 text-blue-600 mx-auto mb-4" aria-hidden="true" />
+          <h1 className="font-serif text-2xl font-bold text-gray-900 mb-2">Sign in to view messages</h1>
+          <p className="text-sm text-gray-600 mb-6">
             Chat directly with neighbors to arrange local book pickups and returns.
           </p>
           {onLoginClick && (
             <button
               type="button"
               onClick={onLoginClick}
-              className="px-6 py-2.5 bg-zinc-900 text-white font-semibold rounded-full hover:bg-zinc-800 transition text-sm"
+              className="px-6 py-2.5 bg-blue-600 text-white font-semibold rounded-lg shadow-resting hover:bg-blue-700 active:scale-[0.98] transition text-sm"
             >
               Sign In
             </button>
@@ -178,25 +178,25 @@ export default function Messages({ user, targetUserUid, targetUserName, onLoginC
   const activeChatName = activeChat ? getOtherParticipantName(activeChat) : targetUserName || 'Conversation';
 
   return (
-    <main className="max-w-6xl mx-auto py-6 md:py-10 px-4 sm:px-6 h-[calc(100vh-140px)] md:h-[82vh] flex flex-col">
-      <div className="flex bg-white rounded-[2rem] shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-zinc-200/80 overflow-hidden h-full">
+    <main className="w-full max-w-6xl mx-auto py-6 md:py-10 px-4 sm:px-6 h-[calc(100dvh-140px)] min-h-[420px] md:h-[82vh] flex flex-col">
+      <div className="flex bg-white rounded-xl shadow-resting border border-gray-200 overflow-hidden h-full">
         {/* Sidebar: Chat List (full width on mobile when no active chat; fixed sidebar on md+) */}
         <aside
           aria-label="Conversations"
           className={`${
             activeChatId ? 'hidden md:flex' : 'flex'
-          } w-full md:w-1/3 md:min-w-[280px] border-r border-zinc-100 bg-zinc-50 flex-col`}
+          } w-full md:w-1/3 md:min-w-[280px] border-r border-gray-200 bg-gray-50 flex-col`}
         >
-          <div className="p-5 sm:p-6 border-b border-zinc-200/70 bg-white">
-            <h1 className="text-2xl font-extrabold text-zinc-900 tracking-tight">Messages</h1>
+          <div className="p-5 sm:p-6 border-b border-gray-200 bg-white">
+            <h1 className="font-serif text-2xl font-bold text-gray-900 tracking-tight">Messages</h1>
           </div>
           <div className="flex-1 overflow-y-auto p-3.5 space-y-2">
             {chatsLoading ? (
               <div className="py-10 flex justify-center" role="status" aria-label="Loading conversations">
-                <div className="animate-spin rounded-full h-7 w-7 border-b-2 border-zinc-900" />
+                <div className="animate-spin rounded-full h-7 w-7 border-b-2 border-blue-600" />
               </div>
             ) : chats.length === 0 ? (
-              <p className="text-zinc-600 text-sm text-center mt-8 px-4">
+              <p className="text-gray-600 text-sm text-center mt-8 px-4">
                 No conversations yet. Click <strong>Message</strong> on any book listing to coordinate a handoff.
               </p>
             ) : (
@@ -210,10 +210,10 @@ export default function Messages({ user, targetUserUid, targetUserName, onLoginC
                       setActiveChatId(chat.id);
                       setSendError(null);
                     }}
-                    className={`w-full text-left p-3.5 rounded-2xl transition-all ${
+                    className={`w-full text-left p-3.5 rounded-xl transition-all border ${
                       isActive
-                        ? 'bg-zinc-900 text-white shadow-sm'
-                        : 'bg-white hover:bg-zinc-100 text-zinc-900 border border-zinc-200/70'
+                        ? 'bg-blue-50 text-gray-900 border-blue-200 shadow-resting'
+                        : 'bg-white hover:bg-gray-100 text-gray-900 border-gray-200'
                     }`}
                   >
                     <div className="flex items-center gap-3">
@@ -226,7 +226,7 @@ export default function Messages({ user, targetUserUid, targetUserName, onLoginC
                       </div>
                       <div className="flex-1 min-w-0">
                         <h2 className="font-bold text-sm truncate">{getOtherParticipantName(chat)}</h2>
-                        <p className={`text-xs truncate mt-0.5 ${isActive ? 'text-zinc-300' : 'text-zinc-600'}`}>
+                        <p className={`text-xs truncate mt-0.5 ${isActive ? 'text-blue-800' : 'text-gray-600'}`}>
                           {chat.lastMessage || 'Start a conversation'}
                         </p>
                       </div>
@@ -245,12 +245,12 @@ export default function Messages({ user, targetUserUid, targetUserName, onLoginC
         >
           {activeChatId ? (
             <>
-              <div className="px-4 sm:px-6 py-4 border-b border-zinc-200/70 bg-white flex items-center gap-3">
+              <div className="px-4 sm:px-6 py-4 border-b border-gray-200 bg-white flex items-center gap-3">
                 <button
                   type="button"
                   onClick={() => setActiveChatId(null)}
                   aria-label="Back to conversations"
-                  className="md:hidden p-2 -ml-1 rounded-xl text-zinc-700 hover:bg-zinc-100 transition-colors"
+                  className="md:hidden p-2 -ml-1 rounded-lg text-gray-700 hover:bg-gray-100 transition-colors"
                 >
                   <ArrowLeft className="w-5 h-5" aria-hidden="true" />
                 </button>
@@ -258,14 +258,14 @@ export default function Messages({ user, targetUserUid, targetUserName, onLoginC
                   <UserIcon className="w-4 h-4" aria-hidden="true" />
                 </div>
                 <div className="min-w-0">
-                  <h2 className="font-bold text-base text-zinc-900 truncate">{activeChatName}</h2>
-                  <p className="text-xs text-zinc-600">Arrange pickup time &amp; location in person</p>
+                  <h2 className="font-bold text-base text-gray-900 truncate">{activeChatName}</h2>
+                  <p className="text-xs text-gray-600">Arrange pickup time &amp; location in person</p>
                 </div>
               </div>
 
-              <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-3 bg-zinc-50/40">
+              <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-3 bg-gray-50/60">
                 {messages.length === 0 ? (
-                  <div className="h-full flex items-center justify-center text-zinc-600 text-sm text-center px-6">
+                  <div className="h-full flex items-center justify-center text-gray-600 text-sm text-center px-6">
                     Say hello and suggest a safe local spot to exchange the book.
                   </div>
                 ) : (
@@ -277,14 +277,14 @@ export default function Messages({ user, targetUserUid, targetUserName, onLoginC
                         <div
                           className={`max-w-[82%] sm:max-w-[70%] px-4 py-2.5 rounded-2xl text-sm leading-relaxed ${
                             isMine
-                              ? 'bg-zinc-900 text-white rounded-br-md'
-                              : 'bg-white border border-zinc-200 text-zinc-900 rounded-bl-md shadow-resting'
+                              ? 'bg-blue-600 text-white rounded-br-md shadow-resting'
+                              : 'bg-white border border-gray-200 text-gray-900 rounded-bl-md shadow-resting'
                           }`}
                         >
                           <p className="break-words">{msg.text}</p>
                         </div>
                         {timeStr && (
-                          <span className="text-xs text-zinc-600 mt-1 px-1 tabular-nums">{timeStr}</span>
+                          <span className="text-xs text-gray-600 mt-1 px-1 tabular-nums">{timeStr}</span>
                         )}
                       </div>
                     );
@@ -299,7 +299,7 @@ export default function Messages({ user, targetUserUid, targetUserName, onLoginC
                 </div>
               )}
 
-              <form onSubmit={sendMessage} className="p-3.5 sm:p-4 bg-white border-t border-zinc-200/70 flex gap-2.5">
+              <form onSubmit={sendMessage} className="p-3.5 sm:p-4 bg-white border-t border-gray-200 flex gap-2.5">
                 <label htmlFor="chat-message-input" className="sr-only">
                   Write a message
                 </label>
@@ -309,25 +309,25 @@ export default function Messages({ user, targetUserUid, targetUserName, onLoginC
                   value={newMessage}
                   onChange={(e) => setNewMessage(e.target.value)}
                   placeholder="Write a message..."
-                  className="flex-1 px-4 py-2.5 bg-zinc-50 border border-zinc-200 rounded-full focus:bg-white focus:border-blue-600 transition-colors text-sm text-zinc-900"
+                  className="flex-1 px-4 py-2.5 bg-gray-50 border border-gray-300 hover:border-gray-400 rounded-lg focus:bg-white focus:border-blue-600 transition-colors text-sm text-gray-900 placeholder:text-gray-500"
                 />
                 <button
                   type="submit"
                   disabled={!newMessage.trim() || sending}
                   aria-label="Send message"
-                  className="bg-blue-600 text-white p-3 rounded-full hover:bg-blue-700 active:scale-[0.98] transition disabled:opacity-50 flex-shrink-0"
+                  className="bg-blue-600 text-white p-2.5 min-w-[42px] min-h-[42px] flex items-center justify-center rounded-lg hover:bg-blue-700 active:scale-[0.98] transition disabled:opacity-50 flex-shrink-0 shadow-resting"
                 >
                   <Send className="w-4 h-4" aria-hidden="true" />
                 </button>
               </form>
             </>
           ) : (
-            <div className="flex-1 flex flex-col items-center justify-center text-zinc-600 p-8 text-center">
-              <div className="w-14 h-14 bg-zinc-100 rounded-full flex items-center justify-center mb-4 text-zinc-600">
+            <div className="flex-1 flex flex-col items-center justify-center text-gray-600 p-8 text-center">
+              <div className="w-14 h-14 bg-gray-100 rounded-full flex items-center justify-center mb-4 text-gray-600">
                 <MessageSquare className="w-6 h-6" aria-hidden="true" />
               </div>
-              <p className="font-semibold text-zinc-900">Select a conversation</p>
-              <p className="text-sm text-zinc-600 mt-1 max-w-xs">
+              <p className="font-semibold text-gray-900">Select a conversation</p>
+              <p className="text-sm text-gray-600 mt-1 max-w-xs">
                 Choose a neighbor from the left to coordinate book pickups and returns.
               </p>
             </div>

@@ -691,7 +691,7 @@ export default function Dashboard({ user, onLoginClick }: DashboardProps) {
                 role="region"
                 aria-roledescription="carousel"
                 aria-label="LitLink highlights"
-                className="relative rounded-xl overflow-hidden bg-gray-900 border border-gray-200 shadow-lift min-h-[268px] sm:min-h-[304px] lg:min-h-[316px] flex flex-col justify-between"
+                className="relative rounded-xl overflow-hidden bg-gray-900 border border-gray-200 shadow-lift min-h-[268px] sm:min-h-[304px] lg:min-h-[316px] flex flex-col justify-between touch-pan-y"
                 onMouseEnter={() => setIsBannerPaused(true)}
                 onMouseLeave={() => setIsBannerPaused(false)}
                 onFocusCapture={() => setIsBannerPaused(true)}
@@ -711,6 +711,9 @@ export default function Dashboard({ user, onLoginClick }: DashboardProps) {
                 }}
                 onTouchStart={(e) => {
                   bannerTouchStartX.current = e.touches[0]?.clientX ?? null;
+                }}
+                onTouchCancel={() => {
+                  bannerTouchStartX.current = null;
                 }}
                 onTouchEnd={(e) => {
                   if (bannerTouchStartX.current === null) return;
@@ -768,7 +771,7 @@ export default function Dashboard({ user, onLoginClick }: DashboardProps) {
 
                 {/* Bottom Carousel Indicator & Prev/Next Bar */}
                 <div className="relative z-10 px-6 sm:px-9 lg:px-11 pb-4 pt-2 flex items-center justify-between gap-4">
-                  <div className="flex items-center gap-2" role="tablist" aria-label="Choose a hero banner">
+                  <div className="flex items-center gap-0.5" role="tablist" aria-label="Choose a hero banner">
                     {heroBanners.map((banner, idx) => {
                       const isCurrent = idx === activeBannerIndex;
                       return (
@@ -779,10 +782,15 @@ export default function Dashboard({ user, onLoginClick }: DashboardProps) {
                           aria-selected={isCurrent}
                           aria-label={`Slide ${idx + 1}: ${banner.title}`}
                           onClick={() => setActiveBannerIndex(idx)}
-                          className={`h-2 rounded-full transition-all duration-300 ${
-                            isCurrent ? 'w-8 bg-white' : 'w-2.5 bg-white/50 hover:bg-white/80'
-                          }`}
-                        />
+                          className="min-w-[28px] min-h-[28px] inline-flex items-center justify-center rounded-full"
+                        >
+                          <span
+                            aria-hidden="true"
+                            className={`h-2 rounded-full transition-all duration-300 ${
+                              isCurrent ? 'w-8 bg-white' : 'w-2.5 bg-white/50 hover:bg-white/80'
+                            }`}
+                          />
+                        </button>
                       );
                     })}
                   </div>
@@ -795,7 +803,7 @@ export default function Dashboard({ user, onLoginClick }: DashboardProps) {
                       type="button"
                       onClick={() => stepHeroBanner('left')}
                       aria-label="Previous hero banner"
-                      className="p-1.5 rounded-lg bg-gray-950/55 hover:bg-gray-950/80 text-white border border-white/20 backdrop-blur-sm transition"
+                      className="p-2 rounded-lg bg-gray-950/55 hover:bg-gray-950/80 text-white border border-white/20 backdrop-blur-sm transition"
                     >
                       <ChevronLeft className="w-4 h-4" aria-hidden="true" />
                     </button>
@@ -803,7 +811,7 @@ export default function Dashboard({ user, onLoginClick }: DashboardProps) {
                       type="button"
                       onClick={() => stepHeroBanner('right')}
                       aria-label="Next hero banner"
-                      className="p-1.5 rounded-lg bg-gray-950/55 hover:bg-gray-950/80 text-white border border-white/20 backdrop-blur-sm transition"
+                      className="p-2 rounded-lg bg-gray-950/55 hover:bg-gray-950/80 text-white border border-white/20 backdrop-blur-sm transition"
                     >
                       <ChevronRight className="w-4 h-4" aria-hidden="true" />
                     </button>
@@ -837,7 +845,7 @@ export default function Dashboard({ user, onLoginClick }: DashboardProps) {
                         type="button"
                         onClick={() => setHomeQuery('')}
                         aria-label="Clear search query"
-                        className="p-1 text-gray-500 hover:text-gray-900 rounded"
+                        className="p-1.5 text-gray-500 hover:text-gray-900 rounded"
                       >
                         <X className="w-4 h-4" aria-hidden="true" />
                       </button>

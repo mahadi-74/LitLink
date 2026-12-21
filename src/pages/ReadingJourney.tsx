@@ -52,19 +52,19 @@ export default function ReadingJourney() {
   };
 
   return (
-    <main className="max-w-4xl mx-auto py-8 md:py-12 px-4 sm:px-6">
+    <main className="w-full max-w-4xl mx-auto py-8 md:py-12 px-4 sm:px-6">
       <div className="mb-8">
-        <h1 className="text-3xl font-extrabold text-zinc-900 tracking-tight">Your Reading Journey</h1>
-        <p className="text-sm text-zinc-600 mt-1.5">
+        <h1 className="font-serif text-3xl font-bold text-gray-900 tracking-tight">Your Reading Journey</h1>
+        <p className="text-sm text-gray-600 mt-1.5">
           Set personal reading targets and track your progress alongside your community borrows.
         </p>
       </div>
 
-      <section className="bg-white p-6 sm:p-8 rounded-[2rem] shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-zinc-200/80 mb-10">
-        <h2 className="text-xl font-bold text-zinc-900 mb-5">Set a New Goal</h2>
+      <section className="bg-white p-6 sm:p-8 rounded-xl shadow-resting border border-gray-200 mb-10">
+        <h2 className="font-serif text-xl font-bold text-gray-900 mb-5">Set a New Goal</h2>
         <form onSubmit={handleAddGoal} className="flex flex-col sm:flex-row gap-4">
           <div className="flex-1">
-            <label htmlFor="goal-target-input" className="block text-sm font-semibold text-zinc-700 mb-1.5">
+            <label htmlFor="goal-target-input" className="block text-sm font-semibold text-gray-900 mb-1.5">
               Target Books
             </label>
             <input
@@ -74,12 +74,12 @@ export default function ReadingJourney() {
               min="1"
               value={newGoal.target_books}
               onChange={(e) => setNewGoal({ ...newGoal, target_books: e.target.value })}
-              className="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:bg-white focus:border-blue-600 transition-colors text-zinc-900 tabular-nums"
+              className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-300 hover:border-gray-400 rounded-lg focus:bg-white focus:border-blue-600 transition-colors text-gray-900 placeholder:text-gray-500 tabular-nums"
               placeholder="e.g. 12"
             />
           </div>
           <div className="flex-1">
-            <label htmlFor="goal-date-input" className="block text-sm font-semibold text-zinc-700 mb-1.5">
+            <label htmlFor="goal-date-input" className="block text-sm font-semibold text-gray-900 mb-1.5">
               Target Date
             </label>
             <input
@@ -89,14 +89,14 @@ export default function ReadingJourney() {
               min={todayISO}
               value={newGoal.end_date}
               onChange={(e) => setNewGoal({ ...newGoal, end_date: e.target.value })}
-              className="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:bg-white focus:border-blue-600 transition-colors text-zinc-900"
+              className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-300 hover:border-gray-400 rounded-lg focus:bg-white focus:border-blue-600 transition-colors text-gray-900"
             />
           </div>
           <div className="flex items-end">
             <button
               type="submit"
               disabled={submitting}
-              className="bg-blue-600 text-white font-semibold py-3 px-7 rounded-lg shadow-resting hover:bg-blue-700 active:scale-[0.98] transition h-[50px] w-full sm:w-auto disabled:opacity-50"
+              className="bg-blue-600 text-white font-semibold py-2.5 px-7 rounded-lg shadow-resting hover:bg-blue-700 active:scale-[0.98] transition h-[46px] w-full sm:w-auto disabled:opacity-50 text-sm"
             >
               {submitting ? 'Saving...' : 'Set Goal'}
             </button>
@@ -106,7 +106,7 @@ export default function ReadingJourney() {
         {submitFeedback && (
           <div
             role="status"
-            className={`mt-4 p-3.5 rounded-xl text-sm font-medium flex items-center gap-2 border ${
+            className={`mt-4 p-3.5 rounded-lg text-sm font-medium flex items-center gap-2 border ${
               submitFeedback.type === 'success'
                 ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
                 : 'bg-red-50 border-red-200 text-red-800'
@@ -123,30 +123,30 @@ export default function ReadingJourney() {
       </section>
 
       <section>
-        <h2 className="text-xl font-bold text-zinc-900 mb-5">Past &amp; Current Goals</h2>
+        <h2 className="font-serif text-xl font-bold text-gray-900 mb-5">Past &amp; Current Goals</h2>
         {loading ? (
           <div className="py-10 flex justify-center" role="status" aria-label="Loading reading goals">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-zinc-900" />
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
           </div>
         ) : error ? (
-          <div role="alert" className="bg-white rounded-2xl border border-red-200 p-8 text-center">
+          <div role="alert" className="bg-white rounded-xl border border-red-200 shadow-resting p-8 text-center">
             <AlertCircle className="w-7 h-7 text-red-600 mx-auto mb-3" aria-hidden="true" />
-            <p className="text-sm text-zinc-700 mb-4">{error}</p>
+            <p className="text-sm text-gray-700 mb-4">{error}</p>
             <button
               type="button"
               onClick={() => {
                 setLoading(true);
                 fetchGoals();
               }}
-              className="px-5 py-2 bg-zinc-900 text-white rounded-full text-sm font-semibold hover:bg-zinc-800 transition"
+              className="px-5 py-2.5 bg-blue-600 text-white rounded-lg shadow-resting text-sm font-semibold hover:bg-blue-700 active:scale-[0.98] transition"
             >
               Retry
             </button>
           </div>
         ) : goals.length === 0 ? (
-          <div className="bg-white rounded-2xl border border-zinc-200/80 p-8 text-center">
-            <p className="text-zinc-700 font-semibold">No reading goals set yet</p>
-            <p className="text-sm text-zinc-600 mt-1">Create your first goal above to start tracking your reading targets.</p>
+          <div className="bg-white rounded-xl border border-gray-200 shadow-resting p-8 text-center">
+            <p className="text-gray-900 font-semibold">No reading goals set yet</p>
+            <p className="text-sm text-gray-600 mt-1">Create your first goal above to start tracking your reading targets.</p>
           </div>
         ) : (
           <div className="space-y-5">
@@ -158,19 +158,19 @@ export default function ReadingJourney() {
               return (
                 <article
                   key={goal.goal_id}
-                  className="bg-white p-6 sm:p-7 rounded-2xl shadow-resting border border-zinc-200 animate-slide-up"
+                  className="bg-white p-6 sm:p-7 rounded-xl shadow-resting border border-gray-200 animate-slide-up"
                   style={{ animationDelay: `${Math.min(index, 8) * 40}ms` }}
                 >
                   <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 mb-4">
-                    <h3 className="font-bold text-lg text-zinc-900 tabular-nums">
+                    <h3 className="font-bold text-lg text-gray-900 tabular-nums">
                       Read {target} {target === 1 ? 'book' : 'books'}
                     </h3>
-                    <span className="text-xs font-semibold text-zinc-700 bg-zinc-100 px-3 py-1 rounded-full w-fit">
+                    <span className="text-xs font-semibold text-gray-700 bg-gray-100 px-3 py-1 rounded-full w-fit">
                       Target: {formatCalendarDate(goal.end_date)}
                     </span>
                   </div>
                   <div
-                    className="w-full bg-zinc-100 rounded-full h-3.5 mb-3 overflow-hidden"
+                    className="w-full bg-gray-100 rounded-full h-3.5 mb-3 overflow-hidden"
                     role="progressbar"
                     aria-valuenow={progress}
                     aria-valuemin={0}
@@ -184,11 +184,11 @@ export default function ReadingJourney() {
                       style={{ width: `${progress}%` }}
                     />
                   </div>
-                  <div className="flex justify-between text-sm font-medium text-zinc-600 tabular-nums">
+                  <div className="flex justify-between text-sm font-medium text-gray-600 tabular-nums">
                     <span>
                       {read} of {target} read
                     </span>
-                    <span className="font-bold text-zinc-900">{progress}%</span>
+                    <span className="font-bold text-gray-900">{progress}%</span>
                   </div>
                 </article>
               );

@@ -514,7 +514,7 @@ export default function AddBookModal({ isOpen, onClose, onSuccess }: AddBookModa
                   aria-required="true"
                   aria-invalid={Boolean(fieldErrors.cover)}
                   aria-describedby={fieldErrors.cover ? 'book-cover-error' : undefined}
-                  className="sr-only"
+                  className="sr-only peer"
                   accept="image/png,image/jpeg,image/webp"
                   disabled={loading || compressingImage || photos.length >= MAX_IMAGES}
                   onChange={handleImageChange}
@@ -546,7 +546,7 @@ export default function AddBookModal({ isOpen, onClose, onSuccess }: AddBookModa
                         onClick={() => removePhoto(primaryPhoto.id)}
                         disabled={loading}
                         aria-label="Remove cover photo"
-                        className="absolute top-2 right-2 bg-white text-gray-700 hover:text-gray-900 p-1 rounded-full shadow-resting border border-gray-300 hover:bg-gray-50 transition-colors disabled:opacity-50"
+                        className="absolute top-2 right-2 bg-white text-gray-700 hover:text-gray-900 p-1.5 rounded-full shadow-resting border border-gray-300 hover:bg-gray-50 transition-colors disabled:opacity-50"
                       >
                         <X className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>
@@ -573,7 +573,7 @@ export default function AddBookModal({ isOpen, onClose, onSuccess }: AddBookModa
                               onClick={() => removePhoto(photo.id)}
                               disabled={loading}
                               aria-label={`Remove photo ${idx + 1}`}
-                              className="absolute top-0.5 right-0.5 bg-white/95 text-gray-800 hover:text-red-600 p-0.5 rounded-full border border-gray-300 leading-none"
+                              className="absolute -top-1 -right-1 w-6 h-6 flex items-center justify-center bg-white/95 text-gray-800 hover:text-red-600 rounded-full border border-gray-300 shadow-resting leading-none"
                             >
                               <X className="w-2.5 h-2.5" aria-hidden="true" />
                             </button>
@@ -613,7 +613,7 @@ export default function AddBookModal({ isOpen, onClose, onSuccess }: AddBookModa
                     onDragOver={handleDragOver}
                     onDragLeave={handleDragLeave}
                     onDrop={handleDrop}
-                    className={`flex flex-col items-center justify-center w-full h-36 sm:h-[214px] border border-dashed rounded-lg cursor-pointer transition-colors text-center px-3 focus-within:ring-2 focus-within:ring-blue-600 focus-within:ring-offset-2 ${
+                    className={`flex flex-col items-center justify-center w-full h-36 sm:h-[214px] border border-dashed rounded-lg cursor-pointer transition-colors text-center px-3 peer-focus-visible:ring-2 peer-focus-visible:ring-blue-600 peer-focus-visible:ring-offset-2 ${
                       fieldErrors.cover
                         ? 'border-red-400 bg-red-50/50'
                         : isDragging

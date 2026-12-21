@@ -81,7 +81,7 @@ export default function SearchBooks({
             lng = coords.lng;
           } else {
             setGeocodeWarning(
-              `We couldn't find coordinates for "${trimmedLocation}". Showing matches without a distance radius—try a city or ZIP code (e.g. "10001, NY").`
+              `We couldn't find coordinates for "${trimmedLocation}". Showing matches without a distance radius—try an area or city name (e.g. "Dhanmondi, Dhaka").`
             );
           }
         }
@@ -125,12 +125,12 @@ export default function SearchBooks({
   const hasLocation = locationAddress.trim().length > 0 && locationAddress.trim().toLowerCase() !== 'unknown';
 
   return (
-    <main className="max-w-6xl mx-auto py-8 md:py-12 px-4 sm:px-6">
-      <div className="bg-white p-6 sm:p-8 md:p-10 rounded-[2rem] shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-zinc-200/80 mb-10">
+    <main className="w-full max-w-6xl mx-auto py-8 md:py-12 px-4 sm:px-6">
+      <div className="bg-white p-6 sm:p-8 rounded-xl shadow-resting border border-gray-200 mb-10">
         <div className="flex flex-wrap justify-between items-center gap-3 mb-7">
           <div>
             <h1 className="font-serif text-3xl font-bold text-gray-900 tracking-tight">Search &amp; Discover</h1>
-            <p className="text-sm text-zinc-600 mt-1">
+            <p className="text-sm text-gray-600 mt-1">
               Filter approved community books by title, genre, sharing mode, budget, and distance.
             </p>
           </div>
@@ -138,7 +138,7 @@ export default function SearchBooks({
             <button
               type="button"
               onClick={handleReset}
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-zinc-700 hover:text-zinc-900 px-3.5 py-2 rounded-xl border border-zinc-200 hover:bg-zinc-50 transition-colors"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-gray-900 bg-white hover:bg-gray-50 px-3.5 py-2 rounded-lg border border-gray-300 shadow-resting transition-colors"
             >
               <RotateCcw className="w-4 h-4" aria-hidden="true" />
               Reset Filters
@@ -148,7 +148,7 @@ export default function SearchBooks({
 
         <form onSubmit={runSearch} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           <div>
-            <label htmlFor="search-title-input" className="block text-sm font-semibold text-zinc-700 mb-1.5">
+            <label htmlFor="search-title-input" className="block text-sm font-semibold text-gray-900 mb-1.5">
               Title or Keyword
             </label>
             <input
@@ -156,13 +156,13 @@ export default function SearchBooks({
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:bg-white focus:border-blue-600 transition-colors text-zinc-900"
-              placeholder="e.g. The Great Gatsby"
+              className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-300 hover:border-gray-400 rounded-lg focus:bg-white focus:border-blue-600 transition-colors text-gray-900 placeholder:text-gray-500"
+              placeholder="e.g. Clean Code"
             />
           </div>
 
           <div>
-            <label htmlFor="search-genre-select" className="block text-sm font-semibold text-zinc-700 mb-1.5">
+            <label htmlFor="search-genre-select" className="block text-sm font-semibold text-gray-900 mb-1.5">
               Genre
             </label>
             <div className="relative">
@@ -170,7 +170,7 @@ export default function SearchBooks({
                 id="search-genre-select"
                 value={genre}
                 onChange={(e) => setGenre(e.target.value)}
-                className="w-full px-4 pr-10 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:bg-white focus:border-blue-600 transition-colors appearance-none text-zinc-900"
+                className="w-full px-3.5 pr-10 py-2.5 bg-gray-50 border border-gray-300 hover:border-gray-400 rounded-lg focus:bg-white focus:border-blue-600 transition-colors appearance-none text-gray-900 cursor-pointer"
               >
                 <option value="">Any Genre</option>
                 {BOOK_GENRES.map((g) => (
@@ -179,12 +179,12 @@ export default function SearchBooks({
                   </option>
                 ))}
               </select>
-              <ChevronDown className="w-4 h-4 text-zinc-600 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+              <ChevronDown className="w-4 h-4 text-gray-600 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
             </div>
           </div>
 
           <div>
-            <label htmlFor="search-type-select" className="block text-sm font-semibold text-zinc-700 mb-1.5">
+            <label htmlFor="search-type-select" className="block text-sm font-semibold text-gray-900 mb-1.5">
               Sharing Mode
             </label>
             <div className="relative">
@@ -192,50 +192,52 @@ export default function SearchBooks({
                 id="search-type-select"
                 value={transactionType}
                 onChange={(e) => setTransactionType(e.target.value)}
-                className="w-full px-4 pr-10 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:bg-white focus:border-blue-600 transition-colors appearance-none text-zinc-900"
+                className="w-full px-3.5 pr-10 py-2.5 bg-gray-50 border border-gray-300 hover:border-gray-400 rounded-lg focus:bg-white focus:border-blue-600 transition-colors appearance-none text-gray-900 cursor-pointer"
               >
                 <option value="">Any Mode</option>
-                <option value="FREE_LEND">Free to Borrow</option>
-                <option value="PAID_LEND">Paid to Borrow</option>
-                <option value="SELL">Buy</option>
-                <option value="GIVE">Free Gift</option>
+                <option value="FREE_LEND">Free Lend</option>
+                <option value="PAID_LEND">Paid Lend</option>
+                <option value="SELL">For Sale</option>
+                <option value="GIVE">Giveaway</option>
               </select>
-              <ChevronDown className="w-4 h-4 text-zinc-600 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+              <ChevronDown className="w-4 h-4 text-gray-600 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
             </div>
           </div>
 
           <div>
-            <label htmlFor="search-max-price-input" className="block text-sm font-semibold text-zinc-700 mb-1.5">
+            <label htmlFor="search-max-price-input" className="block text-sm font-semibold text-gray-900 mb-1.5">
               Max Price (৳)
             </label>
             <input
               id="search-max-price-input"
               type="number"
               min="0"
-              step="0.01"
+              step="1"
+              inputMode="numeric"
+              onWheel={(e) => e.currentTarget.blur()}
               value={maxPrice}
               onChange={(e) => setMaxPrice(e.target.value)}
-              className="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:bg-white focus:border-blue-600 transition-colors text-zinc-900 tabular-nums"
+              className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-300 hover:border-gray-400 rounded-lg focus:bg-white focus:border-blue-600 transition-colors text-gray-900 placeholder:text-gray-500 tabular-nums"
               placeholder="Any price"
             />
           </div>
 
           <div>
-            <label htmlFor="search-location-input" className="block text-sm font-semibold text-zinc-700 mb-1.5">
-              Near Location (Address or ZIP)
+            <label htmlFor="search-location-input" className="block text-sm font-semibold text-gray-900 mb-1.5">
+              Near Location (Area, City, or Post Code)
             </label>
             <input
               id="search-location-input"
               type="text"
               value={locationAddress}
               onChange={(e) => setLocationAddress(e.target.value)}
-              className="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:bg-white focus:border-blue-600 transition-colors text-zinc-900"
-              placeholder="e.g. 10001, NY"
+              className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-300 hover:border-gray-400 rounded-lg focus:bg-white focus:border-blue-600 transition-colors text-gray-900 placeholder:text-gray-500"
+              placeholder="e.g. Dhanmondi, Dhaka"
             />
           </div>
 
           <div>
-            <label htmlFor="search-radius-range" className="block text-sm font-semibold text-zinc-700 mb-1.5">
+            <label htmlFor="search-radius-range" className="block text-sm font-semibold text-gray-900 mb-1.5">
               Radius: <span className="tabular-nums">{radius} km</span>
             </label>
             <input
@@ -249,7 +251,7 @@ export default function SearchBooks({
               className="w-full mt-3 accent-blue-600 disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
             />
             {!hasLocation && (
-              <p className="text-xs text-zinc-600 mt-1">Enter a location to enable distance filtering.</p>
+              <p className="text-xs text-gray-600 mt-1">Enter a location to enable distance filtering.</p>
             )}
           </div>
 
@@ -257,7 +259,7 @@ export default function SearchBooks({
             <button
               type="submit"
               disabled={loading}
-              className="px-8 py-3 bg-blue-600 text-white font-semibold rounded-lg shadow-resting hover:bg-blue-700 active:scale-[0.98] transition disabled:opacity-50 inline-flex items-center gap-2"
+              className="px-7 py-2.5 bg-blue-600 text-white font-semibold rounded-lg shadow-resting hover:bg-blue-700 active:scale-[0.98] transition disabled:opacity-50 inline-flex items-center gap-2 text-sm"
             >
               <Search className="w-4 h-4" aria-hidden="true" />
               <span>{loading ? 'Searching...' : 'Search Books'}</span>
@@ -266,7 +268,7 @@ export default function SearchBooks({
         </form>
 
         {geocodeWarning && (
-          <div role="status" className="mt-5 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-900 flex items-start gap-2.5">
+          <div role="status" className="mt-5 p-3.5 rounded-lg bg-amber-50 border border-amber-200 text-sm text-amber-900 flex items-start gap-2.5">
             <AlertCircle className="w-4 h-4 text-amber-700 flex-shrink-0 mt-0.5" aria-hidden="true" />
             <span>{geocodeWarning}</span>
           </div>
@@ -274,7 +276,7 @@ export default function SearchBooks({
       </div>
 
       <section className="animate-fade-in">
-        <h2 className="text-2xl font-bold text-zinc-900 mb-6 tracking-tight tabular-nums">
+        <h2 className="font-serif text-2xl font-bold text-gray-900 mb-6 tracking-tight tabular-nums">
           {searched ? `Search Results (${results.length})` : `Available in your community (${results.length})`}
         </h2>
 
@@ -283,20 +285,20 @@ export default function SearchBooks({
             <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600"></div>
           </div>
         ) : error ? (
-          <div role="alert" className="bg-white rounded-2xl border border-red-200 p-10 text-center max-w-xl mx-auto">
+          <div role="alert" className="bg-white rounded-xl border border-red-200 shadow-resting p-10 text-center max-w-xl mx-auto">
             <AlertCircle className="w-8 h-8 text-red-600 mx-auto mb-3" aria-hidden="true" />
-            <h3 className="text-lg font-bold text-zinc-900 mb-1">Could not complete search</h3>
-            <p className="text-sm text-zinc-600 mb-5">{error}</p>
+            <h3 className="font-serif text-lg font-bold text-gray-900 mb-1">Could not complete search</h3>
+            <p className="text-sm text-gray-600 mb-5">{error}</p>
             <button
               type="button"
               onClick={() => (searched ? runSearch() : fetchInitialBooks())}
-              className="px-6 py-2.5 bg-zinc-900 text-white font-semibold rounded-full hover:bg-zinc-800 transition text-sm"
+              className="px-6 py-2.5 bg-blue-600 text-white font-semibold rounded-lg shadow-resting hover:bg-blue-700 active:scale-[0.98] transition text-sm"
             >
               Retry
             </button>
           </div>
         ) : results.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {results.map((book, index) => (
               <div
                 key={book.book_id}
@@ -314,14 +316,14 @@ export default function SearchBooks({
             ))}
           </div>
         ) : (
-          <div className="text-center py-14 bg-white rounded-2xl border border-zinc-200/80 shadow-sm px-6">
-            <p className="text-zinc-700 font-semibold text-base">No books matched your filters.</p>
-            <p className="text-zinc-600 text-sm mt-1">Try widening your distance radius or clearing one of your filters.</p>
+          <div className="text-center py-14 bg-white rounded-xl border border-gray-200 shadow-resting px-6">
+            <p className="text-gray-900 font-semibold text-base">No books matched your filters.</p>
+            <p className="text-gray-600 text-sm mt-1">Try widening your distance radius or clearing one of your filters.</p>
             {hasActiveFilters && (
               <button
                 type="button"
                 onClick={handleReset}
-                className="mt-5 px-5 py-2.5 bg-zinc-900 text-white font-semibold rounded-full text-sm hover:bg-zinc-800 transition"
+                className="mt-5 px-5 py-2.5 bg-blue-600 text-white font-semibold rounded-lg shadow-resting text-sm hover:bg-blue-700 active:scale-[0.98] transition"
               >
                 Reset Filters
               </button>

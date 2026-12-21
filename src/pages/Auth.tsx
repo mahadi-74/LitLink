@@ -161,6 +161,7 @@ export default function Auth() {
                 required
                 type="email"
                 autoComplete="email"
+                aria-invalid={Boolean(error)}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="name@example.com"
@@ -195,6 +196,7 @@ export default function Auth() {
                 minLength={isSignUp ? 6 : undefined}
                 type={showPassword ? 'text' : 'password'}
                 autoComplete={isSignUp ? 'new-password' : 'current-password'}
+                aria-invalid={Boolean(error)}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="w-full pl-10 pr-11 py-2.5 bg-gray-50 border border-gray-300 hover:border-gray-400 rounded-lg focus:bg-white focus:border-blue-600 transition-colors text-gray-900"

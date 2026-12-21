@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { getPendingBooks, approveBook, deleteBook } from '../lib/api';
 import { formatCondition, formatSafeDate, formatTransactionBadge } from '../lib/format';
 import ConfirmDialog from '../components/ConfirmDialog';
+import PhotoGalleryModal from '../components/PhotoGalleryModal';
 import { Check, X, ShieldAlert, BookOpen, AlertCircle } from 'lucide-react';
 
 export default function AdminPanel() {
@@ -11,6 +12,7 @@ export default function AdminPanel() {
   const [actionError, setActionError] = useState<string | null>(null);
   const [processingId, setProcessingId] = useState<string | null>(null);
   const [bookToReject, setBookToReject] = useState<any | null>(null);
+  const [galleryBook, setGalleryBook] = useState<{ photos: string[]; title: string; subtitle?: string } | null>(null);
 
   const fetchPending = useCallback(async () => {
     try {
@@ -117,21 +119,43 @@ export default function AdminPanel() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {pendingBooks.map((book) => {
             const isBusy = processingId === book.book_id;
+            const bookPhotos: string[] =
+              Array.isArray(book.cover_urls) && book.cover_urls.length > 0
+                ? book.cover_urls
+                : book.cover_url
+                  ? [book.cover_url]
+                  : [];
             return (
               <article
                 key={book.book_id}
                 className="bg-white rounded-xl border border-gray-200 shadow-resting hover:shadow-lift hover:border-gray-300 transition-all duration-200 overflow-hidden flex flex-col"
               >
-                {book.cover_url ? (
-                  <div className="h-48 w-full bg-gray-100 border-b border-gray-200/80 flex items-center justify-center p-3">
+                {bookPhotos.length > 0 ? (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setGalleryBook({
+                        photos: bookPhotos,
+                        title: book.title,
+                        subtitle: `by ${book.author}`,
+                      })
+                    }
+                    aria-label={`Inspect ${bookPhotos.length} ${bookPhotos.length === 1 ? 'photo' : 'photos'} of ${book.title}`}
+                    className="group relative h-48 w-full bg-gray-100 border-b border-gray-200/80 flex items-center justify-center p-3 cursor-zoom-in focus-visible:ring-inset"
+                  >
                     <img
-                      src={book.cover_url}
+                      src={bookPhotos[0]}
                       alt={`Cover of ${book.title}`}
                       loading="lazy"
                       decoding="async"
-                      className="max-w-full max-h-full object-contain"
+                      className="max-w-full max-h-full object-contain transition-transform duration-200 group-hover:scale-[1.02]"
                     />
-                  </div>
+                    {bookPhotos.length > 1 && (
+                      <span className="absolute bottom-2 right-2 px-2 py-0.5 rounded-full bg-gray-900/75 text-white text-xs font-semibold tabular-nums backdrop-blur-sm">
+                        {bookPhotos.length} photos
+                      </span>
+                    )}
+                  </button>
                 ) : (
                   <div className="h-32 w-full bg-gray-100 border-b border-gray-200/80 flex flex-col items-center justify-center text-gray-600">
                     <BookOpen className="w-6 h-6 mb-1 text-blue-600" aria-hidden="true" />
@@ -229,6 +253,16 @@ export default function AdminPanel() {
         onConfirm={confirmReject}
         onCancel={() => setBookToReject(null)}
       />
+
+      {galleryBook && (
+        <PhotoGalleryModal
+          isOpen={Boolean(galleryBook)}
+          photos={galleryBook.photos}
+          title={galleryBook.title}
+          subtitle={galleryBook.subtitle}
+          onClose={() => setGalleryBook(null)}
+        />
+      )}
     </main>
   );
 }

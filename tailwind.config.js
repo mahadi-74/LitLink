@@ -6,6 +6,18 @@ export default {
   ],
   theme: {
     extend: {
+      colors: {
+        'library-cobalt': 'var(--color-library-cobalt)',
+        'cobalt-deep': 'var(--color-cobalt-deep)',
+        'cobalt-wash': 'var(--color-cobalt-wash)',
+        'catalog-white': 'var(--color-catalog-white)',
+        'shelf-tint': 'var(--color-shelf-tint)',
+        'cover-well': 'var(--color-cover-well)',
+        'catalog-ink': 'var(--color-catalog-ink)',
+        'reading-slate': 'var(--color-reading-slate)',
+        'catalog-rule': 'var(--color-catalog-rule)',
+        'input-edge': 'var(--color-input-edge)',
+      },
       fontFamily: {
         sans: ['"Source Sans 3"', 'system-ui', '-apple-system', 'sans-serif'],
         serif: ['"Merriweather"', 'Georgia', 'serif'],

@@ -175,9 +175,10 @@ A clean, high-contrast library daylight palette grounded in white and slate neut
 
 LitLink centers content on a `1152px` (`max-w-6xl`) container with `16px` mobile / `24px` desktop outer padding, alternating full-bleed `Catalog White` and `Shelf Tint` horizontal bands separated by `1px` `Catalog Rule` hairlines.
 
-- **First-Viewport Architecture:** `68px` sticky header + compact centered search hero (`py-7 sm:py-9`) with live inline search bar and sharing-mode pills so the entire top row of `Available in your community` book cards—including `Borrow` and `Message` buttons—lands cleanly above the `1440×900` fold.
-- **Catalog Grid:** 1 column on mobile (`390px`), 2 columns at `640px`, and 3 columns at `1024px+` with `24px` gutters and equal-height cards.
+- **First-Viewport Architecture:** `68px` sticky header (`LitLink` logo/name as clickable Home link, zero redundant `Home` nav item) + rotating compressed `.webp` editorial Hero Banner Carousel (`~48–51 KB` each, Pause/Play toggle, Prev/Next, keyboard arrows, `touch-pan-y` swipe) + integrated live search & sharing-mode filter dock so the top row of `Available in your community` book cards starts right below the hero.
+- **Catalog Grid:** 1 column on mobile (`390px`), 2 columns at `640px`, and 3 columns at `1024px+` with `24px` gutters and equal-height cards across both Home and `Search & Discover`.
 - **Editorial Sections:** `How LitLink Works` uses a hairline-ruled 6-step numbered `<ol>` grid (zero boxed cards); `Our Story & Core Beliefs` uses a 12-column editorial split pairing the motto quote with a hairline-divided 3-pillar list.
+- **Cross-App Consistency:** Every surface—Home, `Search & Discover`, `Messages`, `Reading Journey`, `Admin Panel`, `Auth`, `ProfileModal`, and `NotificationsDropdown`—shares the same `Merriweather` + `Source Sans 3`, Library Cobalt (`#2563eb`), `gray-*` neutral, `rounded-xl`/`rounded-lg`, and `shadow-resting`/`shadow-overlay` tokens (mapped to `:root` CSS variables in `tailwind.config.js`).
 
 ## Elevation & Depth
 
@@ -217,8 +218,13 @@ Working discovery bar right in the opening fold (`rounded-xl`, white surface, `#
 ### Featured Community Picks Spread
 Single flat `12px` white spotlight card (`md:grid-cols-12`) pairing a large uncropped cover well on the left with full metadata, Borrow/Message actions, and offline-handoff notice on the right, paired with a 6-item direct-pick thumbnail strip below and Prev/Next keyboard controls.
 
+### Photo Gallery Lightbox (`PhotoGalleryModal`) & Dialog Accessibility (`useDialogA11y`)
+- **Multi-Photo Lightbox:** Clicking any book cover on `BookCard`, `Featured Community Picks`, `AdminPanel`, or `ProfileModal` opens a portaled `PhotoGalleryModal` to inspect all 1–5 compressed WebP photos with `1 / N` counter, Prev/Next buttons, arrow-key navigation, touch swipe, and a thumbnail strip.
+- **Shared Dialog Standard:** `AddBookModal`, `ProfileModal`, `ConfirmDialog`, and `PhotoGalleryModal` all share `useDialogA11y` for reference-counted body scroll-lock, cyclic `Tab` focus trapping, `Escape` dismissal, and focus restoration—depending strictly on `[isOpen]` so parent re-renders never steal focus.
+- **Reduced Motion:** `prefers-reduced-motion: reduce` disables smooth scrolling and vestibular slide/scale entrance animations while preserving `120ms` color/opacity feedback and loading spinners.
+
 ### Sticky Navigation & Dark Footer
-- **Header (`nav-header`):** `68px` translucent white bar (`border-b border-gray-200`), Cobalt Blue open-book emblem + `LitLink`, centered text links with `2px` Cobalt bottom underline on active tab, right `+ List a Book` and Cobalt `Sign In` (always visible on mobile & desktop).
+- **Header (`nav-header`):** `68px` translucent white bar (`border-b border-gray-200`), Cobalt Blue open-book emblem + clickable `LitLink` home link, centered text links with `2px` Cobalt bottom underline on active tab, right `+ List a Book` and Cobalt `Sign In` (always visible on mobile & desktop).
 - **Footer:** Deep Catalog Ink (`#111827`) surface with Cobalt emblem, working navigation links, `#d1d5db` Community Guidelines stating admin moderation and offline in-person handoffs, and the core motto.
 
 ## Do's and Don'ts

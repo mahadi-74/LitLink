@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import { BookOpen, MapPin, MessageCircle } from 'lucide-react';
 import { formatCondition, formatRequestVerb, formatTransactionBadge } from '../lib/format';
+import PhotoGalleryModal from './PhotoGalleryModal';
 
 export interface BookItem {
   book_id: string;
@@ -34,7 +35,7 @@ interface BookCardProps {
   onMessageOwner?: (firebaseUid: string, username: string) => void;
 }
 
-export default function BookCard({
+function BookCardComponent({
   book,
   isOwner,
   requesting = false,
@@ -45,6 +46,7 @@ export default function BookCard({
   const actionLabel = formatRequestVerb(book.transaction_type);
   const [imgError, setImgError] = useState(false);
   const [imgLoaded, setImgLoaded] = useState(false);
+  const [galleryOpen, setGalleryOpen] = useState(false);
   const allPhotos =
     Array.isArray(book.cover_urls) && book.cover_urls.length > 0
       ? book.cover_urls
@@ -57,14 +59,25 @@ export default function BookCard({
   return (
     <article className="bg-white rounded-xl border border-gray-200 shadow-resting hover:shadow-lift hover:border-gray-300 overflow-hidden transition-all duration-200 flex flex-col h-full">
       {showCover ? (
-        <div className={`relative ${compact ? 'h-40' : 'h-44'} w-full bg-gray-100 flex items-center justify-center p-3 border-b border-gray-200/80`}>
+        <button
+          type="button"
+          onClick={() => setGalleryOpen(true)}
+          aria-label={
+            allPhotos.length > 1
+              ? `Inspect ${allPhotos.length} photos of ${book.title}`
+              : `View cover photo of ${book.title}`
+          }
+          className={`group relative ${compact ? 'h-40' : 'h-44'} w-full bg-gray-100 flex items-center justify-center p-3 border-b border-gray-200/80 cursor-zoom-in focus-visible:ring-inset`}
+        >
           {!imgLoaded && (
             <div className="absolute inset-3 rounded-lg bg-gray-200/70 animate-pulse" aria-hidden="true" />
           )}
           <img
             src={primaryPhoto!}
             alt={`Cover of ${book.title} by ${book.author}`}
-            className={`relative z-10 max-w-full max-h-full object-contain drop-shadow-sm transition-opacity duration-300 ${
+            loading="lazy"
+            decoding="async"
+            className={`relative z-10 max-w-full max-h-full object-contain drop-shadow-sm transition-all duration-300 group-hover:scale-[1.02] ${
               imgLoaded ? 'opacity-100' : 'opacity-0'
             }`}
             onLoad={() => setImgLoaded(true)}
@@ -75,7 +88,7 @@ export default function BookCard({
               {allPhotos.length} photos
             </span>
           )}
-        </div>
+        </button>
       ) : (
         <div className={`${compact ? 'h-40' : 'h-44'} bg-gray-100 flex flex-col items-center justify-center p-4 text-center border-b border-gray-200/80`}>
           <div className="w-10 h-10 rounded-lg bg-white border border-gray-200 text-blue-600 flex items-center justify-center mb-2 shadow-resting">
@@ -166,6 +179,18 @@ export default function BookCard({
           )}
         </div>
       </div>
+
+      {galleryOpen && (
+        <PhotoGalleryModal
+          isOpen={galleryOpen}
+          photos={allPhotos}
+          title={book.title}
+          subtitle={`by ${book.author}`}
+          onClose={() => setGalleryOpen(false)}
+        />
+      )}
     </article>
   );
 }
+
+export default memo(BookCardComponent);

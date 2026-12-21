@@ -8,5 +8,16 @@ export default defineConfig({
     watch: {
       ignored: ['**/.netlify/**']
     }
+  },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'react-vendor': ['react', 'react-dom'],
+          firebase: ['firebase/app', 'firebase/auth', 'firebase/firestore'],
+          icons: ['lucide-react'],
+        }
+      }
+    }
   }
 })

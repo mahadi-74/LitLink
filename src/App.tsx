@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { AlertTriangle, ArrowLeft } from 'lucide-react';
 import { auth, isFirebaseConfigured } from './lib/firebase';
 import Dashboard from './pages/Dashboard';
-import Auth from './pages/Auth';
+
+const Auth = lazy(() => import('./pages/Auth'));
 
 function App() {
   const [user, setUser] = useState<User | null>(null);
@@ -62,7 +63,15 @@ function App() {
           </button>
         </div>
         <div className="flex-1 flex items-center justify-center">
-          <Auth />
+          <Suspense
+            fallback={
+              <div className="py-20 flex justify-center" role="status" aria-label="Loading sign in">
+                <div className="animate-spin rounded-full h-9 w-9 border-b-2 border-blue-600" />
+              </div>
+            }
+          >
+            <Auth />
+          </Suspense>
         </div>
       </div>
     );

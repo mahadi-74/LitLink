@@ -1,18 +1,20 @@
-import { useEffect, useState, useCallback, useMemo, useRef } from 'react';
+import { lazy, Suspense, useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import { auth } from '../lib/firebase';
 import { apiFetch } from '../lib/api';
 import { formatCondition, formatRequestVerb, formatTransactionBadge } from '../lib/format';
-import AddBookModal from '../components/AddBookModal';
 import BookCard, { BookItem } from '../components/BookCard';
 import ConfirmDialog from '../components/ConfirmDialog';
+import PhotoGalleryModal from '../components/PhotoGalleryModal';
 import Toast, { ToastMessage } from '../components/Toast';
-import Messages from './Messages';
-import ReadingJourney from './ReadingJourney';
-import SearchBooks from './SearchBooks';
-import ProfileModal from '../components/ProfileModal';
-import AdminPanel from './AdminPanel';
 import { NotificationsDropdown } from '../components/NotificationsDropdown';
 import { Footer } from '../components/Footer';
+
+const AddBookModal = lazy(() => import('../components/AddBookModal'));
+const ProfileModal = lazy(() => import('../components/ProfileModal'));
+const Messages = lazy(() => import('./Messages'));
+const ReadingJourney = lazy(() => import('./ReadingJourney'));
+const SearchBooks = lazy(() => import('./SearchBooks'));
+const AdminPanel = lazy(() => import('./AdminPanel'));
 import {
   AlertCircle,
   ArrowRight,
@@ -25,6 +27,8 @@ import {
   Menu,
   MessageCircle,
   MessageSquare,
+  Pause,
+  Play,
   Plus,
   RotateCcw,
   Search,
@@ -64,8 +68,11 @@ export default function Dashboard({ user, onLoginClick }: DashboardProps) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [activeFeaturedIndex, setActiveFeaturedIndex] = useState(0);
   const [isCarouselPaused, setIsCarouselPaused] = useState(false);
+  const [isFeaturedUserPaused, setIsFeaturedUserPaused] = useState(false);
   const [activeBannerIndex, setActiveBannerIndex] = useState(0);
   const [isBannerPaused, setIsBannerPaused] = useState(false);
+  const [isBannerUserPaused, setIsBannerUserPaused] = useState(false);
+  const [featuredGalleryOpen, setFeaturedGalleryOpen] = useState(false);
   const bannerTouchStartX = useRef<number | null>(null);
 
   // Live inline discovery filters on the Home page
@@ -183,9 +190,10 @@ export default function Dashboard({ user, onLoginClick }: DashboardProps) {
     syncAndFetch();
   }, [syncUserProfile, fetchBooks]);
 
-  const anyModalOpen = isAddModalOpen || isProfileModalOpen || Boolean(pendingRequestBook);
+  const anyModalOpen =
+    isAddModalOpen || isProfileModalOpen || Boolean(pendingRequestBook) || featuredGalleryOpen;
 
-  // Auto-advance curated featured spotlight (pauses on hover/focus, open modal, & prefers-reduced-motion)
+  // Auto-advance curated featured spotlight (pauses on hover/focus, manual pause, open modal, & prefers-reduced-motion)
   useEffect(() => {
     const prefersReduced =
       typeof window !== 'undefined' &&
@@ -193,6 +201,7 @@ export default function Dashboard({ user, onLoginClick }: DashboardProps) {
     if (
       prefersReduced ||
       isCarouselPaused ||
+      isFeaturedUserPaused ||
       anyModalOpen ||
       currentTab !== 'home' ||
       loading ||
@@ -205,21 +214,27 @@ export default function Dashboard({ user, onLoginClick }: DashboardProps) {
       setActiveFeaturedIndex((prev) => (prev + 1) % numFeatured);
     }, 6500);
     return () => clearInterval(intervalId);
-  }, [currentTab, loading, books.length, isCarouselPaused, anyModalOpen]);
+  }, [currentTab, loading, books.length, isCarouselPaused, isFeaturedUserPaused, anyModalOpen]);
 
-  // Auto-advance hero editorial banners (pauses on hover/focus, open modal, & prefers-reduced-motion)
+  // Auto-advance hero editorial banners (pauses on hover/focus, manual pause, open modal, & prefers-reduced-motion)
   useEffect(() => {
     const prefersReduced =
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced || isBannerPaused || anyModalOpen || currentTab !== 'home') {
+    if (
+      prefersReduced ||
+      isBannerPaused ||
+      isBannerUserPaused ||
+      anyModalOpen ||
+      currentTab !== 'home'
+    ) {
       return;
     }
     const intervalId = setInterval(() => {
       setActiveBannerIndex((prev) => (prev + 1) % 3);
     }, 7000);
     return () => clearInterval(intervalId);
-  }, [currentTab, isBannerPaused, anyModalOpen]);
+  }, [currentTab, isBannerPaused, isBannerUserPaused, anyModalOpen]);
 
   const handleSignOut = () => {
     auth.signOut();
@@ -297,7 +312,7 @@ export default function Dashboard({ user, onLoginClick }: DashboardProps) {
       title: 'Turn Your Network Into a Shared Library',
       description:
         'Books are meant to be shared, not stored. Knowledge grows when it moves. Browse admin-approved neighborhood copies and exchange locally in person.',
-      image: '/banners/hero-shared-library.jpg',
+      image: '/banners/hero-shared-library.webp',
       imageAlt: 'Sunlit community reading room table stacked with clothbound books',
       primaryLabel: 'Explore Nearby Books',
       onPrimary: () =>
@@ -310,7 +325,7 @@ export default function Dashboard({ user, onLoginClick }: DashboardProps) {
       title: 'Give Finished Books a Second Life Nearby',
       description:
         'Share copies sitting idle on your shelf—lend for free, lend for a small fee, sell locally, or gift directly to neighbors with zero shipping waste.',
-      image: '/banners/hero-share-shelf.jpg',
+      image: '/banners/hero-share-shelf.webp',
       imageAlt: 'Two neighbors exchanging a blue clothbound book across an oak table',
       primaryLabel: 'List a Book',
       onPrimary: handleAddBookClick,
@@ -322,7 +337,7 @@ export default function Dashboard({ user, onLoginClick }: DashboardProps) {
       title: 'Build Your Personal Reading Journey',
       description:
         'Set book goals by target date, track every completed read in one calm space, and keep physical books circulating across your community.',
-      image: '/banners/hero-reading-journey.jpg',
+      image: '/banners/hero-reading-journey.webp',
       imageAlt: 'Sunlit reading desk with an open hardcover book, cobalt bookmark, and stacked books',
       primaryLabel: user ? 'Open Reading Journey' : 'Start Your Journey',
       onPrimary: () => {
@@ -387,6 +402,13 @@ export default function Dashboard({ user, onLoginClick }: DashboardProps) {
   }, [books]);
   const safeFeaturedIdx = featuredBooks.length > 0 ? activeFeaturedIndex % featuredBooks.length : 0;
   const activeFeaturedBook = featuredBooks[safeFeaturedIdx] || null;
+  const featuredPhotos: string[] = activeFeaturedBook
+    ? Array.isArray(activeFeaturedBook.cover_urls) && activeFeaturedBook.cover_urls.length > 0
+      ? activeFeaturedBook.cover_urls
+      : activeFeaturedBook.cover_url
+        ? [activeFeaturedBook.cover_url]
+        : []
+    : [];
   const [brokenCoverIds, setBrokenCoverIds] = useState<Record<string, boolean>>({});
   const [loadedCoverIds, setLoadedCoverIds] = useState<Record<string, boolean>>({});
 
@@ -730,6 +752,9 @@ export default function Dashboard({ user, onLoginClick }: DashboardProps) {
                     key={banner.id}
                     src={banner.image}
                     alt={banner.imageAlt}
+                    loading={idx === 0 ? 'eager' : 'lazy'}
+                    decoding="async"
+                    {...({ fetchpriority: idx === 0 ? 'high' : 'low' } as Record<string, string>)}
                     aria-hidden={idx !== activeBannerIndex}
                     className={`absolute inset-0 w-full h-full object-cover object-right transition-opacity duration-500 ${
                       idx === activeBannerIndex ? 'opacity-100' : 'opacity-0 pointer-events-none'
@@ -744,7 +769,12 @@ export default function Dashboard({ user, onLoginClick }: DashboardProps) {
                 />
 
                 {/* Active Banner Content */}
-                <div className="relative z-10 p-6 sm:p-9 lg:px-11 lg:pt-10 lg:pb-5 max-w-2xl">
+                <div
+                  id="hero-banner-panel"
+                  role="tabpanel"
+                  aria-labelledby={`hero-tab-${activeBanner.id}`}
+                  className="relative z-10 p-6 sm:p-9 lg:px-11 lg:pt-10 lg:pb-5 max-w-2xl"
+                >
                   <h1 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold text-white tracking-tight leading-[1.15]">
                     {activeBanner.title}
                   </h1>
@@ -777,9 +807,11 @@ export default function Dashboard({ user, onLoginClick }: DashboardProps) {
                       return (
                         <button
                           key={`hero-dot-${banner.id}`}
+                          id={`hero-tab-${banner.id}`}
                           type="button"
                           role="tab"
                           aria-selected={isCurrent}
+                          aria-controls="hero-banner-panel"
                           aria-label={`Slide ${idx + 1}: ${banner.title}`}
                           onClick={() => setActiveBannerIndex(idx)}
                           className="min-w-[28px] min-h-[28px] inline-flex items-center justify-center rounded-full"
@@ -799,6 +831,23 @@ export default function Dashboard({ user, onLoginClick }: DashboardProps) {
                     <span className="text-xs font-semibold text-white bg-gray-950/55 border border-white/15 backdrop-blur-sm px-2.5 py-1 rounded-lg tabular-nums">
                       {activeBannerIndex + 1} / {heroBanners.length}
                     </span>
+                    <button
+                      type="button"
+                      onClick={() => setIsBannerUserPaused((prev) => !prev)}
+                      aria-pressed={isBannerUserPaused}
+                      aria-label={
+                        isBannerUserPaused
+                          ? 'Play hero banner rotation'
+                          : 'Pause hero banner rotation'
+                      }
+                      className="p-2 rounded-lg bg-gray-950/55 hover:bg-gray-950/80 text-white border border-white/20 backdrop-blur-sm transition"
+                    >
+                      {isBannerUserPaused ? (
+                        <Play className="w-4 h-4" aria-hidden="true" />
+                      ) : (
+                        <Pause className="w-4 h-4" aria-hidden="true" />
+                      )}
+                    </button>
                     <button
                       type="button"
                       onClick={() => stepHeroBanner('left')}
@@ -1081,6 +1130,23 @@ export default function Dashboard({ user, onLoginClick }: DashboardProps) {
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
+                        onClick={() => setIsFeaturedUserPaused((prev) => !prev)}
+                        aria-pressed={isFeaturedUserPaused}
+                        aria-label={
+                          isFeaturedUserPaused
+                            ? 'Play featured picks rotation'
+                            : 'Pause featured picks rotation'
+                        }
+                        className="p-2 rounded-lg bg-white border border-gray-300 shadow-resting hover:bg-gray-100 active:scale-[0.98] transition text-gray-700"
+                      >
+                        {isFeaturedUserPaused ? (
+                          <Play className="w-5 h-5" aria-hidden="true" />
+                        ) : (
+                          <Pause className="w-5 h-5" aria-hidden="true" />
+                        )}
+                      </button>
+                      <button
+                        type="button"
                         onClick={() => stepFeatured('left')}
                         aria-label="Previous featured pick"
                         className="p-2 rounded-lg bg-white border border-gray-300 shadow-resting hover:bg-gray-100 active:scale-[0.98] transition text-gray-700"
@@ -1100,36 +1166,57 @@ export default function Dashboard({ user, onLoginClick }: DashboardProps) {
                 </div>
 
                 {/* Single Flat Editorial Feature Spread (no nested cards) */}
-                <article className="bg-white rounded-xl border border-gray-200 shadow-resting overflow-hidden grid grid-cols-1 md:grid-cols-12">
-                  <div className="relative md:col-span-4 lg:col-span-4 bg-gray-100 border-b md:border-b-0 md:border-r border-gray-200 flex items-center justify-center p-6 min-h-[240px] sm:min-h-[280px]">
-                    {activeFeaturedBook.cover_url && !brokenCoverIds[activeFeaturedBook.book_id] ? (
-                      <>
-                        {!loadedCoverIds[activeFeaturedBook.book_id] && (
-                          <div className="absolute inset-6 rounded-lg bg-gray-200/70 animate-pulse" aria-hidden="true" />
-                        )}
-                        <img
-                          src={activeFeaturedBook.cover_url}
-                          alt={`Cover of ${activeFeaturedBook.title} by ${activeFeaturedBook.author}`}
-                          className={`relative z-10 max-h-60 w-auto object-contain drop-shadow-sm transition-opacity duration-300 ${
-                            loadedCoverIds[activeFeaturedBook.book_id] ? 'opacity-100' : 'opacity-0'
-                          }`}
-                          onLoad={() =>
-                            setLoadedCoverIds((prev) => ({ ...prev, [activeFeaturedBook.book_id]: true }))
-                          }
-                          onError={() =>
-                            setBrokenCoverIds((prev) => ({ ...prev, [activeFeaturedBook.book_id]: true }))
-                          }
-                        />
-                      </>
-                    ) : (
+                <article
+                  id="featured-pick-panel"
+                  role="tabpanel"
+                  aria-labelledby={`pick-tab-${activeFeaturedBook.book_id}`}
+                  className="bg-white rounded-xl border border-gray-200 shadow-resting overflow-hidden grid grid-cols-1 md:grid-cols-12"
+                >
+                  {featuredPhotos.length > 0 && !brokenCoverIds[activeFeaturedBook.book_id] ? (
+                    <button
+                      type="button"
+                      onClick={() => setFeaturedGalleryOpen(true)}
+                      aria-label={
+                        featuredPhotos.length > 1
+                          ? `Inspect ${featuredPhotos.length} photos of ${activeFeaturedBook.title}`
+                          : `View cover photo of ${activeFeaturedBook.title}`
+                      }
+                      className="group relative md:col-span-4 lg:col-span-4 bg-gray-100 border-b md:border-b-0 md:border-r border-gray-200 flex items-center justify-center p-6 min-h-[240px] sm:min-h-[280px] cursor-zoom-in focus-visible:ring-inset"
+                    >
+                      {!loadedCoverIds[activeFeaturedBook.book_id] && (
+                        <div className="absolute inset-6 rounded-lg bg-gray-200/70 animate-pulse" aria-hidden="true" />
+                      )}
+                      <img
+                        src={featuredPhotos[0]}
+                        alt={`Cover of ${activeFeaturedBook.title} by ${activeFeaturedBook.author}`}
+                        loading="lazy"
+                        decoding="async"
+                        className={`relative z-10 max-h-60 w-auto object-contain drop-shadow-sm transition-all duration-300 group-hover:scale-[1.02] ${
+                          loadedCoverIds[activeFeaturedBook.book_id] ? 'opacity-100' : 'opacity-0'
+                        }`}
+                        onLoad={() =>
+                          setLoadedCoverIds((prev) => ({ ...prev, [activeFeaturedBook.book_id]: true }))
+                        }
+                        onError={() =>
+                          setBrokenCoverIds((prev) => ({ ...prev, [activeFeaturedBook.book_id]: true }))
+                        }
+                      />
+                      {featuredPhotos.length > 1 && (
+                        <span className="absolute bottom-3 right-3 z-20 px-2.5 py-0.5 rounded-full bg-gray-900/75 text-white text-xs font-semibold tabular-nums backdrop-blur-sm">
+                          {featuredPhotos.length} photos
+                        </span>
+                      )}
+                    </button>
+                  ) : (
+                    <div className="relative md:col-span-4 lg:col-span-4 bg-gray-100 border-b md:border-b-0 md:border-r border-gray-200 flex items-center justify-center p-6 min-h-[240px] sm:min-h-[280px]">
                       <div className="flex flex-col items-center text-center">
                         <div className="w-14 h-14 rounded-xl bg-white border border-gray-200 text-blue-600 flex items-center justify-center mb-3 shadow-resting">
                           <BookOpen className="w-7 h-7" aria-hidden="true" />
                         </div>
                         <span className="text-xs font-semibold text-gray-600">No cover photo</span>
                       </div>
-                    )}
-                  </div>
+                    </div>
+                  )}
 
                   <div className="md:col-span-8 lg:col-span-8 p-6 sm:p-8 flex flex-col justify-between">
                     <div>
@@ -1224,9 +1311,11 @@ export default function Dashboard({ user, onLoginClick }: DashboardProps) {
                       return (
                         <button
                           key={`pick-tab-${book.book_id}`}
+                          id={`pick-tab-${book.book_id}`}
                           type="button"
                           role="tab"
                           aria-selected={isActive}
+                          aria-controls="featured-pick-panel"
                           onClick={() => setActiveFeaturedIndex(idx)}
                           className={`text-left p-2.5 rounded-lg border transition flex items-center gap-2.5 ${
                             isActive
@@ -1239,6 +1328,8 @@ export default function Dashboard({ user, onLoginClick }: DashboardProps) {
                               src={book.cover_url}
                               alt=""
                               aria-hidden="true"
+                              loading="lazy"
+                              decoding="async"
                               className="w-8 h-10 object-cover rounded border border-gray-200 flex-shrink-0"
                               onError={() =>
                                 setBrokenCoverIds((prev) => ({ ...prev, [book.book_id]: true }))
@@ -1344,24 +1435,34 @@ export default function Dashboard({ user, onLoginClick }: DashboardProps) {
             </div>
           </section>
         </main>
-      ) : currentTab === 'search' ? (
-        <SearchBooks
-          userProfile={userProfile}
-          onRequestBook={initiateBookRequest}
-          requestingId={requestingId}
-          onMessageOwner={handleMessageOwner}
-        />
-      ) : currentTab === 'messages' ? (
-        <Messages
-          user={user}
-          targetUserUid={activeChatUser?.uid}
-          targetUserName={activeChatUser?.username}
-          onLoginClick={onLoginClick}
-        />
-      ) : currentTab === 'admin' && userProfile?.role === 'ADMIN' ? (
-        <AdminPanel />
       ) : (
-        <ReadingJourney />
+        <Suspense
+          fallback={
+            <main className="w-full max-w-6xl mx-auto py-20 px-4 sm:px-6 flex justify-center" role="status" aria-label="Loading view">
+              <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600" />
+            </main>
+          }
+        >
+          {currentTab === 'search' ? (
+            <SearchBooks
+              userProfile={userProfile}
+              onRequestBook={initiateBookRequest}
+              requestingId={requestingId}
+              onMessageOwner={handleMessageOwner}
+            />
+          ) : currentTab === 'messages' ? (
+            <Messages
+              user={user}
+              targetUserUid={activeChatUser?.uid}
+              targetUserName={activeChatUser?.username}
+              onLoginClick={onLoginClick}
+            />
+          ) : currentTab === 'admin' && userProfile?.role === 'ADMIN' ? (
+            <AdminPanel />
+          ) : (
+            <ReadingJourney />
+          )}
+        </Suspense>
       )}
 
       <Footer
@@ -1418,33 +1519,51 @@ export default function Dashboard({ user, onLoginClick }: DashboardProps) {
         onCancel={handleCancelRequest}
       />
 
-      <AddBookModal
-        isOpen={isAddModalOpen}
-        onClose={handleCloseAddModal}
-        onSuccess={(message) => {
-          fetchBooks();
-          syncUserProfile();
-          setToast({
-            type: 'success',
-            message:
-              message ||
-              'Book submitted! An admin will review and approve it before it appears in public search.',
-          });
-        }}
-      />
+      {isAddModalOpen && (
+        <Suspense fallback={null}>
+          <AddBookModal
+            isOpen={isAddModalOpen}
+            onClose={handleCloseAddModal}
+            onSuccess={(message) => {
+              fetchBooks();
+              syncUserProfile();
+              setToast({
+                type: 'success',
+                message:
+                  message ||
+                  'Book submitted! An admin will review and approve it before it appears in public search.',
+              });
+            }}
+          />
+        </Suspense>
+      )}
 
-      <ProfileModal
-        isOpen={isProfileModalOpen}
-        initialTab={profileInitialTab}
-        onClose={handleCloseProfileModal}
-        userProfile={userProfile}
-        onSuccess={() => {
-          syncUserProfile();
-          fetchBooks();
-        }}
-        onBooksChanged={fetchBooks}
-        onMessageUser={handleMessageOwner}
-      />
+      {isProfileModalOpen && (
+        <Suspense fallback={null}>
+          <ProfileModal
+            isOpen={isProfileModalOpen}
+            initialTab={profileInitialTab}
+            onClose={handleCloseProfileModal}
+            userProfile={userProfile}
+            onSuccess={() => {
+              syncUserProfile();
+              fetchBooks();
+            }}
+            onBooksChanged={fetchBooks}
+            onMessageUser={handleMessageOwner}
+          />
+        </Suspense>
+      )}
+
+      {featuredGalleryOpen && activeFeaturedBook && featuredPhotos.length > 0 && (
+        <PhotoGalleryModal
+          isOpen={featuredGalleryOpen}
+          photos={featuredPhotos}
+          title={activeFeaturedBook.title}
+          subtitle={`by ${activeFeaturedBook.author}`}
+          onClose={() => setFeaturedGalleryOpen(false)}
+        />
+      )}
 
       <Toast toast={toast} onDismiss={handleDismissToast} />
     </div>

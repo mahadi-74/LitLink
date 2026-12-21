@@ -1,7 +1,8 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { apiFetch } from '../lib/api';
 import { BOOK_GENRES } from '../lib/format';
 import { compressCoverImage } from '../lib/image';
+import { useDialogA11y } from '../lib/useDialogA11y';
 import {
   AlertCircle,
   BookOpen,
@@ -113,40 +114,19 @@ export default function AddBookModal({ isOpen, onClose, onSuccess }: AddBookModa
   const authorInputRef = useRef<HTMLInputElement>(null);
   const isbnInputRef = useRef<HTMLInputElement>(null);
   const priceInputRef = useRef<HTMLInputElement>(null);
-  const previouslyFocusedRef = useRef<HTMLElement | null>(null);
-  const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
-  const loadingRef = useRef(loading);
-  loadingRef.current = loading;
+  const dialogRef = useRef<HTMLDivElement>(null);
   const backdropMouseDownRef = useRef(false);
 
   const needsPrice =
     formData.transaction_type === 'PAID_LEND' || formData.transaction_type === 'SELL';
 
-  // Lock background scroll, manage focus arrival/restoration, and bind Escape dismissal
-  useEffect(() => {
-    if (!isOpen) return;
-
-    previouslyFocusedRef.current = document.activeElement as HTMLElement | null;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
-    const focusTimer = window.setTimeout(() => {
-      titleInputRef.current?.focus();
-    }, 30);
-
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !loadingRef.current) onCloseRef.current();
-    };
-    document.addEventListener('keydown', onKeyDown);
-
-    return () => {
-      window.clearTimeout(focusTimer);
-      document.removeEventListener('keydown', onKeyDown);
-      document.body.style.overflow = prevOverflow;
-      previouslyFocusedRef.current?.focus?.();
-    };
-  }, [isOpen]);
+  useDialogA11y({
+    isOpen,
+    onClose,
+    disabled: loading,
+    dialogRef,
+    initialFocusRef: titleInputRef,
+  });
 
   if (!isOpen) return null;
 
@@ -451,7 +431,11 @@ export default function AddBookModal({ isOpen, onClose, onSuccess }: AddBookModa
         backdropMouseDownRef.current = false;
       }}
     >
-      <div className="bg-white rounded-t-2xl sm:rounded-xl shadow-overlay border border-gray-200 w-full max-w-2xl max-h-[94vh] flex flex-col overflow-hidden animate-scale-in">
+      <div
+        ref={dialogRef}
+        tabIndex={-1}
+        className="bg-white rounded-t-2xl sm:rounded-xl shadow-overlay border border-gray-200 w-full max-w-2xl max-h-[94vh] flex flex-col overflow-hidden animate-scale-in focus:outline-none"
+      >
         {/* Header */}
         <div className="px-5 sm:px-6 py-3.5 border-b border-gray-200 bg-gray-50/70 flex items-start justify-between gap-4 flex-shrink-0">
           <div>

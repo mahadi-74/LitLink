@@ -1,5 +1,6 @@
-import React, { useEffect } from 'react';
+import React, { useRef } from 'react';
 import { X } from 'lucide-react';
+import { useDialogA11y } from '../lib/useDialogA11y';
 
 interface ConfirmDialogProps {
   isOpen: boolean;
@@ -24,14 +25,15 @@ export default function ConfirmDialog({
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
-  useEffect(() => {
-    if (!isOpen) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !loading) onCancel();
-    };
-    document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
-  }, [isOpen, loading, onCancel]);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const backdropMouseDownRef = useRef(false);
+
+  useDialogA11y({
+    isOpen,
+    onClose: onCancel,
+    disabled: loading,
+    dialogRef,
+  });
 
   if (!isOpen) return null;
 
@@ -41,11 +43,21 @@ export default function ConfirmDialog({
       role="dialog"
       aria-modal="true"
       aria-labelledby="confirm-dialog-title"
+      onMouseDown={(e) => {
+        backdropMouseDownRef.current = e.target === e.currentTarget;
+      }}
       onClick={(e) => {
-        if (e.target === e.currentTarget && !loading) onCancel();
+        if (backdropMouseDownRef.current && e.target === e.currentTarget && !loading) {
+          onCancel();
+        }
+        backdropMouseDownRef.current = false;
       }}
     >
-      <div className="bg-white rounded-xl shadow-overlay border border-gray-200 max-w-md w-full p-6 animate-scale-in">
+      <div
+        ref={dialogRef}
+        tabIndex={-1}
+        className="bg-white rounded-xl shadow-overlay border border-gray-200 max-w-md w-full p-6 animate-scale-in focus:outline-none"
+      >
         <div className="flex items-start justify-between gap-4 mb-3">
           <h3 id="confirm-dialog-title" className="font-serif text-lg font-bold text-gray-900">
             {title}

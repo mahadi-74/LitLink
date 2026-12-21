@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { apiFetch, geocodeAddress, getMyRequests, updateRequestStatus } from '../lib/api';
 import {
   formatBookStatus,
@@ -6,6 +6,8 @@ import {
   formatSafeDate,
   formatTransactionType,
 } from '../lib/format';
+import { useDialogA11y } from '../lib/useDialogA11y';
+import PhotoGalleryModal from './PhotoGalleryModal';
 import { X, CheckCircle2, AlertCircle, RotateCcw, MessageCircle, BookOpen } from 'lucide-react';
 
 interface ProfileModalProps {
@@ -40,6 +42,19 @@ export default function ProfileModal({
   const [requestsLoading, setRequestsLoading] = useState(false);
   const [requestsError, setRequestsError] = useState<string | null>(null);
   const [processingRequestId, setProcessingRequestId] = useState<string | null>(null);
+  const [galleryBook, setGalleryBook] = useState<{ photos: string[]; title: string; subtitle?: string } | null>(null);
+
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const booksTabRef = useRef<HTMLButtonElement>(null);
+  const exchangesTabRef = useRef<HTMLButtonElement>(null);
+  const backdropMouseDownRef = useRef(false);
+
+  useDialogA11y({
+    isOpen,
+    onClose,
+    disabled: loading,
+    dialogRef,
+  });
 
   useEffect(() => {
     if (userProfile?.neighborhood && userProfile.neighborhood !== 'Unknown') {
@@ -68,15 +83,6 @@ export default function ProfileModal({
     setStatusMessage(null);
     fetchRequests();
   }, [isOpen, fetchRequests]);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !loading) onClose();
-    };
-    document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
-  }, [isOpen, loading, onClose]);
 
   if (!isOpen) return null;
 
@@ -139,17 +145,44 @@ export default function ProfileModal({
     (r) => r.status === 'PENDING' || (r.status === 'APPROVED' && r.type === 'BORROW')
   ).length;
 
+  const handleTabKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      const next = activeSection === 'books' ? 'exchanges' : 'books';
+      setActiveSection(next);
+      (next === 'books' ? booksTabRef : exchangesTabRef).current?.focus();
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      setActiveSection('books');
+      booksTabRef.current?.focus();
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      setActiveSection('exchanges');
+      exchangesTabRef.current?.focus();
+    }
+  };
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/45 backdrop-blur-sm animate-fade-in"
       role="dialog"
       aria-modal="true"
       aria-labelledby="profile-modal-title"
+      onMouseDown={(e) => {
+        backdropMouseDownRef.current = e.target === e.currentTarget;
+      }}
       onClick={(e) => {
-        if (e.target === e.currentTarget && !loading) onClose();
+        if (backdropMouseDownRef.current && e.target === e.currentTarget && !loading) {
+          onClose();
+        }
+        backdropMouseDownRef.current = false;
       }}
     >
-      <div className="bg-white rounded-xl border border-gray-200 max-w-2xl w-full p-6 sm:p-8 shadow-overlay max-h-[90vh] overflow-y-auto animate-scale-in">
+      <div
+        ref={dialogRef}
+        tabIndex={-1}
+        className="bg-white rounded-xl border border-gray-200 max-w-2xl w-full p-6 sm:p-8 shadow-overlay max-h-[90vh] overflow-y-auto animate-scale-in focus:outline-none"
+      >
         <div className="flex justify-between items-center mb-6">
           <h2 id="profile-modal-title" className="font-serif text-2xl font-bold text-gray-900 tracking-tight">
             My Profile &amp; Exchanges
@@ -222,11 +255,20 @@ export default function ProfileModal({
         </form>
 
         {/* Sub-navigation: My Books vs Exchanges */}
-        <div className="flex gap-2 border-b border-gray-200 mb-5" role="tablist">
+        <div
+          className="flex gap-2 border-b border-gray-200 mb-5"
+          role="tablist"
+          aria-label="Profile sections"
+          onKeyDown={handleTabKeyDown}
+        >
           <button
+            ref={booksTabRef}
+            id="profile-tab-books"
             type="button"
             role="tab"
             aria-selected={activeSection === 'books'}
+            aria-controls="profile-panel-books"
+            tabIndex={activeSection === 'books' ? 0 : -1}
             onClick={() => setActiveSection('books')}
             className={`px-4 py-2.5 text-sm font-semibold border-b-2 -mb-px transition-colors ${
               activeSection === 'books'
@@ -237,9 +279,13 @@ export default function ProfileModal({
             My Books ({userProfile?.books?.length || 0})
           </button>
           <button
+            ref={exchangesTabRef}
+            id="profile-tab-exchanges"
             type="button"
             role="tab"
             aria-selected={activeSection === 'exchanges'}
+            aria-controls="profile-panel-exchanges"
+            tabIndex={activeSection === 'exchanges' ? 0 : -1}
             onClick={() => setActiveSection('exchanges')}
             className={`px-4 py-2.5 text-sm font-semibold border-b-2 -mb-px transition-colors inline-flex items-center gap-2 ${
               activeSection === 'exchanges'
@@ -257,22 +303,43 @@ export default function ProfileModal({
         </div>
 
         {activeSection === 'books' ? (
-          userProfile?.books && userProfile.books.length > 0 ? (
+          <div id="profile-panel-books" role="tabpanel" aria-labelledby="profile-tab-books">
+          {userProfile?.books && userProfile.books.length > 0 ? (
             <div className="divide-y divide-gray-200 border-b border-gray-200">
-              {userProfile.books.map((book: any) => (
+              {userProfile.books.map((book: any) => {
+                const bookPhotos: string[] =
+                  Array.isArray(book.cover_urls) && book.cover_urls.length > 0
+                    ? book.cover_urls
+                    : book.cover_url
+                      ? [book.cover_url]
+                      : [];
+                return (
                 <div
                   key={book.book_id}
                   className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 py-4 px-2 hover:bg-gray-50 transition-colors"
                 >
                   <div className="flex items-center gap-3.5 min-w-0">
-                    {book.cover_url ? (
-                      <img
-                        src={book.cover_url}
-                        alt={book.title}
-                        loading="lazy"
-                        decoding="async"
-                        className="w-12 h-14 object-cover rounded-lg border border-gray-200 flex-shrink-0"
-                      />
+                    {bookPhotos.length > 0 ? (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setGalleryBook({
+                            photos: bookPhotos,
+                            title: book.title,
+                            subtitle: `by ${book.author}`,
+                          })
+                        }
+                        aria-label={`View ${bookPhotos.length} ${bookPhotos.length === 1 ? 'photo' : 'photos'} of ${book.title}`}
+                        className="relative flex-shrink-0 rounded-lg overflow-hidden border border-gray-200 hover:border-blue-600 transition-colors cursor-zoom-in"
+                      >
+                        <img
+                          src={bookPhotos[0]}
+                          alt={book.title}
+                          loading="lazy"
+                          decoding="async"
+                          className="w-12 h-14 object-cover"
+                        />
+                      </button>
                     ) : (
                       <div className="w-12 h-14 bg-gray-100 rounded-lg border border-gray-200 flex items-center justify-center flex-shrink-0 text-blue-600">
                         <BookOpen className="w-5 h-5" aria-hidden="true" />
@@ -283,6 +350,7 @@ export default function ProfileModal({
                       <p className="text-xs text-gray-600 mt-0.5 truncate">
                         {book.author} · {formatTransactionType(book.transaction_type)}
                         {book.price ? ` (৳${book.price})` : ''}
+                        {bookPhotos.length > 1 ? ` · ${bookPhotos.length} photos` : ''}
                       </p>
                     </div>
                   </div>
@@ -303,13 +371,15 @@ export default function ProfileModal({
                     </span>
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
           ) : (
             <p className="text-sm text-gray-600 py-4">You haven&apos;t listed any books yet.</p>
-          )
+          )}
+          </div>
         ) : (
-          <div className="space-y-6">
+          <div id="profile-panel-exchanges" role="tabpanel" aria-labelledby="profile-tab-exchanges" className="space-y-6">
             {requestsError && (
               <div role="alert" className="p-3.5 rounded-lg bg-red-50 border border-red-200 text-sm text-red-800 flex items-center justify-between gap-3">
                 <span>{requestsError}</span>
@@ -474,6 +544,16 @@ export default function ProfileModal({
           </div>
         )}
       </div>
+
+      {galleryBook && (
+        <PhotoGalleryModal
+          isOpen={Boolean(galleryBook)}
+          photos={galleryBook.photos}
+          title={galleryBook.title}
+          subtitle={galleryBook.subtitle}
+          onClose={() => setGalleryBook(null)}
+        />
+      )}
     </div>
   );
 }

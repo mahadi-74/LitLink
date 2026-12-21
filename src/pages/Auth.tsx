@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
@@ -10,6 +10,8 @@ import {
 import { auth } from '../lib/firebase';
 import { formatAuthError } from '../lib/format';
 import { User, Mail, Lock, Eye, EyeOff, BookOpen, CheckCircle2 } from 'lucide-react';
+
+type AuthFieldErrors = Partial<Record<'name' | 'email' | 'password' | 'confirmPassword', string>>;
 
 export default function Auth() {
   const [isSignUp, setIsSignUp] = useState(false);
@@ -24,28 +26,74 @@ export default function Auth() {
   const [loading, setLoading] = useState(false);
   const [resetLoading, setResetLoading] = useState(false);
   const [error, setError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<AuthFieldErrors>({});
   const [resetMessage, setResetMessage] = useState('');
+
+  const nameInputRef = useRef<HTMLInputElement>(null);
+  const emailInputRef = useRef<HTMLInputElement>(null);
+  const passwordInputRef = useRef<HTMLInputElement>(null);
+  const confirmPasswordInputRef = useRef<HTMLInputElement>(null);
+
+  const clearFieldError = (field: keyof AuthFieldErrors) => {
+    setFieldErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  };
 
   const handleToggleMode = () => {
     setIsSignUp((prev) => !prev);
     setError('');
+    setFieldErrors({});
     setResetMessage('');
+  };
+
+  const validateFields = (): AuthFieldErrors => {
+    const errors: AuthFieldErrors = {};
+    const cleanEmail = email.trim();
+    const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail);
+
+    if (isSignUp && !name.trim()) {
+      errors.name = 'Please enter your full name.';
+    }
+    if (!cleanEmail || !emailValid) {
+      errors.email = 'Please enter a valid email address.';
+    }
+    if (!password) {
+      errors.password = 'Please enter your password.';
+    } else if (isSignUp && password.length < 6) {
+      errors.password = 'Password must be at least 6 characters.';
+    }
+    if (isSignUp && confirmPassword !== password) {
+      errors.confirmPassword = 'Passwords do not match.';
+    }
+    return errors;
+  };
+
+  const focusFirstInvalid = (errors: AuthFieldErrors) => {
+    if (errors.name) nameInputRef.current?.focus();
+    else if (errors.email) emailInputRef.current?.focus();
+    else if (errors.password) passwordInputRef.current?.focus();
+    else if (errors.confirmPassword) confirmPasswordInputRef.current?.focus();
   };
 
   const handleEmailAuth = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     setResetMessage('');
-    setLoading(true);
 
+    const errors = validateFields();
+    setFieldErrors(errors);
+    if (Object.keys(errors).length > 0) {
+      focusFirstInvalid(errors);
+      return;
+    }
+
+    setLoading(true);
     try {
       if (isSignUp) {
-        if (password.length < 6) {
-          throw new Error('Please choose a password with at least 6 characters.');
-        }
-        if (password !== confirmPassword) {
-          throw new Error('Passwords do not match.');
-        }
         const userCredential = await createUserWithEmailAndPassword(auth, email.trim(), password);
         await updateProfile(userCredential.user, { displayName: name.trim() });
       } else {
@@ -62,9 +110,14 @@ export default function Auth() {
     setError('');
     setResetMessage('');
     if (!email.trim()) {
-      setError('Enter your email address above first, then click Forgot password.');
+      setFieldErrors((prev) => ({
+        ...prev,
+        email: 'Enter your email address above first, then click Forgot password.',
+      }));
+      emailInputRef.current?.focus();
       return;
     }
+    clearFieldError('email');
     setResetLoading(true);
     try {
       await sendPasswordResetEmail(auth, email.trim());
@@ -124,7 +177,7 @@ export default function Auth() {
           </div>
         )}
 
-        <form onSubmit={handleEmailAuth} className="space-y-4">
+        <form onSubmit={handleEmailAuth} noValidate className="space-y-4">
           {isSignUp && (
             <div className="space-y-1">
               <label htmlFor="auth-name-input" className="text-sm font-semibold text-gray-900">
@@ -135,16 +188,31 @@ export default function Auth() {
                   <User size={18} aria-hidden="true" />
                 </div>
                 <input
+                  ref={nameInputRef}
                   id="auth-name-input"
                   required
                   type="text"
                   autoComplete="name"
+                  aria-invalid={Boolean(fieldErrors.name)}
+                  aria-describedby={fieldErrors.name ? 'auth-name-error' : undefined}
                   value={name}
-                  onChange={(e) => setName(e.target.value)}
+                  onChange={(e) => {
+                    setName(e.target.value);
+                    clearFieldError('name');
+                  }}
                   placeholder="Amina Rahman"
-                  className="w-full pl-10 pr-4 py-2.5 bg-gray-50 border border-gray-300 hover:border-gray-400 rounded-lg focus:bg-white focus:border-blue-600 transition-colors text-gray-900 placeholder:text-gray-500"
+                  className={`w-full pl-10 pr-4 py-2.5 bg-gray-50 border rounded-lg focus:bg-white transition-colors text-gray-900 placeholder:text-gray-500 ${
+                    fieldErrors.name
+                      ? 'border-red-500 focus:border-red-600'
+                      : 'border-gray-300 hover:border-gray-400 focus:border-blue-600'
+                  }`}
                 />
               </div>
+              {fieldErrors.name && (
+                <p id="auth-name-error" role="alert" className="text-xs font-medium text-red-700 mt-1">
+                  {fieldErrors.name}
+                </p>
+              )}
             </div>
           )}
 
@@ -157,17 +225,31 @@ export default function Auth() {
                 <Mail size={18} aria-hidden="true" />
               </div>
               <input
+                ref={emailInputRef}
                 id="auth-email-input"
                 required
                 type="email"
                 autoComplete="email"
-                aria-invalid={Boolean(error)}
+                aria-invalid={Boolean(fieldErrors.email || error)}
+                aria-describedby={fieldErrors.email ? 'auth-email-error' : undefined}
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  clearFieldError('email');
+                }}
                 placeholder="name@example.com"
-                className="w-full pl-10 pr-4 py-2.5 bg-gray-50 border border-gray-300 hover:border-gray-400 rounded-lg focus:bg-white focus:border-blue-600 transition-colors text-gray-900 placeholder:text-gray-500"
+                className={`w-full pl-10 pr-4 py-2.5 bg-gray-50 border rounded-lg focus:bg-white transition-colors text-gray-900 placeholder:text-gray-500 ${
+                  fieldErrors.email
+                    ? 'border-red-500 focus:border-red-600'
+                    : 'border-gray-300 hover:border-gray-400 focus:border-blue-600'
+                }`}
               />
             </div>
+            {fieldErrors.email && (
+              <p id="auth-email-error" role="alert" className="text-xs font-medium text-red-700 mt-1">
+                {fieldErrors.email}
+              </p>
+            )}
           </div>
 
           <div className="space-y-1">
@@ -191,26 +273,47 @@ export default function Auth() {
                 <Lock size={18} aria-hidden="true" />
               </div>
               <input
+                ref={passwordInputRef}
                 id="auth-password-input"
                 required
                 minLength={isSignUp ? 6 : undefined}
                 type={showPassword ? 'text' : 'password'}
                 autoComplete={isSignUp ? 'new-password' : 'current-password'}
-                aria-invalid={Boolean(error)}
+                aria-invalid={Boolean(fieldErrors.password || error)}
+                aria-describedby={
+                  fieldErrors.password
+                    ? 'auth-password-error'
+                    : isSignUp
+                      ? 'auth-password-hint'
+                      : undefined
+                }
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full pl-10 pr-11 py-2.5 bg-gray-50 border border-gray-300 hover:border-gray-400 rounded-lg focus:bg-white focus:border-blue-600 transition-colors text-gray-900"
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  clearFieldError('password');
+                }}
+                className={`w-full pl-10 pr-11 py-2.5 bg-gray-50 border rounded-lg focus:bg-white transition-colors text-gray-900 ${
+                  fieldErrors.password
+                    ? 'border-red-500 focus:border-red-600'
+                    : 'border-gray-300 hover:border-gray-400 focus:border-blue-600'
+                }`}
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className="absolute inset-y-0 right-0 px-3 flex items-center text-gray-600 hover:text-gray-900 transition-colors rounded-r-lg"
+                className="absolute inset-y-0 right-0 px-3 min-w-[40px] flex items-center justify-center text-gray-600 hover:text-gray-900 transition-colors rounded-r-lg"
               >
                 {showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
               </button>
             </div>
-            {isSignUp && <p className="text-xs text-gray-600">At least 6 characters.</p>}
+            {fieldErrors.password ? (
+              <p id="auth-password-error" role="alert" className="text-xs font-medium text-red-700 mt-1">
+                {fieldErrors.password}
+              </p>
+            ) : (
+              isSignUp && <p id="auth-password-hint" className="text-xs text-gray-600">At least 6 characters.</p>
+            )}
           </div>
 
           {isSignUp && (
@@ -223,23 +326,38 @@ export default function Auth() {
                   <Lock size={18} aria-hidden="true" />
                 </div>
                 <input
+                  ref={confirmPasswordInputRef}
                   id="auth-confirm-password-input"
                   required
                   type={showConfirmPassword ? 'text' : 'password'}
                   autoComplete="new-password"
+                  aria-invalid={Boolean(fieldErrors.confirmPassword)}
+                  aria-describedby={fieldErrors.confirmPassword ? 'auth-confirm-password-error' : undefined}
                   value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="w-full pl-10 pr-11 py-2.5 bg-gray-50 border border-gray-300 hover:border-gray-400 rounded-lg focus:bg-white focus:border-blue-600 transition-colors text-gray-900"
+                  onChange={(e) => {
+                    setConfirmPassword(e.target.value);
+                    clearFieldError('confirmPassword');
+                  }}
+                  className={`w-full pl-10 pr-11 py-2.5 bg-gray-50 border rounded-lg focus:bg-white transition-colors text-gray-900 ${
+                    fieldErrors.confirmPassword
+                      ? 'border-red-500 focus:border-red-600'
+                      : 'border-gray-300 hover:border-gray-400 focus:border-blue-600'
+                  }`}
                 />
                 <button
                   type="button"
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                   aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
-                  className="absolute inset-y-0 right-0 px-3 flex items-center text-gray-600 hover:text-gray-900 transition-colors rounded-r-lg"
+                  className="absolute inset-y-0 right-0 px-3 min-w-[40px] flex items-center justify-center text-gray-600 hover:text-gray-900 transition-colors rounded-r-lg"
                 >
                   {showConfirmPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
                 </button>
               </div>
+              {fieldErrors.confirmPassword && (
+                <p id="auth-confirm-password-error" role="alert" className="text-xs font-medium text-red-700 mt-1">
+                  {fieldErrors.confirmPassword}
+                </p>
+              )}
             </div>
           )}
 

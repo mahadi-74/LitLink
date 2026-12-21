@@ -530,7 +530,7 @@ export default function AddBookModal({ isOpen, onClose, onSuccess }: AddBookModa
                         onClick={() => removePhoto(primaryPhoto.id)}
                         disabled={loading}
                         aria-label="Remove cover photo"
-                        className="absolute top-2 right-2 bg-white text-gray-700 hover:text-gray-900 p-1.5 rounded-full shadow-resting border border-gray-300 hover:bg-gray-50 transition-colors disabled:opacity-50"
+                        className="absolute top-2 right-2 bg-white text-gray-700 hover:text-gray-900 w-8 h-8 inline-flex items-center justify-center rounded-full shadow-resting border border-gray-300 hover:bg-gray-50 transition-colors disabled:opacity-50"
                       >
                         <X className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>
@@ -557,7 +557,7 @@ export default function AddBookModal({ isOpen, onClose, onSuccess }: AddBookModa
                               onClick={() => removePhoto(photo.id)}
                               disabled={loading}
                               aria-label={`Remove photo ${idx + 1}`}
-                              className="absolute -top-1 -right-1 w-6 h-6 flex items-center justify-center bg-white/95 text-gray-800 hover:text-red-600 rounded-full border border-gray-300 shadow-resting leading-none"
+                              className="absolute -top-1.5 -right-1.5 w-7 h-7 inline-flex items-center justify-center bg-white/95 text-gray-800 hover:text-red-600 rounded-full border border-gray-300 shadow-resting leading-none"
                             >
                               <X className="w-2.5 h-2.5" aria-hidden="true" />
                             </button>
